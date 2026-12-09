@@ -5,6 +5,7 @@ test.describe("home", () => {
     await page.goto("/");
     await expect(page.locator("h1")).toBeVisible();
     await expect(page.locator("h1")).toHaveCount(1);
+    await expect(page.locator("h1")).toHaveText("Focused on building, guided by curiosity.");
     await expect(page.locator(".hero .eyebrow")).toHaveText("Staff Engineer at Uber");
   });
 

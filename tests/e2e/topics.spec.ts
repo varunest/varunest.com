@@ -3,6 +3,7 @@ import { expect, test } from "@playwright/test";
 test("topics index shows a numbered carousel per topic with count, date range and a link", async ({ page }) => {
   await page.goto("/topics");
   await expect(page.locator("h1")).toHaveText("Topics");
+  await expect(page.locator(".dek").first()).toHaveText("Newest first in each topic.");
   // The topic with the newest post comes first.
   await expect(page.locator("section.topic h2")).toHaveText(["Projects", "Books", "Money"]);
   const books = page.locator("section.topic", { has: page.getByRole("heading", { name: "Books" }) });
