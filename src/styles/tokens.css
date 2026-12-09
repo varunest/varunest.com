@@ -1,6 +1,9 @@
+@font-face { font-family: "Newsreader Fallback"; src: local("Georgia"); size-adjust: 98.36%; ascent-override: 74.72%; descent-override: 26.94%; line-gap-override: 0%; }
+@font-face { font-family: "Geist Fallback"; src: local("Arial"); size-adjust: 104.76%; ascent-override: 95.94%; descent-override: 28.16%; line-gap-override: 0%; }
+
 :root {
-  --head: "Instrument Serif", Georgia, serif;
-  --body: "Geist Variable", system-ui, sans-serif;
+  --head: "Newsreader Variable", "Newsreader Fallback", Georgia, serif;
+  --body: "Geist Variable", "Geist Fallback", Arial, system-ui, sans-serif;
   --content: 1040px;
   --radius: 22px;
   --spring: cubic-bezier(0.3, 1.5, 0.5, 1);
