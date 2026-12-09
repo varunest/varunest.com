@@ -77,7 +77,7 @@ const image = new URL(ogImage ?? "/og.png", SITE.url).toString();
           entries.forEach(function (e) {
             if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
           });
-        }, { threshold: 0.12 });
+        }, { rootMargin: "0px 0px -40px 0px" }); // no ratio threshold: a block taller than the screen must still reveal
         els.forEach(function (el) { io.observe(el); });
       })();
     </script>
