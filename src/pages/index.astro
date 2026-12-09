@@ -7,6 +7,7 @@ import ProjectGrid from "../components/home/ProjectGrid.astro";
 import XTimeline from "../components/home/XTimeline.astro";
 import { getPublishedPosts } from "../lib/posts";
 import { getProjects } from "../lib/projects";
+import { ogImagePath, personLd, websiteLd } from "../lib/seo";
 
 const [latest, projects] = await Promise.all([
   getPublishedPosts().then((posts) => posts.slice(0, 3)),
@@ -17,6 +18,8 @@ const [latest, projects] = await Promise.all([
   title="Varun Verma"
   description="Varun Verma is a Staff Engineer at Uber. Projects, open source and writing on engineering, books, money and art."
   path="/"
+  ogImage={ogImagePath.home}
+  jsonLd={[personLd(), websiteLd()]}
 >
   <div class="wrap">
     <Hero />

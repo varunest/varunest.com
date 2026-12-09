@@ -3,6 +3,8 @@ import Base from "./Base.astro";
 import PostNav from "../components/posts/PostNav.astro";
 import { formatDate, postUrl, readingMinutes, type Post } from "../lib/posts";
 import { topicById, topicUrl } from "../lib/topics";
+import { SITE } from "../lib/site";
+import { blogPostingLd, breadcrumbLd, ogImagePath, postDescription, postTitle } from "../lib/seo";
 
 interface Props {
   post: Post;
@@ -11,11 +13,21 @@ interface Props {
   older?: Post;
 }
 const { post, newer, older } = Astro.props;
-const { title, summary, date, rating, tags } = post.data;
+const { title, date, rating, tags } = post.data;
 const topic = topicById(post.data.topic);
+const url = SITE.url + postUrl(post);
+const image = ogImagePath.post(post.id);
+const jsonLd = [
+  blogPostingLd(post, url, SITE.url + image),
+  breadcrumbLd([
+    { name: "Home", url: SITE.url },
+    { name: "Writing", url: `${SITE.url}/blog` },
+    { name: title, url },
+  ]),
+];
 const minutes = readingMinutes(post.body ?? "");
 ---
-<Base title={`${title} | Varun Verma`} description={summary} path={postUrl(post)} type="article">
+<Base title={postTitle(title)} description={postDescription(post)} path={postUrl(post)} ogImage={image} type="article" jsonLd={jsonLd}>
   <article class="article wrap">
     <header>
       <h1>{title}</h1>
