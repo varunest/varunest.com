@@ -2,7 +2,7 @@
 
 Varun Verma's portfolio and blog at https://www.varunest.com. It exists to show who he is, what he has built and what he writes about, and to be a piece of craft in its own right. Static Astro site on Cloudflare Workers; pushing `master` deploys it.
 
-Pages: Home `/` (projects, latest writing), About `/about` (profile and experience), All posts `/blog` ("Writing" in the nav) and `/blog/<slug>`, Topics `/topics` and `/topics/<topic>`.
+Pages: Home `/` (hero over a Bay Area skyline, projects, latest writing), About `/about` (profile and experience), All posts `/blog` ("Writing" in the nav) and `/blog/<slug>`, Topics `/topics` and `/topics/<topic>`.
 
 ## Commands
 
@@ -40,6 +40,7 @@ Run the first three test commands before proposing a merge, and `npm run test:gp
 | Site name, links | `src/lib/site.ts` |
 | Tokens, glass CSS | `src/styles/` |
 | Fonts | `src/styles/tokens.css` (tokens, fallbacks), `src/styles/global.css` (imports), `package.json`, preloads in `src/layouts/Base.astro`, social-image fonts in `src/pages/og/[...slug].png.ts` |
+| Home skyline | `src/components/home/Skyline.astro` (flat palette fills, no gradients; day in light, night in dark) |
 | WebGL lens | `src/components/liquid-glass/` (vendored), `src/components/glass/`; how it works: `docs/glass-lens.md` |
 | SEO | `src/lib/seo.ts`, `src/components/JsonLd.astro`, `src/pages/og/` |
 | Redirects | `public/_redirects` |

@@ -8,6 +8,20 @@ test.describe("home", () => {
     await expect(page.locator(".hero .eyebrow")).toHaveText("Staff Engineer at Uber");
   });
 
+  test("the Bay Area skyline sits behind the hero as decoration", async ({ page }) => {
+    await page.goto("/");
+    const sky = page.locator(".hero svg.skyline");
+    await expect(sky).toHaveCount(1);
+    await expect(sky).toHaveAttribute("aria-hidden", "true");
+    await expect(sky).toHaveCSS("pointer-events", "none");
+    // Flat fills only: the standing rule is no gradients in the background.
+    await expect(sky.locator("linearGradient, radialGradient")).toHaveCount(0);
+    const [s, h] = [(await sky.boundingBox())!, (await page.locator(".hero").boundingBox())!];
+    expect(Math.round(s.y + s.height)).toBe(Math.round(h.y + h.height));
+    // Where they overlap, the text and buttons are stacked above the artwork.
+    await expect(page.locator(".hero .text")).toHaveCSS("z-index", "1");
+  });
+
   test("projects are five cards in order, linking out", async ({ page }) => {
     await page.goto("/");
     const cards = page.locator("a.card");

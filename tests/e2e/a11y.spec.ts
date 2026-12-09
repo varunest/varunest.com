@@ -11,8 +11,11 @@ for (const theme of ["light", "dark"] as const) {
         await page.addInitScript((t) => localStorage.setItem("theme", t), theme);
         await page.goto(path);
         expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe(theme);
-        // Let entrance transitions finish: axe would read mid-fade text colours.
-        await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== "running"));
+        // Let entrance transitions finish: axe would read mid-fade text colours. Looping decoration
+        // (the skyline's bridge lights at night) never finishes and is not text, so it is not waited for.
+        await page.waitForFunction(() =>
+          document.getAnimations().every((a) => a.playState !== "running" || a.effect?.getComputedTiming().iterations === Infinity),
+        );
         const { violations } = await new AxeBuilder({ page }).analyze();
         expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(" | ")}`)).toEqual([]);
       });
