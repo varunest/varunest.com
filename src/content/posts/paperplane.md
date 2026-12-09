@@ -2,7 +2,7 @@
 slug: paperplane
 topic: projects
 date: 2026-12-03
-title: "Paperplane: A game that I created with three.js using agents"
+title: "Paperplane: My first game that I created with three.js using agents"
 summary: "A calm, procedural paper-plane game: carry a love letter across a city on the wind."
 image: ../../assets/projects/paperplane.svg
 tags:
