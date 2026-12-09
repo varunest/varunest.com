@@ -1,6 +1,6 @@
-@import "@fontsource-variable/geist";
-@import "@fontsource/instrument-serif/400.css";
-@import "@fontsource/instrument-serif/400-italic.css";
+@import "@fontsource-variable/newsreader/wght.css";
+@import "@fontsource-variable/newsreader/wght-italic.css";
+@import "@fontsource-variable/geist/wght.css";
 @import "./tokens.css";
 
 *,
@@ -42,16 +42,16 @@ h1,
 h2,
 h3 {
   font-family: var(--head);
-  font-weight: 400;
-  letter-spacing: -0.02em;
+  font-weight: 500;
+  letter-spacing: -0.015em;
   line-height: 1.1;
   margin: 0 0 0.5em;
 }
 
-h1 { font-size: clamp(44px, 7vw, 84px); line-height: 1.02; letter-spacing: -0.03em; }
-h1 em { font-style: italic; color: var(--primary); }
-h2 { font-size: 32px; }
-h3 { font-size: 23px; line-height: 1.15; letter-spacing: -0.01em; }
+h1 { font-size: clamp(44px, 7vw, 80px); line-height: 1.04; letter-spacing: -0.025em; }
+h1 em { font-style: italic; font-weight: 500; color: var(--primary); }
+h2 { font-size: 34px; letter-spacing: -0.015em; }
+h3 { font-size: 23px; font-weight: 600; line-height: 1.2; letter-spacing: -0.005em; }
 
 p { margin: 0 0 1em; }
 
@@ -89,17 +89,6 @@ a {
   white-space: nowrap;
   border: 0;
 }
-
-/* Colour field: soft, slow blobs behind the page for the glass to refract. */
-.field { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
-.field i { position: absolute; border-radius: 50%; filter: blur(90px); opacity: var(--blob-a); will-change: transform; }
-.field i:nth-child(1) { width: 46vw; height: 46vw; left: -10vw; top: -14vw; background: var(--primary); animation: drift1 38s ease-in-out infinite alternate; }
-.field i:nth-child(2) { width: 38vw; height: 38vw; right: -8vw; top: 12vh; background: var(--pop); animation: drift2 46s ease-in-out infinite alternate; }
-.field i:nth-child(3) { width: 42vw; height: 42vw; left: 22vw; top: 70vh; background: var(--pop2); animation: drift3 52s ease-in-out infinite alternate; }
-.field i:nth-child(4) { width: 34vw; height: 34vw; right: 4vw; top: 130vh; background: var(--sky); animation: drift1 44s ease-in-out infinite alternate-reverse; }
-@keyframes drift1 { to { transform: translate(9vw, 7vh) scale(1.12); } }
-@keyframes drift2 { to { transform: translate(-11vw, 10vh) scale(0.92); } }
-@keyframes drift3 { to { transform: translate(8vw, -9vh) scale(1.08); } }
 
 /* Frost glass */
 .glass {
@@ -152,9 +141,9 @@ a {
 .chip[aria-pressed="true"] { background: var(--primary); color: var(--on); border-color: transparent; }
 
 .eyebrow {
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--primary);
 }
@@ -184,7 +173,8 @@ a {
   border-radius: 999px;
 }
 .nav .brand {
-  font: 400 21px/1 var(--head);
+  font: 600 20px/1 var(--head);
+  letter-spacing: -0.01em;
   padding: 6px 14px;
   color: var(--ink);
   text-decoration: none;

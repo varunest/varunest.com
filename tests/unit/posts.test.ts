@@ -13,8 +13,8 @@ describe("posts helpers", () => {
     ).toBe("https://varunest.com/blog/a-biography-that-beautifully-captures-different-facets-of-jrd-tata's-life");
   });
   it("falls back to the id", () => {
-    expect(legacyId({ id: "when-universe-stands-still", data: {} } as never)).toBe(
-      "https://varunest.com/blog/when-universe-stands-still",
+    expect(legacyId({ id: "the-last-lecture-review", data: {} } as never)).toBe(
+      "https://varunest.com/blog/the-last-lecture-review",
     );
   });
   it("puts posts under /blog", () => {

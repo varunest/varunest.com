@@ -4,9 +4,7 @@ import { describe, expect, it } from "vitest";
 
 const parser = new XMLParser({ ignoreAttributes: false, attributeNamePrefix: "@_", processEntities: true });
 const oldIds = [
-  "https://varunest.com/blog/reworking-website-and-setting-up-blog-using-jekyll",
   "https://varunest.com/blog/organizing-budget-and-systematic-investment-planning",
-  "https://varunest.com/blog/when-universe-stands-still",
   "https://varunest.com/blog/a-biography-that-beautifully-captures-different-facets-of-jrd-tata's-life",
   "https://varunest.com/blog/a-professor's-reminisce-and-crux-of-his-teachings",
 ];
@@ -20,8 +18,8 @@ describe("atom.xml", () => {
     const self = arr(feed.link).find((l: any) => l["@_rel"] === "self");
     expect(self["@_href"]).toBe("https://www.varunest.com/atom.xml");
   });
-  it("has 5 entries with exactly the old ids", () => {
-    expect(entries).toHaveLength(5);
+  it("has 3 entries with exactly the old ids", () => {
+    expect(entries).toHaveLength(3);
     expect(entries.map((e) => e.id).sort()).toEqual([...oldIds].sort());
   });
   it("links to www post urls and has content, summary, updated", () => {
@@ -45,7 +43,7 @@ describe("rss.xml", () => {
   const channel = parser.parse(readFileSync("dist/rss.xml", "utf8")).rss.channel;
   const items = arr(channel.item) as any[];
   it("has 5 items with www links and no trailing slash", () => {
-    expect(items).toHaveLength(5);
+    expect(items).toHaveLength(3);
     for (const i of items) {
       expect(i.link).toMatch(/^https:\/\/www\.varunest\.com\/blog\/[^/]+$/);
       expect(i.link.endsWith("/")).toBe(false);

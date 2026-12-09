@@ -1,0 +1,1 @@
+I'm a Staff Engineer at Uber. Before that I co-founded Videoder, an Android app that grew to 3M daily users in 44 languages, and built Android apps at Zomato, where I started the company's first open-source contribution. I studied Computer Science at Panjab University and I've published open-source libraries and side projects.

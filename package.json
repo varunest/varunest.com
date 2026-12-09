@@ -8,6 +8,7 @@
     "dev": "astro dev",
     "build": "astro check && astro build",
     "preview": "astro preview",
+    "new:post": "node scripts/new-post.ts",
     "test:unit": "vitest run tests/unit",
     "test:build": "vitest run tests/build",
     "test:e2e": "playwright test",
@@ -20,7 +21,7 @@
     "@astrojs/rss": "4.0.19",
     "@astrojs/sitemap": "3.7.6",
     "@fontsource-variable/geist": "5.3.1",
-    "@fontsource/instrument-serif": "5.3.1",
+    "@fontsource-variable/newsreader": "5.3.1",
     "astro": "7.4.13",
     "react": "19.3.1",
     "react-dom": "19.3.1"

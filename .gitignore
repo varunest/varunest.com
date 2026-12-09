@@ -25,3 +25,6 @@ playwright-report/
 # Legacy Jekyll leftovers
 _site/
 .jekyll-cache/
+
+# Agent worktrees
+.claude/worktrees/

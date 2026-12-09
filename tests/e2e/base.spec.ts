@@ -1,5 +1,13 @@
 import { test, expect } from "@playwright/test";
 
+for (const path of ["/", "/about", "/blog"]) {
+  test(`${path} has a flat background: no colour field, no body gradient`, async ({ page }) => {
+    await page.goto(path);
+    await expect(page.locator(".field")).toHaveCount(0);
+    expect(await page.evaluate(() => getComputedStyle(document.body).backgroundImage)).toBe("none");
+  });
+}
+
 test("home has the canonical URL", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://www.varunest.com/");

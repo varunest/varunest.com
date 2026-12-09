@@ -33,16 +33,13 @@ describe("sitemap", () => {
     expect(paths).toEqual(
       [
         "/",
+        "/about",
         "/blog",
         "/blog/jrd-tata-biography-beyond-the-last-blue-mountain",
         "/blog/organizing-budget-and-systematic-investment-planning",
-        "/blog/reworking-website-and-setting-up-blog-using-jekyll",
         "/blog/the-last-lecture-review",
-        "/blog/when-universe-stands-still",
         "/topics",
-        "/topics/art",
         "/topics/books",
-        "/topics/engineering",
         "/topics/money",
       ].sort(),
     );

@@ -1,0 +1,39 @@
+---
+import { Image } from "astro:assets";
+import portrait from "../../assets/portrait.webp";
+import { SITE } from "../../lib/site";
+---
+<header class="hero">
+  <div>
+    <p class="eyebrow rise">Staff Engineer at Uber</p>
+    <h1 class="rise" style="--d: 0.06s">I build things <em>millions</em> of people use.</h1>
+    <p class="lede rise" style="--d: 0.12s">
+      I'm Varun. Before Uber I co-founded <b>Videoder</b>, which grew to 3M daily users, and shipped 30+ releases of <b>Zomato</b>'s Android app.
+    </p>
+    <div class="actions rise" style="--d: 0.18s">
+      <a class="btn primary" href="/about">About me</a>
+      <a class="btn glass" href={SITE.social.github} rel="me">GitHub</a>
+      <a class="btn glass" href={SITE.social.x} rel="me">X</a>
+      <a class="btn glass" href={SITE.social.linkedin} rel="me">LinkedIn</a>
+    </div>
+  </div>
+  <div class="portrait glass rise" style="--d: 0.1s">
+    <Image src={portrait} alt="Portrait of Varun Verma" widths={[160, 240, 480]} sizes="(max-width: 820px) 140px, 240px" loading="eager" fetchpriority="high" />
+  </div>
+</header>
+
+<style>
+  .hero { display: grid; grid-template-columns: 1fr auto; gap: 48px; align-items: center; padding: 88px 0 72px; }
+  .eyebrow { margin: 0; }
+  h1 { margin: 14px 0 22px; }
+  .lede { font-size: 20px; color: var(--soft); max-width: 34em; margin: 0 0 30px; }
+  .lede b { color: var(--ink); font-weight: 600; }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  .portrait { width: 240px; height: 240px; border-radius: 36% 64% 58% 42% / 46% 40% 60% 54%; overflow: hidden; padding: 8px; }
+  .portrait img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; display: block; }
+
+  @media (max-width: 820px) {
+    .hero { grid-template-columns: 1fr; gap: 32px; padding: 56px 0 40px; }
+    .portrait { width: 140px; height: 140px; order: -1; }
+  }
+</style>

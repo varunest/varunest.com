@@ -1,0 +1,31 @@
+---
+import { postUrl, type Post } from "../../lib/posts";
+
+interface Props {
+  topicName: string;
+  /** The neighbour before this one in the topic (older), if any. */
+  previous?: Post;
+  /** The neighbour after this one in the topic (newer), if any. */
+  next?: Post;
+}
+const { topicName, previous, next } = Astro.props;
+---
+{(previous || next) && (
+  <nav class="pager" aria-label={`More in ${topicName}`}>
+    {previous && <a class="prev glass" rel="prev" href={postUrl(previous)}><span>Previous in {topicName}</span>{previous.data.title}</a>}
+    {next && <a class="next glass" rel="next" href={postUrl(next)}><span>Next in {topicName}</span>{next.data.title}</a>}
+  </nav>
+)}
+
+<style>
+  .pager { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 48px; }
+  a { display: block; padding: 16px 20px; color: var(--ink); text-decoration: none; transition: transform 0.4s var(--spring), background 0.25s; }
+  a:hover { transform: translateY(-2px); background: var(--glass-strong); }
+  span { display: block; margin-bottom: 4px; font-size: 13px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--soft); }
+  .next { grid-column: 2; text-align: right; }
+  @media (max-width: 600px) {
+    .pager { grid-template-columns: 1fr; }
+    .next { grid-column: 1; }
+  }
+  @media (prefers-reduced-motion: reduce) { a { transition: none; } a:hover { transform: none; } }
+</style>
