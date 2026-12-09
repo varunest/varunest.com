@@ -1,0 +1,51 @@
+---
+import type { Role } from "../../data/profile";
+interface Props { roles: Role[] }
+const { roles } = Astro.props;
+
+function when(r: Role) {
+  if (!r.start) return "";
+  return r.end && r.end !== r.start ? `${r.start}–${r.end}` : r.start;
+}
+---
+<ol class="timeline">
+  {roles.map((r, i) => (
+    <li class="rise" style={`--d:${i * 0.06}s`}>
+      <span class="dot" aria-hidden="true"></span>
+      <div class="glass card">
+        <h3>{r.title}</h3>
+        <p class="org">
+          {r.href ? <a href={r.href}>{r.company}</a> : r.company}
+          {when(r) && <span class="meta"> · {when(r)}</span>}
+          {r.location && <span class="meta"> · {r.location}</span>}
+        </p>
+        {r.points.length > 0 && (
+          <ul>{r.points.map((p) => <li>{p}</li>)}</ul>
+        )}
+      </div>
+    </li>
+  ))}
+</ol>
+
+<style>
+  .timeline { list-style: none; margin: 0; padding: 0 0 0 28px; position: relative; display: grid; gap: 18px; }
+  .timeline::before {
+    content: ""; position: absolute; left: 7px; top: 14px; bottom: 14px; width: 2px;
+    background: linear-gradient(var(--primary), var(--hair)); border-radius: 2px;
+  }
+  .timeline > li { position: relative; }
+  .dot {
+    position: absolute; left: -28px; top: 22px; width: 16px; height: 16px; border-radius: 50%;
+    background: var(--primary); box-shadow: 0 0 0 5px var(--glass);
+  }
+  .card { padding: 20px 24px; }
+  h3 { margin: 0; font-size: 20px; }
+  .org { margin: 4px 0 0; color: var(--soft); font-size: 15px; }
+  .org a { color: var(--ink); font-weight: 600; text-underline-offset: 3px; }
+  .org { font-weight: 600; color: var(--ink); }
+  .meta { font-weight: 400; color: var(--soft); }
+  ul { margin: 12px 0 0; padding-left: 20px; display: grid; gap: 6px; color: var(--ink); font-size: 15px; line-height: 1.55; }
+  @media (prefers-reduced-motion: reduce) {
+    .timeline > li { transition: none; }
+  }
+</style>
