@@ -39,19 +39,31 @@ test.describe("home", () => {
     await expect(section.locator('a[href="/blog"]')).toHaveCount(1);
   });
 
-  test("X timeline falls back to a follow link when the widget does not load, without changing height", async ({ page }) => {
+  test("the X call to action is visible immediately, centred in the frame", async ({ page }) => {
     await page.goto("/");
     const frame = page.locator("#x-timeline");
-    await frame.scrollIntoViewIfNeeded();
-    const before = (await frame.boundingBox())!.height;
-    await page.waitForTimeout(5500);
-    const follow = frame.locator('a[href="https://x.com/varunest"]');
-    await expect(follow).toHaveText("Follow @varunest on X");
-    const after = (await frame.boundingBox())!.height;
-    expect(after).toBe(before);
+    const follow = frame.getByRole("link", { name: "Follow @varunest on X" });
+    await expect(follow).toBeVisible();
+    await expect(follow).toHaveAttribute("href", "https://x.com/varunest");
+    await expect(frame).toContainText("Posts and notes on X");
+    await expect(frame).not.toContainText("didn't load");
+    const [f, b] = [(await frame.boundingBox())!, (await follow.boundingBox())!];
+    expect(Math.abs(b.x + b.width / 2 - (f.x + f.width / 2))).toBeLessThan(2);
+    expect(Math.abs(b.y + b.height / 2 - (f.y + f.height / 2))).toBeLessThan(f.height / 4);
   });
 
-  test("the fallback still appears when the widget leaves a 10px-tall iframe", async ({ page }) => {
+  test("the call to action stays when the widget is blocked, without changing height", async ({ page }) => {
+    const requested = page.waitForRequest(X_SCRIPT);
+    await page.goto("/");
+    const frame = page.locator("#x-timeline");
+    const before = (await frame.boundingBox())!.height;
+    await frame.scrollIntoViewIfNeeded();
+    await requested;
+    await expect(frame.getByRole("link", { name: "Follow @varunest on X" })).toBeVisible();
+    expect((await frame.boundingBox())!.height).toBeCloseTo(before, 0);
+  });
+
+  test("the call to action stays when the widget leaves a blank, 10px-tall iframe", async ({ page }) => {
     await page.goto("/");
     const frame = page.locator("#x-timeline");
     await frame.scrollIntoViewIfNeeded();
@@ -60,21 +72,38 @@ test.describe("home", () => {
       f.style.cssText = "display:block;height:10px;width:100%;border:0";
       document.querySelector("#x-timeline .xscroll")!.append(f);
     });
-    await page.waitForTimeout(5500);
-    await expect(frame.locator('a[href="https://x.com/varunest"]')).toHaveText("Follow @varunest on X");
+    // Give the observers a few frames to react before asserting nothing changed.
+    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    await expect(frame.getByRole("link", { name: "Follow @varunest on X" })).toBeVisible();
+    await expect(frame.locator(".xscroll")).toBeHidden();
+  });
+
+  test("a timeline taller than 40px replaces the call to action, without changing height", async ({ page }) => {
+    await page.goto("/");
+    const frame = page.locator("#x-timeline");
+    await frame.scrollIntoViewIfNeeded();
+    const before = (await frame.boundingBox())!.height;
+    await page.evaluate(() => {
+      const f = document.createElement("iframe");
+      f.title = "X Timeline";
+      f.style.cssText = "display:block;height:300px;width:100%;border:0";
+      document.querySelector("#x-timeline .xscroll")!.append(f);
+    });
+    await expect(frame.getByRole("link", { name: "Follow @varunest on X" })).toBeHidden();
+    await expect(frame.locator(".xscroll iframe")).toBeVisible();
+    expect((await frame.boundingBox())!.height).toBeCloseTo(before, 0);
   });
 
   test.describe("without JavaScript", () => {
     test.use({ javaScriptEnabled: false });
-    test("the hero, five cards, three posts and the X link are all in the HTML", async ({ page }) => {
+    test("the hero, five cards, three posts and the X call to action are all in the HTML", async ({ page }) => {
       await page.goto("/");
       await expect(page.locator("h1")).toBeVisible();
       await expect(page.locator("a.card")).toHaveCount(5);
       for (const card of await page.locator("a.card").all()) await expect(card).toBeVisible();
       await expect(page.locator("a.post")).toHaveCount(3);
       for (const post of await page.locator("a.post").all()) await expect(post).toBeVisible();
-      const link = page.locator('#x-timeline a[href="https://twitter.com/varunest"], #x-timeline a[href="https://x.com/varunest"]');
-      await expect(link.first()).toBeVisible();
+      await expect(page.locator("#x-timeline").getByRole("link", { name: "Follow @varunest on X" })).toBeVisible();
     });
   });
 
