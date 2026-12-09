@@ -1,0 +1,34 @@
+---
+import PostRow from "../PostRow.astro";
+import SectionHead from "../SectionHead.astro";
+import { topicUrl, type Topic } from "../../lib/topics";
+import type { Post } from "../../lib/posts";
+
+interface Props {
+  topic: Topic;
+  posts: Post[];
+}
+const { topic, posts } = Astro.props;
+const NEWEST = 5;
+const years = posts.map((p) => p.data.date.getUTCFullYear());
+const first = Math.min(...years);
+const last = Math.max(...years);
+const range = first === last ? `${first}` : `${first} to ${last}`;
+---
+<section class="topic" aria-label={topic.name}>
+  <SectionHead title={topic.name} href={topicUrl(topic.id)} linkText={`See all ${posts.length}`} />
+  <p class="desc">
+    {topic.description}
+    <span>{posts.length} {posts.length === 1 ? "post" : "posts"}</span>
+    <span>{range}</span>
+  </p>
+  <div class="posts glass">{posts.slice(0, NEWEST).map((p) => <PostRow post={p} />)}</div>
+</section>
+
+<style>
+  .topic { padding: 24px 0; }
+  .desc { color: var(--soft); margin: -12px 0 18px; }
+  .desc span { white-space: nowrap; }
+  .desc span::before { content: " · "; }
+  .posts { padding: 8px; }
+</style>
