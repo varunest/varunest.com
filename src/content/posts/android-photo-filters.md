@@ -15,6 +15,6 @@ tags:
   <source src="/projects/photofilters.mp4" type="video/mp4" />
 </video>
 
-AndroidPhotoFilters is an image-processing library for Android: fast filters and effects you can apply to any image. I wrote the module from scratch at Zomato, starting in my trial week, and Zomato open-sourced it under the Apache 2.0 licence.
+AndroidPhotoFilters is an image-processing library for Android: fast filters and effects you can apply to any image. I wrote the module from scratch at Zomato, starting in my trial week, and Zomato open-sourced it under the Apache 2.0 licence. See the [blog post on Zomato](https://www.zomato.com/blog/our-first-open-source-contribution-stunning-photo-filters-for-your-android-apps/).
 
 The code is on GitHub: [Zomato/AndroidPhotoFilters](https://github.com/Zomato/AndroidPhotoFilters).
