@@ -1,0 +1,48 @@
+---
+// One post on a topic page: its number in the topic, a small thumbnail, then the usual row text.
+import PostThumb from "./PostThumb.astro";
+import { formatDate, postUrl, readingMinutes, type Post } from "../../lib/posts";
+import { pad } from "../../lib/sequence";
+
+interface Props {
+  post: Post;
+  number: number;
+}
+const { post, number } = Astro.props;
+const { title, date, summary } = post.data;
+---
+<li>
+  <a class="post" href={postUrl(post)}>
+    <span class="no" aria-hidden="true">{pad(number)}</span>
+    <span class="pic"><PostThumb post={post} number={number} width={84} ratio={1} /></span>
+    <span class="text">
+      <span class="meta"><span class="sr-only">Post {number}. </span><time datetime={date.toISOString()}>{formatDate(date)}</time> · {readingMinutes(post.body ?? "")} min</span>
+      <h3>{title}{post.data.draft && <span class="chip draft">Draft</span>}</h3>
+      <p>{summary}</p>
+    </span>
+  </a>
+</li>
+
+<style>
+  li + li { border-top: 1px solid var(--hair); }
+  .post {
+    display: grid; grid-template-columns: 2.6ch 84px 1fr; gap: 18px; align-items: center; padding: 16px 20px; border-radius: 16px;
+    color: var(--ink); text-decoration: none; transition: background 0.25s, translate 0.4s var(--spring);
+  }
+  .post:hover { background: var(--glass-strong); translate: 4px 0; }
+  .no { font: 500 26px/1 var(--head); color: var(--soft); font-variant-numeric: tabular-nums lining-nums; text-align: right; transition: color 0.25s; }
+  .post:hover .no { color: var(--primary); }
+  .pic :global(.thumb) { border-radius: 12px; }
+  .pic :global(.tile .num) { display: none; }
+  .text { display: block; min-width: 0; }
+  .meta { display: block; font-size: 13px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--soft); }
+  h3 { margin: 4px 0; }
+  p { margin: 0; color: var(--soft); font-size: 15.5px; }
+  .draft { margin-left: 10px; padding: 2px 10px; font-size: 12px; vertical-align: middle; border-style: dashed; }
+  @media (max-width: 600px) {
+    .post { grid-template-columns: 2.4ch 1fr; gap: 12px; padding: 14px 12px; align-items: start; }
+    .pic { display: none; }
+    .no { font-size: 22px; padding-top: 2px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .post:hover { translate: none; } }
+</style>

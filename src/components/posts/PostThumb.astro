@@ -1,0 +1,42 @@
+---
+// A post's thumbnail: its `image`, else the first image in its body, else a drawn tile carrying
+// its number in the topic. The tile is flat palette colour (no gradients) and decorative.
+import { Image } from "astro:assets";
+import type { ImageMetadata } from "astro";
+import type { Post } from "../../lib/posts";
+import { firstBodyImage, pad } from "../../lib/sequence";
+
+interface Props {
+  post: Post;
+  /** The post's number in its topic, drawn on the tile when there is no image. */
+  number: number;
+  /** Rendered width in CSS px (the image is generated at 2x). */
+  width?: number;
+  /** width / height. */
+  ratio?: number;
+}
+const { post, number, width = 280, ratio = 4 / 3 } = Astro.props;
+const assets = import.meta.glob<ImageMetadata>("../../assets/posts/*", { eager: true, import: "default" });
+const name = firstBodyImage(post.body ?? "");
+const src = post.data.image ?? (name ? assets[`../../assets/posts/${name}`] : undefined);
+const height = Math.round(width / ratio);
+const TINTS = ["a", "b", "c", "d"];
+---
+{src
+  ? <Image class="thumb" src={src} alt="" width={width * 2} height={height * 2} fit="cover" position="top" loading="lazy" style={`aspect-ratio:${ratio}`} />
+  : (
+    <span class:list={["thumb", "tile", TINTS[(number - 1) % TINTS.length]]} style={`aspect-ratio:${ratio}`} aria-hidden="true">
+      <span class="num">{pad(number)}</span>
+    </span>
+  )}
+
+<style>
+  .thumb { display: block; width: 100%; height: auto; object-fit: cover; object-position: top; border-radius: 14px; background: var(--card); }
+  .tile { display: grid; place-items: center; overflow: hidden; container-type: inline-size; border: 1px solid var(--hair); }
+  .num { font: 500 44cqw/1 var(--head); letter-spacing: -0.03em; font-variant-numeric: lining-nums; }
+  /* Flat tints of the palette; the number takes the full colour. */
+  .tile.a { background: color-mix(in srgb, var(--primary) 16%, var(--card)); color: var(--primary); }
+  .tile.b { background: color-mix(in srgb, var(--pop) 16%, var(--card)); color: var(--pop); }
+  .tile.c { background: color-mix(in srgb, var(--pop2) 26%, var(--card)); color: color-mix(in srgb, var(--pop2) 55%, var(--ink)); }
+  .tile.d { background: color-mix(in srgb, var(--sky) 20%, var(--card)); color: color-mix(in srgb, var(--sky) 60%, var(--ink)); }
+</style>

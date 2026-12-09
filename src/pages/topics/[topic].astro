@@ -1,10 +1,11 @@
 ---
 import type { GetStaticPaths } from "astro";
 import Base from "../../layouts/Base.astro";
-import PostRow from "../../components/PostRow.astro";
+import NumberedRow from "../../components/posts/NumberedRow.astro";
 import TopicSummary from "../../components/posts/TopicSummary.astro";
 import { getPublishedPosts, postsByTopic } from "../../lib/posts";
 import { topicUrl } from "../../lib/topics";
+import { sequence } from "../../lib/sequence";
 import { SITE } from "../../lib/site";
 import { breadcrumbLd, ogImagePath } from "../../lib/seo";
 
@@ -14,6 +15,7 @@ export const getStaticPaths = (async () => {
 }) satisfies GetStaticPaths;
 
 const { topic, posts } = Astro.props;
+const ordered = sequence(posts);
 ---
 <Base
   title={`${topic.name} | Varun Verma`}
@@ -30,8 +32,11 @@ const { topic, posts } = Astro.props;
     <a class="back" href="/topics">All topics</a>
     <h1>{topic.name}</h1>
     <div class="summary"><TopicSummary topic={topic} posts={posts} /></div>
-    <h2 class="sr-only">Posts</h2>
-    <div class="posts glass">{posts.map((p) => <PostRow post={p} thumb />)}</div>
+    <div class="bar">
+      <h2>In order</h2>
+      {ordered.length > 1 && <button class="chip" type="button" data-flip aria-pressed="false" hidden>Newest first</button>}
+    </div>
+    <ol class="posts glass" data-posts>{ordered.map(({ post, number }) => <NumberedRow post={post} number={number} />)}</ol>
   </div>
 </Base>
 
@@ -39,6 +44,23 @@ const { topic, posts } = Astro.props;
   .page { padding-top: 56px; }
   .back { font-weight: 600; font-size: 15px; text-decoration: none; }
   .back:hover { text-decoration: underline; }
-  .summary { margin: 0 0 24px; }
-  .posts { padding: 8px; }
+  .summary { margin: 0 0 28px; }
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+  .bar h2 { margin: 0; font-size: 22px; }
+  .bar .chip { cursor: pointer; font-family: var(--body); }
+  .bar .chip[hidden] { display: none; }
+  .posts { list-style: none; margin: 0; padding: 8px; }
 </style>
+
+<script>
+  // "Newest first" flips the list in the DOM (so reading and tab order follow); numbers stay with their posts.
+  const list = document.querySelector<HTMLElement>("[data-posts]");
+  const flip = document.querySelector<HTMLButtonElement>("[data-flip]");
+  if (list && flip) {
+    flip.hidden = false;
+    flip.addEventListener("click", () => {
+      list.append(...[...list.children].reverse());
+      flip.setAttribute("aria-pressed", String(flip.getAttribute("aria-pressed") !== "true"));
+    });
+  }
+</script>

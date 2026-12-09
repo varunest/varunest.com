@@ -1,6 +1,6 @@
 ---
 import Base from "../layouts/Base.astro";
-import TopicBlock from "../components/posts/TopicBlock.astro";
+import TopicCarousel from "../components/posts/TopicCarousel.astro";
 import { ogImagePath } from "../lib/seo";
 import { getPublishedPosts, postsByTopic, topicList } from "../lib/posts";
 
@@ -8,16 +8,18 @@ const groups = postsByTopic(await getPublishedPosts());
 ---
 <Base
   title="Topics | Varun Verma"
-  description={`Varun Verma's writing grouped by topic, newest first: ${topicList(groups.map((g) => g.topic))}.`}
+  description={`Varun Verma's writing grouped by topic, each in reading order: ${topicList(groups.map((g) => g.topic))}.`}
   path="/topics"
   ogImage={ogImagePath.topics}
 >
   <div class="wrap page">
     <h1>Topics</h1>
-    {groups.map(({ topic, posts }) => <TopicBlock topic={topic} posts={posts} />)}
+    <p class="lede">Each topic reads in order: post 1 is where it started.</p>
+    {groups.map(({ topic, posts }) => <TopicCarousel topic={topic} posts={posts} />)}
   </div>
 </Base>
 
 <style>
-  .page { padding-top: 56px; padding-bottom: 32px; }
+  .page { padding-top: 56px; padding-bottom: 32px; overflow-x: clip; }
+  .lede { margin: 8px 0 12px; color: var(--soft); font-size: 19px; }
 </style>

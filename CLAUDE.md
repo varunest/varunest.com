@@ -35,6 +35,7 @@ Run the first three test commands before proposing a merge, and `npm run test:gp
 |---|---|
 | Posts | `src/content/posts/<slug>.md` |
 | Topics | `src/lib/topics.ts` |
+| Topic order, numbers, thumbnails | `src/lib/sequence.ts`, `src/components/posts/` (`TopicCarousel`, `PostCard`, `PostThumb`, `NumberedRow`, `TopicSeries`) |
 | Projects | `src/data/projects.json` (media in `src/assets/projects/`, clips in `public/projects/`) |
 | Profile and experience | `src/data/profile.ts`, `src/content/about.md` |
 | Site name, links | `src/lib/site.ts` |
@@ -56,6 +57,7 @@ Profiles are in `.claude/agents/`. Give each job to the agent that owns the file
 | Typefaces and the type scale | `calligraphy-expert` | Font tokens and fallbacks in `src/styles/tokens.css`, font imports and type scale in `src/styles/global.css`, font packages in `package.json`; asks `site-builder` for the `Base.astro` preloads and `seo-auditor` for the social-image fonts |
 | Posts, projects, topics, profile text | `content-editor` | `src/content/`, `src/data/`, `src/lib/topics.ts`, `src/assets/`, `public/projects/`, `public/images/`, `public/resume.pdf` |
 | Metadata, structured data, social images, sitemap, Lighthouse | `seo-auditor` | `src/lib/seo.ts`, `src/components/JsonLd.astro`, `src/pages/og/`, `public/robots.txt`, favicons, manifest and `og.png` in `public/` |
+| Reviewing pages for hierarchy and motion; specifying animation and new UI (does not edit) | `ux-designer` | nothing; hands specs to `glass-designer` and `site-builder` |
 | Tests, accessibility, budgets, reviewing any change | `qa-reviewer` | `tests/`, `playwright*.config.ts`, `vitest.config.ts` |
 
 Tests: every agent writes or updates the tests for its own change (even though the files are under `tests/`) and names them in its report; `qa-reviewer` reviews them.

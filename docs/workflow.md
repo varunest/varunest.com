@@ -46,6 +46,8 @@ A post in a topic that had no posts creates that topic's page automatically.
 
 - **Images** each stand on their own line, centred, no wider than the text. Put an image in its own paragraph or at the start of one.
 - **Book reviews** (a post with `rating`): make the cover the first thing in the body. It sits to the right of the opening text on a wide screen and centred above it on a phone.
+- **Thumbnails:** topic carousels and topic pages use the post's `image`, else the first image in its body, else a drawn tile with the post's number. Nothing to set.
+- **Numbers:** a topic's posts are numbered by date, oldest is 1. Changing a post's `date` renumbers its topic.
 - **Topic box:** when a topic has two or more posts, each shows "Topic · Post N of M" under its header, opening to the full list (oldest first), plus Previous/Next in the topic at the end. Nothing to set: it follows `topic` and `date`.
 - The `summary` is shown under the title as well as in lists and search results.
 

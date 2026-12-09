@@ -1,26 +1,84 @@
 import { expect, test } from "@playwright/test";
 
-test("topics index shows a block per topic with count, date range and a link", async ({ page }) => {
+test("topics index shows a numbered carousel per topic with count, date range and a link", async ({ page }) => {
   await page.goto("/topics");
   await expect(page.locator("h1")).toHaveText("Topics");
-  const blocks = page.locator("section.topic");
-  await expect(blocks).toHaveCount(2);
+  await expect(page.locator("section.topic")).toHaveCount(2);
   const books = page.locator("section.topic", { has: page.getByRole("heading", { name: "Books" }) });
   await expect(books.locator(".topic-desc")).toHaveText("Reviews of books I've read.");
   await expect(books.locator(".topic-meta")).toHaveText("2 posts · 2022");
-  // Description and meta are separate lines.
-  const [desc, meta] = await Promise.all([books.locator(".topic-desc").boundingBox(), books.locator(".topic-meta").boundingBox()]);
-  expect(meta!.y).toBeGreaterThanOrEqual(desc!.y + desc!.height - 1);
   await expect(books.getByRole("link", { name: /See all 2/ })).toHaveAttribute("href", "/topics/books");
-  await expect(books.locator("a.post")).toHaveCount(2);
+  // Oldest first, numbered from 1, each with a thumbnail taken from the post.
+  const cards = books.locator("ol.track a.card");
+  expect(await cards.evaluateAll((as) => as.map((a) => [a.querySelector(".no")!.textContent, a.getAttribute("href")]))).toEqual([
+    ["01", "/blog/jrd-tata-biography-beyond-the-last-blue-mountain"],
+    ["02", "/blog/the-last-lecture-review"],
+  ]);
+  for (const card of await cards.all()) await expect(card.locator("img.thumb")).toHaveAttribute("alt", "");
+  // Two cards fit: no arrows, and no "all posts" card.
+  await expect(books.locator("button.arrow:visible")).toHaveCount(0);
+  await expect(books.locator("a.more")).toHaveCount(0);
 });
 
-test("topic page lists its posts", async ({ page }) => {
+test("on a phone the carousel scrolls sideways inside the page and the arrows stay out of the way", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.goto("/topics");
+  const track = page.locator("section.topic", { has: page.getByRole("heading", { name: "Books" }) }).locator("ol.track");
+  const before = await track.evaluate((t) => ({ max: t.scrollWidth - t.clientWidth, snap: getComputedStyle(t).scrollSnapType }));
+  expect(before.max).toBeGreaterThan(50);
+  expect(before.snap).toContain("x");
+  await track.evaluate((t) => t.scrollTo({ left: 400 }));
+  await expect.poll(() => track.evaluate((t) => t.scrollLeft)).toBeGreaterThan(50);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+  await expect(page.locator("button.arrow:visible")).toHaveCount(0);
+});
+
+test("the arrows appear when a row overflows, move it, and switch off at each end", async ({ page }) => {
+  await page.setViewportSize({ width: 700, height: 800 });
+  await page.goto("/topics");
+  const books = page.locator("section.topic", { has: page.getByRole("heading", { name: "Books" }) });
+  // Make the row overflow without adding posts: narrow it.
+  await books.locator("ol.track").evaluate((t) => { t.style.width = "320px"; });
+  const [earlier, later] = [books.getByRole("button", { name: "Earlier posts in Books" }), books.getByRole("button", { name: "Later posts in Books" })];
+  await expect(later).toBeVisible();
+  await expect(earlier).toBeDisabled();
+  await later.click();
+  await expect.poll(() => books.locator("ol.track").evaluate((t) => t.scrollLeft)).toBeGreaterThan(50);
+  await expect(earlier).toBeEnabled();
+});
+
+test("every card has exactly one thumbnail: the post's image or a drawn tile", async ({ page }) => {
+  // No published post lacks an image today, so the tile itself is not on any page; this holds the contract either way.
+  await page.goto("/topics");
+  for (const card of await page.locator("ol.track a.card").all()) expect(await card.locator("img.thumb, .tile").count()).toBe(1);
+});
+
+test("topic page lists every post in order, numbered, and can flip to newest first", async ({ page }) => {
   await page.goto("/topics/books");
   await expect(page.locator("h1")).toHaveText("Books");
   await expect(page.locator(".topic-desc")).toHaveText("Reviews of books I've read.");
   await expect(page.locator(".topic-meta")).toHaveText("2 posts · 2022");
-  await expect(page.locator("a.post")).toHaveCount(2);
+  const order = () => page.locator("ol[data-posts] a.post").evaluateAll((as) => as.map((a) => [a.querySelector(".no")!.textContent, a.getAttribute("href")]));
+  expect(await order()).toEqual([
+    ["01", "/blog/jrd-tata-biography-beyond-the-last-blue-mountain"],
+    ["02", "/blog/the-last-lecture-review"],
+  ]);
+  const flip = page.getByRole("button", { name: "Newest first" });
+  await flip.click();
+  await expect(flip).toHaveAttribute("aria-pressed", "true");
+  expect((await order()).map((o) => o[0])).toEqual(["02", "01"]);
+});
+
+test.describe("without JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+  test("the carousel is a plain scrolling list of links and the topic page has no flip button", async ({ page }) => {
+    await page.goto("/topics");
+    await expect(page.locator("ol.track a.card")).toHaveCount(3);
+    await expect(page.locator("button.arrow:visible")).toHaveCount(0);
+    await page.goto("/topics/books");
+    await expect(page.locator("ol[data-posts] a.post")).toHaveCount(2);
+    await expect(page.locator("[data-flip]")).toBeHidden();
+  });
 });
 
 for (const topic of ["life", "engineering", "art"]) {

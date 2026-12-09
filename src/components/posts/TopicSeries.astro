@@ -14,7 +14,7 @@ const { topic, posts, current } = Astro.props;
 const position = posts.findIndex((p) => p.id === current.id) + 1;
 ---
 {posts.length > 1 && (
-  <nav class="series glass" aria-label={`Posts in ${topic.name}`}>
+  <nav class="series glass" aria-label={`Posts in ${topic.name}`} data-series>
     <details>
       <summary>
         <span class="where"><b>{topic.name}</b> · Post {position} of {posts.length}</span>
@@ -42,10 +42,21 @@ const position = posts.findIndex((p) => p.id === current.id) + 1;
   .open { color: var(--primary); font-weight: 500; white-space: nowrap; }
   .open::after { content: " ▾"; }
   details[open] .open::after { content: " ▴"; }
-  ol { margin: 4px 0 10px; padding: 10px 0 0 1.6em; border-top: 1px solid var(--hair); display: grid; gap: 6px; }
+  /* A long topic scrolls inside the box (about nine titles tall) instead of pushing the post down. */
+  ol { margin: 4px 0 10px; padding: 10px 8px 4px 2.4em; border-top: 1px solid var(--hair); display: grid; gap: 6px; max-height: 300px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--hair) transparent; }
   li::marker { color: var(--soft); font-variant-numeric: tabular-nums; }
   ol a { color: var(--ink); text-decoration: none; }
   ol a:hover { text-decoration: underline; text-underline-offset: 3px; }
   ol a[aria-current] { font-weight: 600; color: var(--primary); }
   .all { display: inline-block; margin: 0 0 12px; color: var(--primary); text-underline-offset: 3px; }
 </style>
+
+<script>
+  // Opening a long list brings the current post into view inside the box, without moving the page.
+  const details = document.querySelector<HTMLDetailsElement>("[data-series] details");
+  details?.addEventListener("toggle", () => {
+    const list = details.querySelector<HTMLElement>("ol");
+    const current = list?.querySelector<HTMLElement>("[aria-current]");
+    if (details.open && list && current) list.scrollTop = current.offsetTop - list.offsetTop - list.clientHeight / 2 + current.offsetHeight / 2;
+  });
+</script>
