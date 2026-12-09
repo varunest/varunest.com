@@ -13,12 +13,12 @@
   {
     "id": "videoder",
     "name": "Videoder",
-    "kind": "Co-founder",
+    "kind": "Co-founder & CTO",
     "years": "2016–2020",
     "description": "A video downloader for Android that grew to 50M+ downloads, 3M daily users and 44 languages.",
     "media": { "file": "videoder.jpg", "alt": "Videoder on a phone and a laptop", "type": "image" },
     "href": "https://web.archive.org/web/20190406035719/https://www.videoder.com/",
-    "linkLabel": "Website",
+    "linkLabel": "Archived site",
     "featured": true
   },
   {
@@ -31,7 +31,7 @@
     "href": "https://github.com/Zomato/AndroidPhotoFilters",
     "linkLabel": "GitHub",
     "repo": "Zomato/AndroidPhotoFilters",
-    "starsFallback": 2100
+    "starsFallback": 2516
   },
   {
     "id": "spark-button",
@@ -43,7 +43,7 @@
     "href": "https://github.com/varunest/sparkbutton",
     "linkLabel": "GitHub",
     "repo": "varunest/sparkbutton",
-    "starsFallback": 1000
+    "starsFallback": 1257
   },
   {
     "id": "glowing-loader",
@@ -55,6 +55,6 @@
     "href": "https://github.com/varunest/theglowingloader",
     "linkLabel": "GitHub",
     "repo": "varunest/theglowingloader",
-    "starsFallback": 300
+    "starsFallback": 389
   }
 ]

@@ -45,6 +45,12 @@ export function postsByYear(posts: Post[]): { year: number; posts: Post[] }[] {
   return [...groups].map(([year, posts]) => ({ year, posts }));
 }
 
+/** "books", "books and money", "books, money and art": topic names for page descriptions. */
+export function topicList(topics: Pick<Topic, "name">[]): string {
+  const names = topics.map((t) => t.name.toLowerCase());
+  return names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
+}
+
 export function postsByTopic(posts: Post[]): { topic: Topic; posts: Post[] }[] {
   const sorted = [...posts].sort(newestFirst);
   return TOPICS.map((topic) => ({ topic, posts: sorted.filter((p) => p.data.topic === topic.id) }))

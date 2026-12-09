@@ -2,13 +2,13 @@
 import Base from "../layouts/Base.astro";
 import TopicBlock from "../components/posts/TopicBlock.astro";
 import { ogImagePath } from "../lib/seo";
-import { getPublishedPosts, postsByTopic } from "../lib/posts";
+import { getPublishedPosts, postsByTopic, topicList } from "../lib/posts";
 
 const groups = postsByTopic(await getPublishedPosts());
 ---
 <Base
   title="Topics | Varun Verma"
-  description="Varun Verma's writing grouped by topic: engineering, books, money and art."
+  description={`Varun Verma's writing grouped by topic, newest first: ${topicList(groups.map((g) => g.topic))}.`}
   path="/topics"
   ogImage={ogImagePath.topics}
 >

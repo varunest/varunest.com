@@ -2,6 +2,7 @@
 import type { GetStaticPaths } from "astro";
 import Base from "../../layouts/Base.astro";
 import PostRow from "../../components/PostRow.astro";
+import TopicSummary from "../../components/posts/TopicSummary.astro";
 import { getPublishedPosts, postsByTopic } from "../../lib/posts";
 import { topicUrl } from "../../lib/topics";
 import { SITE } from "../../lib/site";
@@ -28,7 +29,7 @@ const { topic, posts } = Astro.props;
   <div class="wrap page">
     <a class="back" href="/topics">All topics</a>
     <h1>{topic.name}</h1>
-    <p class="desc">{topic.description} {posts.length} {posts.length === 1 ? "post" : "posts"}.</p>
+    <div class="summary"><TopicSummary topic={topic} posts={posts} /></div>
     <h2 class="sr-only">Posts</h2>
     <div class="posts glass">{posts.map((p) => <PostRow post={p} thumb />)}</div>
   </div>
@@ -38,6 +39,6 @@ const { topic, posts } = Astro.props;
   .page { padding-top: 56px; }
   .back { font-weight: 600; font-size: 15px; text-decoration: none; }
   .back:hover { text-decoration: underline; }
-  .desc { color: var(--soft); }
+  .summary { margin: 0 0 24px; }
   .posts { padding: 8px; }
 </style>

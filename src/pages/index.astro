@@ -5,18 +5,17 @@ import SectionHead from "../components/SectionHead.astro";
 import Hero from "../components/home/Hero.astro";
 import ProjectGrid from "../components/home/ProjectGrid.astro";
 import XTimeline from "../components/home/XTimeline.astro";
-import { getPublishedPosts } from "../lib/posts";
+import { getPublishedPosts, postsByTopic, topicList } from "../lib/posts";
 import { getProjects } from "../lib/projects";
 import { ogImagePath, personLd, websiteLd } from "../lib/seo";
 
-const [latest, projects] = await Promise.all([
-  getPublishedPosts().then((posts) => posts.slice(0, 3)),
-  getProjects(),
-]);
+const [posts, projects] = await Promise.all([getPublishedPosts(), getProjects()]);
+const latest = posts.slice(0, 3);
+const topics = topicList(postsByTopic(posts).map((g) => g.topic));
 ---
 <Base
   title="Varun Verma"
-  description="Varun Verma is a Staff Engineer at Uber. Projects, open source and writing on engineering, books, money and art."
+  description={`Varun Verma is a Staff Engineer at Uber. Projects, open source and writing on ${topics}.`}
   path="/"
   ogImage={ogImagePath.home}
   jsonLd={[personLd(), websiteLd()]}
@@ -31,7 +30,7 @@ const [latest, projects] = await Promise.all([
 
     <section class="split">
       <div>
-        <div class="rise"><SectionHead title="Latest writing" href="/blog" linkText="All writing" /></div>
+        <div class="rise"><SectionHead title="Latest writing" href="/blog" linkText="All posts" /></div>
         <div class="posts glass rise">{latest.map((p) => <PostRow post={p} />)}</div>
       </div>
       <XTimeline />

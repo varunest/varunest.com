@@ -13,7 +13,7 @@ export interface Role {
 export const ROLES: Role[] = [
   { title: "Staff Engineer", company: "Uber", points: [] },
   {
-    title: "Co-Founder & CTO",
+    title: "Co-founder & CTO",
     company: "Videoder",
     start: "2016",
     end: "2020",
@@ -78,7 +78,6 @@ export const EDUCATION = {
 };
 
 export const HIGHLIGHTS: string[] = [
-  "Co-founded Videoder",
   "Initiated Zomato's first open-source contribution, AndroidPhotoFilters",
   "Selected for JENESYS 2011",
 ];

@@ -15,6 +15,21 @@ test.describe("/about", () => {
     await expect(page.locator("main h2")).toHaveText(["Experience", "Projects and open source", "Skills", "Education"]);
   });
 
+  test("title uses the site's separator", async ({ page }) => {
+    await expect(page).toHaveTitle("About | Varun Verma");
+  });
+
+  test("external project links open in a new tab, like Home's", async ({ page }) => {
+    const rows = page.locator(".projects a.row");
+    await expect(rows).toHaveCount(5);
+    for (const row of await rows.all()) {
+      if (/^https?:/.test((await row.getAttribute("href")) ?? "")) {
+        await expect(row).toHaveAttribute("target", "_blank");
+        await expect(row).toHaveAttribute("rel", /noopener/);
+      }
+    }
+  });
+
   test("timeline has four items", async ({ page }) => {
     await expect(page.locator(".timeline > li")).toHaveCount(4);
   });

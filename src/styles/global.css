@@ -137,7 +137,6 @@ a {
   transition: background 0.25s, transform 0.4s var(--spring);
 }
 .chip:hover { background: var(--glass-strong); transform: translateY(-1px); }
-.chip[aria-current="page"],
 .chip[aria-pressed="true"] { background: var(--primary); color: var(--on); border-color: transparent; }
 
 .eyebrow {

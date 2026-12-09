@@ -21,7 +21,7 @@ const portraitUrl = new URL((await getImage({ src: portrait })).src, SITE.url).t
 const jsonLd = [profilePageLd(portraitUrl)];
 ---
 <Base
-  title="About · Varun Verma"
+  title="About | Varun Verma"
   description="Varun Verma is a Staff Engineer at Uber. Co-founder of Videoder, formerly at Zomato."
   path="/about"
   ogImage={ogImagePath.about}
@@ -54,10 +54,10 @@ const jsonLd = [profilePageLd(portraitUrl)];
       <ul class="projects">
         {projects.map((p) => (
           <li class="rise">
-            <a class="glass row" href={p.href}>
+            <a class="glass row" href={p.href} {...(/^https?:\/\//.test(p.href) ? { target: "_blank", rel: "noopener" } : {})}>
               <span class="name">{p.name}</span>
               <span class="kind">{p.kind} · {p.years}</span>
-              {p.stars !== undefined && <span class="stars"><span aria-hidden="true">★</span> {formatStars(p.stars)}<span class="sr"> stars on GitHub</span></span>}
+              {p.stars !== undefined && <span class="stars"><span aria-hidden="true">★</span> {formatStars(p.stars)}<span class="sr-only"> stars on GitHub</span></span>}
             </a>
           </li>
         ))}
@@ -105,7 +105,6 @@ const jsonLd = [profilePageLd(portraitUrl)];
   .name { font-weight: 600; font-size: 17px; }
   .kind { grid-column: 1; color: var(--soft); font-size: 14px; }
   .stars { grid-column: 2; grid-row: 1 / span 2; align-self: center; font-weight: 600; color: var(--primary); }
-  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .edu { padding: 20px 24px; }
   .edu h3 { margin: 0; font-size: 20px; }
   .edu p { margin: 4px 0 0; }

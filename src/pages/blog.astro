@@ -3,7 +3,7 @@ import Base from "../layouts/Base.astro";
 import YearGroup from "../components/posts/YearGroup.astro";
 import TopicChips from "../components/posts/TopicChips.astro";
 import { ogImagePath } from "../lib/seo";
-import { getPublishedPosts, postsByTopic, postsByYear } from "../lib/posts";
+import { getPublishedPosts, postsByTopic, postsByYear, topicList } from "../lib/posts";
 
 const posts = await getPublishedPosts();
 const years = postsByYear(posts);
@@ -11,7 +11,7 @@ const topics = postsByTopic(posts).map((g) => g.topic);
 ---
 <Base
   title="All posts | Varun Verma"
-  description="Everything Varun Verma has written: engineering, books, money and art, newest first."
+  description={`Everything Varun Verma has written: ${topicList(topics)}, newest first.`}
   path="/blog"
   ogImage={ogImagePath.blog}
 >

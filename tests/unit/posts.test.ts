@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { commentsTerm, legacyId, postUrl, postsByTopic, postsByYear, readingMinutes, type Post } from "../../src/lib/posts";
+import { commentsTerm, legacyId, postUrl, postsByTopic, postsByYear, readingMinutes, topicList, type Post } from "../../src/lib/posts";
+import { topicById } from "../../src/lib/topics";
 
 const post = (id: string, date: string, topic: string) => ({ id, data: { date: new Date(date), topic } }) as unknown as Post;
 
@@ -45,5 +46,11 @@ describe("posts helpers", () => {
     ]);
     expect(groups.map((g) => g.topic.id)).toEqual(["books", "art", "engineering"]);
     expect(groups[0].posts.map((p) => p.id)).toEqual(["book2", "book1"]);
+  });
+  it("lists topic names in lowercase, joined with commas and 'and'", () => {
+    expect(topicList([])).toBe("");
+    expect(topicList([topicById("books")])).toBe("books");
+    expect(topicList([topicById("books"), topicById("money")])).toBe("books and money");
+    expect(topicList([topicById("books"), topicById("money"), topicById("home-lab")])).toBe("books, money and home lab");
   });
 });

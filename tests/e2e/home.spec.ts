@@ -37,6 +37,7 @@ test.describe("home", () => {
       "/blog/organizing-budget-and-systematic-investment-planning",
     ]);
     await expect(section.locator('a[href="/blog"]')).toHaveCount(1);
+    await expect(section.locator('a[href="/blog"]')).toHaveText("All posts →");
   });
 
   test("the X call to action is visible immediately, centred in the frame", async ({ page }) => {

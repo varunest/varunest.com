@@ -30,13 +30,3 @@ export function topicById(id: TopicId): Topic {
 export function topicUrl(id: TopicId): string {
   return `/topics/${id}`;
 }
-
-/** The old house's rooms (URLs `/<room>`) and the topic each became. */
-export const ROOM_TO_TOPIC: Record<string, TopicId> = {
-  library: "books",
-  workshop: "engineering",
-  studio: "art",
-  vault: "money",
-  "server-closet": "home-lab",
-  "living-room": "life",
-};

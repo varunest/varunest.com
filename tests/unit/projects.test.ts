@@ -19,7 +19,8 @@ describe("getProjects", () => {
       expect(projects.map((p) => p.name)).toEqual(["Paperplane", "Videoder", "PhotoFilters", "Spark Button", "Glowing Loader"]);
       expect(projects[0]).toMatchObject({ href: "https://paperplane.varunest.com", linkLabel: "Play it", kind: "Game · three.js", years: "2026", featured: true });
       expect(projects[0].stars).toBeUndefined();
-      expect(projects[1]).toMatchObject({ featured: true, media: { file: "videoder.jpg", type: "image" } });
+      expect(projects[1]).toMatchObject({ kind: "Co-founder & CTO", linkLabel: "Archived site", featured: true, media: { file: "videoder.jpg", type: "image" } });
+      expect(projects.slice(2).map((p) => p.starsFallback)).toEqual([2516, 1257, 389]);
       expect(projects[1].description).toBe("A video downloader for Android that grew to 50M+ downloads, 3M daily users and 44 languages.");
       expect(projects[3].media).toMatchObject({ type: "video", fit: "contain" });
       for (const p of projects) {

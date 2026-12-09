@@ -9,7 +9,7 @@ describe("profile", () => {
   });
 
   it("dates Videoder 2016 to 2020", () => {
-    expect(ROLES[1]).toMatchObject({ company: "Videoder", start: "2016", end: "2020" });
+    expect(ROLES[1]).toMatchObject({ title: "Co-founder & CTO", company: "Videoder", start: "2016", end: "2020" });
   });
 
   it("orders companies newest first", () => {
@@ -24,6 +24,9 @@ describe("profile", () => {
     expect(SKILLS.length).toBeGreaterThan(0);
     for (const g of SKILLS) expect(g.items.join(" ")).not.toMatch(/learning/i);
     expect(EDUCATION.school).toMatch(/Panjab University/);
-    expect(HIGHLIGHTS.length).toBeGreaterThan(0);
+    expect(HIGHLIGHTS).toEqual([
+      "Initiated Zomato's first open-source contribution, AndroidPhotoFilters",
+      "Selected for JENESYS 2011",
+    ]);
   });
 });
