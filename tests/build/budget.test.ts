@@ -6,7 +6,7 @@ import { join, posix } from "node:path";
 const DIST = "dist";
 /** Eager: inline, render-blocking or classic scripts that run before the page is usable. */
 const EAGER_LIMIT = 20480;
-/** Everything first-party the home page can load: eager scripts, module scripts and island chunks. */
+/** Everything first-party the home page can load: eager and module scripts, island chunks, and chunks an inline script may import. */
 const TOTAL_LIMIT = 184320;
 
 const gz = (body: string | Buffer) => gzipSync(body).length;
@@ -45,6 +45,8 @@ function homeScripts() {
       eagerBytes += n;
       eager.push(`${src}: ${n}`);
     } else if (m[2].trim()) {
+      // An inline script may load chunks later (the lens gate's `import(lensSrc)`): count them too.
+      for (const u of m[2].matchAll(/["'](\/_astro\/[^"']+\.js)["']/g)) modules.push(u[1]);
       const n = gz(m[2]);
       eagerBytes += n;
       eager.push(`inline: ${n}`);
@@ -75,9 +77,9 @@ describe("JS budget", () => {
     expect(eagerBytes).toBeLessThanOrEqual(EAGER_LIMIT);
   });
 
-  it("home loads at most 180 KB of gzipped first-party JavaScript, island chunks included", () => {
+  it("home can load at most 180 KB of gzipped first-party JavaScript, the gated lens chunks included", () => {
     console.log(`Home modules: ${graph.join(", ")} = ${moduleBytes} bytes; total ${eagerBytes + moduleBytes}`);
-    expect(graph.some((url) => /GlassNav/.test(url))).toBe(true);
+    expect(graph.some((url) => /\/_astro\/lens\./.test(url))).toBe(true);
     expect(eagerBytes + moduleBytes).toBeLessThanOrEqual(TOTAL_LIMIT);
   });
 });

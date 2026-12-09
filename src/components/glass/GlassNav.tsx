@@ -1,19 +1,30 @@
-// The liquid-glass island. Mounted once in the header (client:idle), it enhances the nav the server
-// already rendered and never renders links itself: the nav's highlight becomes a refracting lens
-// that travels to the hovered or focused link. Without WebGL2, under reduced motion, or once the
-// runtime guard finds it too slow, it does nothing and the CSS frost and sliding highlight stay.
+// The liquid-glass island. Loaded by the inline gate in Header.astro and mounted by ./mount.tsx, it
+// enhances the nav the server already rendered and never renders links itself: the nav's highlight
+// becomes a refracting lens that travels to the hovered or focused link. If the shader takes too
+// long to compile, or the runtime guard finds the lens too slow, it turns off and the CSS frost and
+// sliding highlight stay.
 // `.btn` and `.chip` stay frost: they failed the spike (docs/superpowers/specs/2026-12-09-glass-spike-result.md).
 
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { getGlassEngine } from "@/components/liquid-glass/engine";
 import { GlassLens } from "@/components/liquid-glass/glass-lens";
-import { lensAllowed, setLens } from "./supports";
+import { lensAllowed } from "./supports";
 
 /** Runtime guard: more than this many frames over SLOW_MS in the lens's first WATCH_MS of motion turns it off. */
 const SLOW_FRAMES = 10;
 const SLOW_MS = 32;
 const WATCH_MS = 2000;
+/** Starting the engine (shader compile and link) in one task longer than this also turns the lens off. */
+const WARM_MS = 200;
+
+/** `html[data-lens="on"]` scopes all lens CSS; it is set only once a lens has mounted. */
+function setLens(on: boolean): void {
+  if (on) document.documentElement.dataset.lens = "on";
+  else delete document.documentElement.dataset.lens;
+}
+
+const idle = (fn: () => void) => ("requestIdleCallback" in window ? requestIdleCallback(fn) : setTimeout(fn, 1));
 
 const CSS = `
 html[data-lens=on] [data-lens-nav]{isolation:isolate}
@@ -101,8 +112,19 @@ export default function GlassIsland() {
   const [links, setLinks] = useState<HTMLElement | null>(null);
 
   useEffect(() => {
-    if (!lensAllowed() || !getGlassEngine()) return;
-    setLinks(document.querySelector<HTMLElement>("[data-glass-nav] .links"));
+    // Compile and link the shader in an idle task before any hover can ask for the lens. If that
+    // one task is too long, this device would stutter: the lens stays off and the frost stays.
+    let live = true;
+    if (!lensAllowed()) return;
+    idle(() => {
+      const t0 = performance.now();
+      const engine = getGlassEngine();
+      if (!live || !engine || performance.now() - t0 > WARM_MS) return;
+      setLinks(document.querySelector<HTMLElement>("[data-glass-nav] .links"));
+    });
+    return () => {
+      live = false;
+    };
   }, []);
 
   // The lens's own effects have run by now: it is mounted on a live engine.
