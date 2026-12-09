@@ -36,6 +36,17 @@ test.describe("light theme without JavaScript", () => {
   });
 });
 
+test("the footer garden is decoration under the links and never widens the page", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 700 });
+  await page.goto("/about");
+  const garden = page.locator("footer .garden");
+  await expect(garden).toHaveAttribute("aria-hidden", "true");
+  await expect(garden).toHaveCSS("pointer-events", "none");
+  const [g, links] = [(await garden.boundingBox())!, (await page.locator("footer nav").boundingBox())!];
+  expect(g.y).toBeGreaterThanOrEqual(links.y + links.height);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+});
+
 test("footer links", async ({ page }) => {
   await page.goto("/");
   const hrefs = await page.locator("footer a").evaluateAll((as) => as.map((a) => (a as HTMLAnchorElement).getAttribute("href")));
