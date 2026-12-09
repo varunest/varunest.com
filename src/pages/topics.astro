@@ -1,6 +1,7 @@
 ---
 import Base from "../layouts/Base.astro";
 import TopicBlock from "../components/posts/TopicBlock.astro";
+import { ogImagePath } from "../lib/seo";
 import { getPublishedPosts, postsByTopic } from "../lib/posts";
 
 const groups = postsByTopic(await getPublishedPosts());
@@ -9,6 +10,7 @@ const groups = postsByTopic(await getPublishedPosts());
   title="Topics | Varun Verma"
   description="Varun Verma's writing grouped by topic: engineering, books, money and art."
   path="/topics"
+  ogImage={ogImagePath.topics}
 >
   <div class="wrap page">
     <h1>Topics</h1>
