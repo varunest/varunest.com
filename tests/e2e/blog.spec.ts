@@ -32,8 +32,13 @@ test.describe("blog archive", () => {
 
   test.describe("without JS", () => {
     test.use({ javaScriptEnabled: false });
-    test("a chip navigates to the topic page", async ({ page }) => {
+    test("chips stay plain links and navigate to the topic page", async ({ page }) => {
       await page.goto("/blog");
+      const chips = page.locator("[data-topic-chips] a.chip");
+      for (const chip of await chips.all()) {
+        await expect(chip).not.toHaveAttribute("role", /.*/);
+        await expect(chip).not.toHaveAttribute("aria-pressed", /.*/);
+      }
       await page.locator("[data-topic-chips] a.chip", { hasText: "Books" }).click();
       await expect(page).toHaveURL(/\/topics\/books$/);
     });

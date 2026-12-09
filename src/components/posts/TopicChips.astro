@@ -28,10 +28,15 @@ const { topics } = Astro.props;
   }
   for (const c of chips) {
     c.setAttribute("role", "button");
-    c.addEventListener("click", (e) => {
+    const toggle = (e: Event) => {
       e.preventDefault();
       active = active === c.dataset.topic ? null : (c.dataset.topic ?? null);
       apply();
+    };
+    c.addEventListener("click", toggle);
+    // A link with role=button must also activate on Space (Enter already fires click).
+    c.addEventListener("keydown", (e) => {
+      if (e.key === " ") toggle(e);
     });
   }
   apply();

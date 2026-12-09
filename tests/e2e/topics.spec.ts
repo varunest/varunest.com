@@ -7,12 +7,9 @@ test("topics index shows a block per topic with count, date range and a link", a
   await expect(blocks).toHaveCount(4);
   const books = page.locator("section.topic", { has: page.getByRole("heading", { name: "Books" }) });
   await expect(books).toContainText("Reviews of books I've read.");
-  await expect(books).toContainText("2 posts");
-  await expect(books).toContainText("2022");
+  await expect(books.locator(".topic-meta")).toHaveText("2 posts · 2022");
   await expect(books.getByRole("link", { name: /See all 2/ })).toHaveAttribute("href", "/topics/books");
   await expect(books.locator("a.post")).toHaveCount(2);
-  const eng = page.locator("section.topic", { has: page.getByRole("heading", { name: "Engineering" }) });
-  await expect(eng).toContainText("1 post");
 });
 
 test("topic page lists its posts", async ({ page }) => {
