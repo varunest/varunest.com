@@ -1,0 +1,71 @@
+---
+// The official X timeline for @varunest in a fixed-height glass frame. Self-contained: removing
+// <XTimeline /> from the page removes the section, its script and its styles.
+import SectionHead from "../SectionHead.astro";
+import { SITE } from "../../lib/site";
+---
+<div class="x-timeline">
+  <SectionHead title="On X" href={SITE.social.x} linkText="@varunest" />
+  <div class="xframe glass rise" id="x-timeline">
+    <div class="xscroll">
+      <a
+        class="twitter-timeline"
+        href="https://twitter.com/varunest"
+        data-tweet-limit="5"
+        data-chrome="noheader nofooter noborders transparent"
+        data-dnt="true">Posts by @varunest</a
+      >
+    </div>
+    <template>
+      <div class="xfallback">
+        <p>X didn't load its timeline.</p>
+        <a class="btn primary" href={SITE.social.x} target="_blank" rel="noopener">Follow @varunest on X</a>
+      </div>
+    </template>
+  </div>
+</div>
+
+<style>
+  .xframe { padding: 8px; height: 560px; overflow: hidden; display: flex; flex-direction: column; }
+  .xscroll { flex: 1; min-height: 0; overflow: auto; border-radius: 16px; }
+  .xscroll > .twitter-timeline { display: block; padding: 18px 20px; }
+  .xfallback { height: 100%; display: grid; place-content: center; justify-items: center; text-align: center; color: var(--soft); padding: 24px; }
+</style>
+
+<script>
+  const SCRIPT = "https://platform.twitter.com/widgets.js";
+  const FALLBACK_AFTER_MS = 5000;
+  // X renders a near-empty iframe for some signed-out visitors; anything this short counts as blank.
+  const MIN_HEIGHT = 40;
+
+  const frame = document.getElementById("x-timeline");
+  const scroll = frame?.querySelector<HTMLElement>(".xscroll");
+  const anchor = frame?.querySelector<HTMLAnchorElement>("a.twitter-timeline");
+  const fallback = frame?.querySelector("template");
+
+  function load() {
+    if (!scroll || !anchor || !fallback) return;
+    anchor.dataset.theme = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+    const s = document.createElement("script");
+    s.src = SCRIPT;
+    s.async = true;
+    document.body.append(s);
+    setTimeout(() => {
+      const iframe = scroll.querySelector("iframe");
+      if (!iframe || iframe.offsetHeight < MIN_HEIGHT) scroll.replaceChildren(fallback.content.cloneNode(true));
+    }, FALLBACK_AFTER_MS);
+  }
+
+  if (frame) {
+    if ("IntersectionObserver" in window) {
+      const io = new IntersectionObserver((entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        io.disconnect();
+        load();
+      }, { rootMargin: "300px" });
+      io.observe(frame);
+    } else {
+      load();
+    }
+  }
+</script>
