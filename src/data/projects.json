@@ -25,7 +25,7 @@
     "id": "photofilters",
     "name": "PhotoFilters",
     "kind": "Open source",
-    "years": "2015",
+    "years": "2015–2016",
     "description": "Fast photo filters for Android, open-sourced at Zomato from my trial week.",
     "media": { "file": "/projects/photofilters.webm", "alt": "PhotoFilters applying filters to a photo", "type": "video" },
     "href": "https://github.com/Zomato/AndroidPhotoFilters",
