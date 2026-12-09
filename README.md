@@ -35,7 +35,7 @@ npm run dev                                    # preview it, with a "Draft" chip
 npm run build                                  # then set draft: false and fill summary first
 ```
 
-Topics are one line each in `src/lib/topics.ts` (id, name, description); a topic's page appears once a published post uses it. Drafts never reach a build. The steps, every frontmatter field and how to add a topic are in [docs/workflow.md](docs/workflow.md).
+Topics are one line each in `src/lib/topics.ts` (id, name, description); a topic's page appears once a published post uses it. A post need not have a topic (`--topic` is optional). Drafts never reach a build. The steps, every frontmatter field and how to add a topic are in [docs/workflow.md](docs/workflow.md).
 
 Comments are keyed by `commentsTerm`, which defaults to `blog/<slug>`. Posts that predate the `/blog/` URLs keep their old path in `commentsTerm` so their threads stay attached. Never change a published post's `commentsTerm` or `legacySlug`, and never rename a published slug without adding a redirect.
 

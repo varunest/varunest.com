@@ -1,23 +1,25 @@
 ---
-// A post as a card with a thumbnail. In a topic carousel it carries its number in the topic; given a
-// `kicker` (home's recent posts, where topics are mixed) it carries that label instead.
+// A post as a card with a thumbnail. In a topic carousel it carries its number in the topic; on
+// home, where topics are mixed, it carries its topic's name instead (nothing, if it has no topic).
 import PostThumb from "./PostThumb.astro";
-import { formatDate, postUrl, readingMinutes, type Post } from "../../lib/posts";
+import { formatDate, postTopic, postUrl, readingMinutes, type Post } from "../../lib/posts";
 import { pad } from "../../lib/sequence";
 
 interface Props {
   post: Post;
-  /** The post's number in its topic: shown, unless there is a kicker, and drawn on a tile thumbnail. */
-  number: number;
-  /** A label (the topic's name) shown in place of the number. */
-  kicker?: string;
+  /** The post's number in its topic, drawn on a tile thumbnail. Absent for a post without a topic. */
+  number?: number;
+  /** Lead the meta line with the number (a topic carousel, the default) or with the topic's name (home, where topics are mixed). */
+  lead?: "number" | "topic";
 }
-const { post, number, kicker } = Astro.props;
+const { post, number, lead = "number" } = Astro.props;
+const kicker = lead === "topic" ? postTopic(post)?.name : undefined;
+const shown = lead === "number" ? number : undefined;
 const { title, date, summary } = post.data;
 ---
 <a class="card glass" href={postUrl(post)}>
   <span class="media"><PostThumb post={post} number={number} /></span>
-  <span class="meta">{kicker ? <b class="kicker">{kicker}</b> : <span class="no" aria-hidden="true">{pad(number)}</span>}<span>{!kicker && <span class="sr-only">Post {number}. </span>}<time datetime={date.toISOString()}>{formatDate(date)}</time> · {readingMinutes(post.body ?? "")} min</span></span>
+  <span class="meta">{kicker && <b class="kicker">{kicker}</b>}{shown && <span class="no" aria-hidden="true">{pad(shown)}</span>}<span>{shown && <span class="sr-only">Post {shown}. </span>}<time datetime={date.toISOString()}>{formatDate(date)}</time> · {readingMinutes(post.body ?? "")} min</span></span>
   <h3>{title}{post.data.draft && <span class="chip draft">Draft</span>}</h3>
   <p>{summary}</p>
 </a>

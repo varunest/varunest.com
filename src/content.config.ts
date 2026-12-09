@@ -11,7 +11,8 @@ const posts = defineCollection({
         date: z.coerce.date(),
         /** Becomes the meta description, post lists and feeds. May stay empty while a post is a draft. */
         summary: z.string(),
-        topic: z.enum(TOPIC_IDS),
+        /** Optional: a post without one appears on home, All posts and the feeds, but under no topic. */
+        topic: z.enum(TOPIC_IDS).optional(),
         tags: z.array(z.string()).default([]),
         rating: z.string().optional(),
         /** Artwork posts: the piece, shown as a thumbnail in post lists. */

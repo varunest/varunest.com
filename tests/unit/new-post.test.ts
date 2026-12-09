@@ -66,4 +66,9 @@ describe("buildPost", () => {
     expect(content).toContain('title: "Why: \\"quotes\\" # matter"');
     expect(content).toContain("draft: false");
   });
+  it("leaves the topic line out when no topic is given", () => {
+    const { content } = buildPost({ title: "No topic", date: new Date(2026, 0, 2), draft: true });
+    expect(content).not.toContain("topic:");
+    expect(content).toContain("tags: []");
+  });
 });

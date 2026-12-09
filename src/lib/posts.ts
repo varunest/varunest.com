@@ -1,5 +1,5 @@
 import type { CollectionEntry } from "astro:content";
-import { TOPICS, type Topic } from "./topics";
+import { TOPICS, topicById, type Topic } from "./topics";
 
 export type Post = CollectionEntry<"posts">;
 
@@ -16,6 +16,31 @@ export async function getPublishedPosts(): Promise<Post[]> {
 }
 
 const newestFirst = (a: Post, b: Post) => b.data.date.valueOf() - a.data.date.valueOf();
+
+/** A post's topic, or undefined: a post need not have one. */
+export function postTopic(post: { data: { topic?: Topic["id"] } }): Topic | undefined {
+  return post.data.topic ? topicById(post.data.topic) : undefined;
+}
+
+export interface Neighbours {
+  /** The posts either side of this one by date, across the whole site. */
+  newer?: Post;
+  older?: Post;
+  /** The posts either side of it within its topic. Absent when it has no topic or is alone in it. */
+  topicNewer?: Post;
+  topicOlder?: Post;
+  /** Every post in its topic, newest first; empty when it has no topic. */
+  topicPosts: Post[];
+}
+
+/** Where a post sits among all posts and among its topic's posts. `posts` is every published post. */
+export function neighbours(posts: Post[], post: Post): Neighbours {
+  const all = [...posts].sort(newestFirst);
+  const i = all.findIndex((p) => p.id === post.id);
+  const topicPosts = post.data.topic ? all.filter((p) => p.data.topic === post.data.topic) : [];
+  const t = topicPosts.findIndex((p) => p.id === post.id);
+  return { newer: all[i - 1], older: all[i + 1], topicNewer: topicPosts[t - 1], topicOlder: topicPosts[t + 1], topicPosts };
+}
 
 export function postUrl(post: { id: string }): string {
   return `/blog/${post.id}`;

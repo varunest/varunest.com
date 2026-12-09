@@ -1,7 +1,6 @@
 ---
 import { Image } from "astro:assets";
-import { formatDate, postUrl, readingMinutes, type Post } from "../lib/posts";
-import { topicById } from "../lib/topics";
+import { formatDate, postTopic, postUrl, readingMinutes, type Post } from "../lib/posts";
 
 interface Props {
   post: Post;
@@ -12,14 +11,14 @@ interface Props {
 }
 const { post, summary = true, thumb = false } = Astro.props;
 const { title, date, image } = post.data;
-const topic = topicById(post.data.topic);
+const topic = postTopic(post);
 const minutes = readingMinutes(post.body ?? "");
 ---
-<a class:list={["post", { "has-thumb": thumb && image }]} href={postUrl(post)} data-topic={topic.id}>
+<a class:list={["post", { "has-thumb": thumb && image }]} href={postUrl(post)} data-topic={topic?.id}>
   {thumb && image && <Image class="thumb" src={image} alt="" width={96} height={96} />}
   <span class="text">
     <span class="meta">
-      <time datetime={date.toISOString()}>{formatDate(date)}</time> · {minutes} min · <b>{topic.name}</b>
+      <time datetime={date.toISOString()}>{formatDate(date)}</time> · {minutes} min{topic && <> · <b>{topic.name}</b></>}
     </span>
     <h3>{title}{post.data.draft && <span class="chip draft">Draft</span>}<span class="go" aria-hidden="true">→</span></h3>
     {summary && <p>{post.data.summary}</p>}

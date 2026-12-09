@@ -70,6 +70,9 @@ describe("postDescription", () => {
       "A short note on how I plan my budget. A post by Varun Verma on money.",
     );
   });
+  it("leaves the topic out of the byline for a post without one", () => {
+    expect(postDescription({ data: { summary: "A short note." } } as unknown as Post)).toBe("A short note. A post by Varun Verma.");
+  });
   it("trims to 160 at a word boundary", () => {
     const out = postDescription(post("word ".repeat(9).trim()));
     expect(out.length).toBeGreaterThanOrEqual(50);

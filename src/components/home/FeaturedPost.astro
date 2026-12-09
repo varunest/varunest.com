@@ -1,21 +1,21 @@
 ---
 // The newest post, large: picture on the left, title and summary on the right. One link.
 import PostThumb from "../posts/PostThumb.astro";
-import { formatDate, postUrl, readingMinutes, type Post } from "../../lib/posts";
-import { topicById } from "../../lib/topics";
+import { formatDate, postTopic, postUrl, readingMinutes, type Post } from "../../lib/posts";
 
 interface Props {
   post: Post;
-  /** The post's number in its topic, drawn on the tile when it has no picture. */
-  number: number;
+  /** The post's number in its topic, drawn on the tile when it has no picture. Absent without a topic. */
+  number?: number;
 }
 const { post, number } = Astro.props;
 const { title, date, summary } = post.data;
+const topic = postTopic(post);
 ---
 <a class="feature glass rise" href={postUrl(post)}>
   <span class="media"><PostThumb post={post} number={number} width={620} ratio={16 / 10} eager /></span>
   <span class="text">
-    <span class="meta"><b>{topicById(post.data.topic).name}</b><time datetime={date.toISOString()}>{formatDate(date)}</time><span>{readingMinutes(post.body ?? "")} min</span></span>
+    <span class="meta">{topic && <b>{topic.name}</b>}<time datetime={date.toISOString()}>{formatDate(date)}</time><span>{readingMinutes(post.body ?? "")} min</span></span>
     <h3>{title}{post.data.draft && <span class="chip draft">Draft</span>}</h3>
     <span class="dek">{summary}</span>
     <span class="go">Read the post <i aria-hidden="true">→</i></span>

@@ -8,8 +8,8 @@ import { firstBodyImage, pad } from "../../lib/sequence";
 
 interface Props {
   post: Post;
-  /** The post's number in its topic, drawn on the tile when there is no image. */
-  number: number;
+  /** The post's number in its topic, drawn on the tile when there is no image. A post without a topic shows its title's first letter. */
+  number?: number;
   /** Rendered width in CSS px (the image is generated at 2x). */
   width?: number;
   /** width / height. */
@@ -19,6 +19,7 @@ interface Props {
 }
 const { post, number, width = 280, ratio = 4 / 3, eager = false } = Astro.props;
 const loading = eager ? "eager" : "lazy";
+const mark = number ? pad(number) : (post.data.title.trim()[0] ?? "").toUpperCase();
 const assets = import.meta.glob<ImageMetadata>("../../assets/posts/*", { eager: true, import: "default" });
 const name = firstBodyImage(post.body ?? "");
 const src = post.data.image ?? (name ? assets[`../../assets/posts/${name}`] : undefined);
@@ -34,7 +35,7 @@ const portrait = !!src && src.height > src.width * 1.1;
 {src && !portrait && <Image class="thumb" src={src} alt="" width={width * 2} height={height * 2} fit="cover" position="top" loading={loading} style={`aspect-ratio:${ratio}`} />}
 {!src && (
   <span class="thumb tile" style={`aspect-ratio:${ratio}`} aria-hidden="true">
-    <span class="num">{pad(number)}</span>
+    <span class="num">{mark}</span>
   </span>
 )}
 

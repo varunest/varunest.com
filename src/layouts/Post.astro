@@ -2,22 +2,19 @@
 import Base from "./Base.astro";
 import PostNav from "../components/posts/PostNav.astro";
 import TopicSeries from "../components/posts/TopicSeries.astro";
-import { formatDate, postUrl, readingMinutes, type Post } from "../lib/posts";
-import { topicById, topicUrl } from "../lib/topics";
+import { formatDate, postTopic, postUrl, readingMinutes, type Neighbours, type Post } from "../lib/posts";
+import { topicUrl } from "../lib/topics";
 import { SITE } from "../lib/site";
 import { blogPostingLd, breadcrumbLd, ogImagePath, postDescription, postTitle } from "../lib/seo";
 
 interface Props {
   post: Post;
-  /** Neighbours within the same topic. */
-  newer?: Post;
-  older?: Post;
-  /** Every published post in this post's topic, newest first. */
-  topicPosts?: Post[];
+  /** The posts around this one: by date across the site, and within its topic. */
+  around?: Neighbours;
 }
-const { post, newer, older, topicPosts = [] } = Astro.props;
+const { post, around = { topicPosts: [] } } = Astro.props;
 const { title, date, rating, tags, summary } = post.data;
-const topic = topicById(post.data.topic);
+const topic = postTopic(post);
 const url = SITE.url + postUrl(post);
 const image = ogImagePath.post(post.id);
 const jsonLd = [
@@ -35,7 +32,7 @@ const minutes = readingMinutes(post.body ?? "");
   <article class="article wrap">
     <header>
       <p class="meta">
-        <a class="kicker" href={topicUrl(topic.id)}>{topic.name}</a>
+        {topic && <a class="kicker" href={topicUrl(topic.id)}>{topic.name}</a>}
         <time datetime={date.toISOString()}>{formatDate(date)}</time>
         <span>{minutes} min read</span>
         {post.data.draft && <span class="chip draft">Draft</span>}
@@ -44,10 +41,10 @@ const minutes = readingMinutes(post.body ?? "");
       {summary && <p class="dek">{summary}</p>}
       {rating && <p class="rating chip">Rating {rating}</p>}
     </header>
-    <TopicSeries topic={topic} posts={topicPosts} current={post} />
+    {topic && <TopicSeries topic={topic} posts={around.topicPosts} current={post} />}
     <div class:list={["body", { review: !!rating }]}><slot /></div>
     {tags.length > 0 && <p class="tags">{tags.map((t) => <span>#{t}</span>)}</p>}
-    <PostNav topicName={topic.name} previous={older} next={newer} />
+    <PostNav post={post} topic={topic} around={around} />
     <slot name="comments" />
   </article>
 </Base>

@@ -29,7 +29,8 @@ export function localDay(d: Date): string {
 
 export interface NewPost {
   title: string;
-  topic: TopicId;
+  /** Optional: a post need not have a topic. */
+  topic?: TopicId;
   date: Date;
   draft: boolean;
 }
@@ -42,7 +43,7 @@ export function buildPost({ title, topic, date, draft }: NewPost): { slug: strin
     `date: ${localDay(date)}`,
     'summary: ""',
     "# one sentence, 50–160 characters; it becomes the search description",
-    `topic: ${topic}`,
+    ...(topic ? [`topic: ${topic}`] : []),
     "tags: []",
     `draft: ${draft}`,
     "---",

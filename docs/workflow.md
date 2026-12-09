@@ -10,7 +10,7 @@ Agent: `content-editor`, then `qa-reviewer`. You can also do it yourself; nothin
 
 You need Node and the repo installed (`npm install`). Everything runs from the repo folder.
 
-1. **Create the file.** Pick the topic id (the list is in `src/lib/topics.ts`; today `projects`, `engineering`, `books`, `money`, `art`, `home-lab`, `life`), then run:
+1. **Create the file.** Pick the topic id, if the post has one; `--topic` is optional (the list is in `src/lib/topics.ts`; today `projects`, `engineering`, `books`, `money`, `art`, `home-lab`, `life`), then run:
 
    ```bash
    npm run new:post -- "My title" --topic books
@@ -33,7 +33,7 @@ A post in a topic that had no posts creates that topic's page automatically.
 | `title` | yes | Page heading and link text | `The Last Lecture` |
 | `date` | yes | Publication date, `YYYY-MM-DD`; sets order and year grouping | `2026-12-09` |
 | `summary` | yes, unless `draft: true` | One sentence, 50-160 characters; the search description | `A professor's last talk, and what it taught me about time.` |
-| `topic` | yes | One topic id from `src/lib/topics.ts` | `books` |
+| `topic` | no | One topic id from `src/lib/topics.ts`. A post without one is on home, All posts and the feeds, but on no topic page | `books` |
 | `tags` | no | Free-form labels shown under the post | `[book-review]` |
 | `draft` | no (default `false`) | `true` keeps it out of builds; visible in `npm run dev` | `true` |
 | `rating` | no | Book reviews: shown as "Rating 5/5" | `5/5` |
@@ -48,7 +48,8 @@ A post in a topic that had no posts creates that topic's page automatically.
 - **Book reviews** (a post with `rating`): make the cover the first thing in the body. It sits to the right of the opening text on a wide screen and centred above it on a phone.
 - **Thumbnails:** home, topic carousels and topic pages use the post's `image`, else the first image in its body, else a drawn tile with the post's number. Nothing to set.
 - **Numbers:** a topic's posts are numbered by date, oldest is 1, and listed newest first on `/topics`, the topic page and the topic box. Changing a post's `date` renumbers its topic.
-- **Topic box:** when a topic has two or more posts, each shows "Topic · Post N of M" under its header, opening to the full list (newest first), plus Previous/Next in the topic at the end. Nothing to set: it follows `topic` and `date`.
+- **Topic box:** when a topic has two or more posts, each shows "Topic · Post N of M" under its header, opening to the full list (newest first), Nothing to set: it follows `topic` and `date`.
+- **End of a post:** cards for the previous and next post in its topic (older on the left, newer on the right), then "Older post / Newer post" by date across all posts. A date neighbour that is already a topic card is not repeated. A post with no topic, or alone in its topic, gets only the Older/Newer cards.
 - The `summary` is shown under the title as well as in lists and search results.
 
 ## Add a topic (`/new-topic`)

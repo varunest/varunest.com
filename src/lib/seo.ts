@@ -55,9 +55,9 @@ const MIN_DESCRIPTION = 50;
 export function postDescription(post: Pick<Post, "data">): string {
   const summary = post.data.summary.trim();
   if (summary.length >= MIN_DESCRIPTION) return summary;
-  const topic = topicById(post.data.topic).name.toLowerCase();
+  const on = post.data.topic ? ` on ${topicById(post.data.topic).name.toLowerCase()}` : "";
   const stop = /[.!?]$/.test(summary) ? "" : ".";
-  const full = `${summary}${stop} A post by Varun Verma on ${topic}.`;
+  const full = `${summary}${stop} A post by Varun Verma${on}.`;
   if (full.length <= MAX_DESCRIPTION) return full;
   const cut = full.slice(0, MAX_DESCRIPTION + 1);
   return cut.slice(0, cut.lastIndexOf(" ")).trimEnd();

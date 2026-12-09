@@ -4,9 +4,9 @@ import SectionHead from "../components/SectionHead.astro";
 import Hero from "../components/home/Hero.astro";
 import FeaturedPost from "../components/home/FeaturedPost.astro";
 import PostCard from "../components/posts/PostCard.astro";
-import { getPublishedPosts, postsByTopic, topicList } from "../lib/posts";
+import { getPublishedPosts, postTopic, postsByTopic, topicList } from "../lib/posts";
 import { sequence } from "../lib/sequence";
-import { topicById, topicUrl } from "../lib/topics";
+import { topicUrl } from "../lib/topics";
 import { ogImagePath, personLd, websiteLd } from "../lib/seo";
 
 /** Recent posts shown on home after the latest one; the rest are a click away on All posts. */
@@ -20,8 +20,8 @@ const numberOf = new Map(groups.flatMap((g) => sequence(g.posts).map(({ post, nu
 
 const [latest, ...rest] = posts;
 const recent = rest.slice(0, RECENT);
-const latestTopic = latest && topicById(latest.data.topic);
-const inTopic = latest ? groups.find((g) => g.topic.id === latest.data.topic)!.posts.length : 0;
+const latestTopic = latest && postTopic(latest);
+const inTopic = latestTopic ? groups.find((g) => g.topic.id === latestTopic.id)!.posts.length : 0;
 ---
 <Base
   title="Varun Verma"
@@ -33,16 +33,18 @@ const inTopic = latest ? groups.find((g) => g.topic.id === latest.data.topic)!.p
   <div class="wrap">
     <Hero />
 
-    {latest && latestTopic && (
+    {latest && (
       <section id="latest">
         <div class="rise">
-          <SectionHead
-            title="Latest"
-            href={topicUrl(latestTopic.id)}
-            linkText={inTopic > 1 ? `Post ${numberOf.get(latest.id)} of ${inTopic} in ${latestTopic.name}` : `More in ${latestTopic.name}`}
-          />
+          {latestTopic ? (
+            <SectionHead
+              title="Latest"
+              href={topicUrl(latestTopic.id)}
+              linkText={inTopic > 1 ? `Post ${numberOf.get(latest.id)} of ${inTopic} in ${latestTopic.name}` : `More in ${latestTopic.name}`}
+            />
+          ) : <SectionHead title="Latest" />}
         </div>
-        <FeaturedPost post={latest} number={numberOf.get(latest.id) ?? 1} />
+        <FeaturedPost post={latest} number={numberOf.get(latest.id)} />
       </section>
     )}
 
@@ -52,7 +54,7 @@ const inTopic = latest ? groups.find((g) => g.topic.id === latest.data.topic)!.p
         <ul class="grid">
           {recent.map((p, i) => (
             <li class="rise" style={`--d: ${(i % 3) * 0.06}s`}>
-              <PostCard post={p} number={numberOf.get(p.id) ?? 1} kicker={topicById(p.data.topic).name} />
+              <PostCard post={p} number={numberOf.get(p.id)} lead="topic" />
             </li>
           ))}
         </ul>
