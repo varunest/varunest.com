@@ -1,0 +1,51 @@
+---
+// Where a post sits among the posts of its topic, with the full list a click away. Shown at the
+// top of a post when its topic has at least two posts. Plain <details>: works without JavaScript.
+import { postUrl, type Post } from "../../lib/posts";
+import { topicUrl, type Topic } from "../../lib/topics";
+
+interface Props {
+  topic: Topic;
+  /** Every published post in the topic, oldest first. */
+  posts: Post[];
+  current: Post;
+}
+const { topic, posts, current } = Astro.props;
+const position = posts.findIndex((p) => p.id === current.id) + 1;
+---
+{posts.length > 1 && (
+  <nav class="series glass" aria-label={`Posts in ${topic.name}`}>
+    <details>
+      <summary>
+        <span class="where"><b>{topic.name}</b> · Post {position} of {posts.length}</span>
+        <span class="open" aria-hidden="true">All {posts.length} posts</span>
+      </summary>
+      <ol>
+        {posts.map((p) => (
+          <li>
+            {p.id === current.id
+              ? <a href={postUrl(p)} aria-current="true">{p.data.title}</a>
+              : <a href={postUrl(p)}>{p.data.title}</a>}
+          </li>
+        ))}
+      </ol>
+      <a class="all" href={topicUrl(topic.id)}>The {topic.name} topic page →</a>
+    </details>
+  </nav>
+)}
+
+<style>
+  .series { margin: 0 0 36px; padding: 4px 18px; border-radius: 16px; font-size: 15px; }
+  summary { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; cursor: pointer; list-style: none; color: var(--soft); }
+  summary::-webkit-details-marker { display: none; }
+  summary b { color: var(--ink); font-weight: 600; }
+  .open { color: var(--primary); font-weight: 500; white-space: nowrap; }
+  .open::after { content: " ▾"; }
+  details[open] .open::after { content: " ▴"; }
+  ol { margin: 4px 0 10px; padding: 10px 0 0 1.6em; border-top: 1px solid var(--hair); display: grid; gap: 6px; }
+  li::marker { color: var(--soft); font-variant-numeric: tabular-nums; }
+  ol a { color: var(--ink); text-decoration: none; }
+  ol a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  ol a[aria-current] { font-weight: 600; color: var(--primary); }
+  .all { display: inline-block; margin: 0 0 12px; color: var(--primary); text-underline-offset: 3px; }
+</style>

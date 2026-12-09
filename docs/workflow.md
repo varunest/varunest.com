@@ -42,6 +42,13 @@ A post in a topic that had no posts creates that topic's page automatically.
 | `legacySlug` | no, old posts only | The post's old URL slug, keeps its feed id. Never change | `old-slug` |
 | `commentsTerm` | no, old posts only | Names the comments thread. Never change or add to a published post | `library/the-last-lecture-review` |
 
+### How a post page lays itself out
+
+- **Images** each stand on their own line, centred, no wider than the text. Put an image in its own paragraph or at the start of one.
+- **Book reviews** (a post with `rating`): make the cover the first thing in the body. It sits to the right of the opening text on a wide screen and centred above it on a phone.
+- **Topic box:** when a topic has two or more posts, each shows "Topic · Post N of M" under its header, opening to the full list (oldest first), plus Previous/Next in the topic at the end. Nothing to set: it follows `topic` and `date`.
+- The `summary` is shown under the title as well as in lists and search results.
+
 ## Add a topic (`/new-topic`)
 
 Agent: `content-editor`. Add one only when a post does not fit any existing topic, or Varun asks; fewer, broader topics read better.

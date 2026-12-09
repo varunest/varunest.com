@@ -10,14 +10,14 @@ export const getStaticPaths = (async () => {
   return posts.map((post) => {
     const sameTopic = posts.filter((p) => p.data.topic === post.data.topic);
     const i = sameTopic.indexOf(post);
-    return { params: { slug: post.id }, props: { post, newer: sameTopic[i - 1], older: sameTopic[i + 1] } };
+    return { params: { slug: post.id }, props: { post, newer: sameTopic[i - 1], older: sameTopic[i + 1], topicPosts: [...sameTopic].reverse() } };
   });
 }) satisfies GetStaticPaths;
 
-const { post, newer, older } = Astro.props;
+const { post, newer, older, topicPosts } = Astro.props;
 const { Content } = await render(post);
 ---
-<Post post={post} newer={newer} older={older}>
+<Post post={post} newer={newer} older={older} topicPosts={topicPosts}>
   <Content />
   <Comments slot="comments" term={commentsTerm(post)} />
 </Post>
