@@ -64,8 +64,8 @@ test("a theme change sends the theme to the giscus iframe", async ({ page }) => 
 });
 
 test("each post sends its own term", async ({ page }) => {
-  await page.goto("/blog/when-universe-stands-still");
-  await expect(page.locator("#comments")).toHaveAttribute("data-term", "studio/when-universe-stands-still");
+  await page.goto("/blog/organizing-budget-and-systematic-investment-planning");
+  await expect(page.locator("#comments")).toHaveAttribute("data-term", "vault/organizing-budget-and-systematic-investment-planning");
 });
 
 test("pages without a comments section stay clean", async ({ page }) => {

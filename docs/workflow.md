@@ -16,7 +16,7 @@ You need Node and the repo installed (`npm install`). Everything runs from the r
    npm run new:post -- "My title" --topic books
    ```
 
-   This writes `src/content/posts/<slug>.md` as a draft and prints its path and final URL. The slug comes from the title (lowercase, hyphens, at most 60 characters) and is permanent. The command refuses if the topic is missing or unknown, or if the file already exists. Add `--publish` to start with `draft: false`.
+   This writes `src/content/posts/<slug>.md` as a draft and prints its path and final URL. The slug comes from the title (lowercase, hyphens, at most 60 characters) and is permanent. The command refuses if the topic is missing or unknown, or if the file already exists. Add `--publish` to start with `draft: false`; the build then fails until you fill `summary` (step 4).
 2. **Write.** Replace the placeholder line with the post, in Markdown. Light edit only: typos, broken Markdown, links; keep his voice. Images go in `src/assets/posts/`, referenced relatively (`![Alt text](../../assets/posts/name.jpg)`), each with alt text.
 3. **Preview the draft.** Run `npm run dev` and open http://localhost:4321/blog. Drafts show up there with a "Draft" chip, on `/blog`, its topic page and Latest writing, and at `/blog/<slug>`. A production build never includes a draft.
 4. **Fill `summary`.** One sentence, 50–160 characters. It becomes the search-engine description and the text in post lists and feeds. The build fails on a published post with an empty summary.

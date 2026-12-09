@@ -18,7 +18,14 @@ export function slugify(title: string): string {
   return (at > 0 ? cut.slice(0, at) : slug.slice(0, MAX_SLUG)).replace(/-+$/, "");
 }
 
-const yamlString = (s: string) => (/^[A-Za-z0-9][^:#"'\\]*$/.test(s) && !/\s$/.test(s) ? s : JSON.stringify(s));
+/** Always quoted, so titles like 2024, true or 1.5 stay strings. */
+const yamlString = (s: string) => JSON.stringify(s);
+
+/** YYYY-MM-DD for the calendar day the Date falls on in the local time zone. */
+export function localDay(d: Date): string {
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
 
 export interface NewPost {
   title: string;
@@ -32,7 +39,7 @@ export function buildPost({ title, topic, date, draft }: NewPost): { slug: strin
   const content = [
     "---",
     `title: ${yamlString(title)}`,
-    `date: ${date.toISOString().slice(0, 10)}`,
+    `date: ${localDay(date)}`,
     'summary: ""',
     "# one sentence, 50–160 characters; it becomes the search description",
     `topic: ${topic}`,

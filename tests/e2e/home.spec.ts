@@ -80,15 +80,15 @@ test.describe("home", () => {
 
   test.describe("reduced motion", () => {
     test.use({ reducedMotion: "reduce" });
-    test("hovering a card does not lift it or play its video", async ({ page }) => {
+    test("hovering a card does not lift it, and no video plays once the grid is in view", async ({ page }) => {
       await page.goto("/");
       const card = page.locator("a.card").first();
       await card.scrollIntoViewIfNeeded();
       await card.hover();
-      await page.waitForTimeout(700);
-      expect(await card.evaluate((el) => getComputedStyle(el).translate)).toMatch(/^(none|0px|0px 0px)$/);
-      const playing = await page.evaluate(() => [...document.querySelectorAll("video")].filter((v) => !v.paused).length);
-      expect(playing).toBe(0);
+      await expect.poll(() => card.evaluate((el) => getComputedStyle(el).translate)).toMatch(/^(none|0px|0px 0px)$/);
+      await expect.poll(() => card.evaluate((el) => getComputedStyle(el, "::after").opacity)).toBe("0");
+      const playing = () => page.evaluate(() => [...document.querySelectorAll("video")].filter((v) => !v.paused).length);
+      await expect.poll(playing).toBe(0);
     });
   });
 

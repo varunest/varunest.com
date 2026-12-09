@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildPost, slugify } from "../../src/lib/new-post";
+import { buildPost, localDay, slugify } from "../../src/lib/new-post";
 
 describe("slugify", () => {
   it("lowercases and hyphenates words", () => {
@@ -30,14 +30,24 @@ describe("slugify", () => {
   });
 });
 
+describe("localDay", () => {
+  it("uses the local calendar day, zero-padded", () => {
+    expect(localDay(new Date(2026, 0, 2, 23, 59))).toBe("2026-01-02");
+    expect(localDay(new Date(2026, 11, 31, 0, 1))).toBe("2026-12-31");
+  });
+});
+
 describe("buildPost", () => {
+  it("quotes numeric-looking titles", () => {
+    expect(buildPost({ title: "2024", topic: "money", date: new Date(2026, 0, 2), draft: true }).content).toContain('title: "2024"');
+  });
   it("writes the frontmatter and a placeholder body", () => {
-    const { slug, content } = buildPost({ title: "My Test Post", topic: "books", date: new Date("2026-12-09T10:00:00Z"), draft: true });
+    const { slug, content } = buildPost({ title: "My Test Post", topic: "books", date: new Date(2026, 11, 9, 10), draft: true });
     expect(slug).toBe("my-test-post");
     expect(content).toBe(
       [
         "---",
-        "title: My Test Post",
+        'title: "My Test Post"',
         "date: 2026-12-09",
         'summary: ""',
         "# one sentence, 50–160 characters; it becomes the search description",
@@ -52,7 +62,7 @@ describe("buildPost", () => {
     );
   });
   it("quotes titles that YAML would misread", () => {
-    const { content } = buildPost({ title: 'Why: "quotes" # matter', topic: "money", date: new Date("2026-01-02T00:00:00Z"), draft: false });
+    const { content } = buildPost({ title: 'Why: "quotes" # matter', topic: "money", date: new Date(2026, 0, 2), draft: false });
     expect(content).toContain('title: "Why: \\"quotes\\" # matter"');
     expect(content).toContain("draft: false");
   });

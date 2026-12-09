@@ -98,7 +98,8 @@ const base = media.file.replace(/\.[^.]+$/, "");
   .stars { color: var(--soft); font-weight: 500; }
 
   @media (prefers-reduced-motion: reduce) {
-    .card:hover { translate: none; }
+    .card:hover { translate: none; box-shadow: inset 0 1px 0 var(--edge), var(--shadow); }
+    .card:hover::after { opacity: 0; }
     .card:hover .shot img,
     .card:hover .shot video { transform: none; }
     .card:hover .go::after { transform: none; }
