@@ -1,10 +1,22 @@
 {
   "name": "varunest-com",
   "compatibility_date": "2026-11-22",
+  // The only server code: the owner's editor endpoints under /api/edit/ (worker/index.ts, docs/editing.md).
+  // Every other request is a static file and never runs it.
+  "main": "./worker/index.ts",
   "assets": {
     "directory": "./dist",
+    "binding": "ASSETS",
     "html_handling": "auto-trailing-slash",
-    "not_found_handling": "404-page"
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*"]
+  },
+  // Who may edit, and where a save is committed. The three secrets (GITHUB_CLIENT_ID,
+  // GITHUB_CLIENT_SECRET, SESSION_SECRET) are set with `wrangler secret put`, never here.
+  "vars": {
+    "EDITOR_LOGIN": "varunest",
+    "EDIT_REPO": "varunest/varunest.com",
+    "EDIT_BRANCH": "master"
   },
   // Branch builds get a public *.workers.dev preview URL.
   "preview_urls": true,

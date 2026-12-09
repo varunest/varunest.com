@@ -17,6 +17,8 @@ interface Props {
 }
 const { title, description, path, ogImage, type = "website", jsonLd = [] } = Astro.props;
 const canonical = SITE.url + path;
+// The editor's chunk: its built URL (astro.config.mjs hands it over), or the source file in dev.
+const editorSrc = (globalThis as { __varunestEditorEntry?: string }).__varunestEditorEntry ?? "/src/components/edit/editor.ts";
 const image = new URL(ogImage ?? "/og.png", SITE.url).toString();
 ---
 <!doctype html>
@@ -71,6 +73,9 @@ const image = new URL(ogImage ?? "/og.png", SITE.url).toString();
     <Header path={path} />
     <main id="main" tabindex="-1"><slot /></main>
     <Footer />
+    {/* The owner's editor (docs/editing.md). A browser that has signed in carries the `editor` cookie;
+        only then, and only on a page with an editable file, is the editor downloaded. */}
+    <script is:inline set:html={`if(document.cookie.split("; ").indexOf("editor=1")>=0&&document.querySelector("[data-edit-path]"))import(${JSON.stringify(editorSrc)}).then(function(m){m.mount()});`} />
     <script is:inline>
       (function () {
         // Reveal .rise elements as they scroll into view; everything at once if the observer is missing.

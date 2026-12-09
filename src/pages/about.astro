@@ -39,8 +39,8 @@ const jsonLd = [profilePageLd(portraitUrl)];
       </ul>
     </header>
 
-    <section class="bio rise">
-      <Bio />
+    <section class="bio rise" data-edit-path="src/content/about.md">
+      <div data-edit="body"><Bio /></div>
       <ul class="highlights">{HIGHLIGHTS.map((h) => <li>{h}</li>)}</ul>
     </section>
 

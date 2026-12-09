@@ -29,7 +29,7 @@ const minutes = readingMinutes(post.body ?? "");
 ---
 <Base title={postTitle(title)} description={postDescription(post)} path={postUrl(post)} ogImage={image} type="article" jsonLd={jsonLd}>
   <div class="progress" aria-hidden="true"></div>
-  <article class="article wrap">
+  <article class="article wrap" data-edit-path={post.filePath}>
     <header>
       <p class="meta">
         {topic && <a class="kicker" href={topicUrl(topic.id)}>{topic.name}</a>}
@@ -37,12 +37,12 @@ const minutes = readingMinutes(post.body ?? "");
         <span>{minutes} min read</span>
         {post.data.draft && <span class="chip draft">Draft</span>}
       </p>
-      <h1>{title}</h1>
-      {summary && <p class="dek">{summary}</p>}
+      <h1 data-edit="title">{title}</h1>
+      {summary && <p class="dek" data-edit="summary">{summary}</p>}
       {rating && <p class="rating chip">Rating {rating}</p>}
     </header>
     {topic && <TopicSeries topic={topic} posts={around.topicPosts} current={post} />}
-    <div class:list={["body", { review: !!rating }]}><slot /></div>
+    <div class:list={["body", { review: !!rating }]} data-edit="body"><slot /></div>
     {tags.length > 0 && <p class="tags">{tags.map((t) => <span>#{t}</span>)}</p>}
     <PostNav post={post} topic={topic} around={around} />
     <slot name="comments" />

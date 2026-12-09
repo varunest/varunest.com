@@ -52,6 +52,10 @@ A post in a topic that had no posts creates that topic's page automatically.
 - **End of a post:** cards for the previous and next post in its topic (older on the left, newer on the right), then "Older post / Newer post" by date across all posts. Older/Newer is always there, even when the same post is also a topic card; the newest and oldest post say so on the empty side. A post with no topic, or alone in its topic, gets only Older/Newer, as cards.
 - The `summary` is shown under the title as well as in lists and search results.
 
+## Fix text in a post or the About bio
+
+Varun can do this himself on the live site: sign in at `/api/edit/login`, press **Edit this page**, change the text, Save. It is one commit to `master`. See `docs/editing.md`. Anything else about a post (date, topic, tags, images) is still edited in its file.
+
 ## Add a topic (`/new-topic`)
 
 Agent: `content-editor`. Add one only when a post does not fit any existing topic, or Varun asks; fewer, broader topics read better.

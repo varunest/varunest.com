@@ -39,6 +39,10 @@ Topics are one line each in `src/lib/topics.ts` (id, name, description); a topic
 
 Comments are keyed by `commentsTerm`, which defaults to `blog/<slug>`. Posts that predate the `/blog/` URLs keep their old path in `commentsTerm` so their threads stay attached. Never change a published post's `commentsTerm` or `legacySlug`, and never rename a published slug without adding a redirect.
 
+## Editing from the site
+
+Signed in with GitHub, Varun can edit a post or the About bio on the page itself; Save commits the file to `master`. Setup, use and the safety rules are in [docs/editing.md](docs/editing.md).
+
 ## Projects
 
 Edit `src/data/projects.json`, in display order: `id`, `name`, `kind` (e.g. "Open source"), `years`, a one-line `description`, `media` (`type` `image` with a file in `src/assets/projects/`, or `video` with a path under `public/`, such as `/projects/spark-button.webm`; always with `alt`, optionally `fit: "contain"`), the primary link (`href`, `linkLabel`), and optionally a GitHub `repo` whose star count is fetched at build time (`starsFallback` is used if GitHub is unreachable) and `featured` (no longer used). `src/lib/projects.ts` loads them for the list on About. Each project also has a post under the `projects` topic in `src/content/posts/`; home shows posts, not this list.
