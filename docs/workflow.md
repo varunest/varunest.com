@@ -111,15 +111,14 @@ Agents: `qa-reviewer` and `seo-auditor` in parallel. Report only; fix nothing wi
 2. `npm test` and the two extra Playwright configs.
 3. Full SEO audit (see `seo-auditor`), including Lighthouse on home, About and one post.
 4. External links in posts and projects: list any that no longer resolve.
-5. The X timeline on the live home page: does it render posts, or only the "Follow @varunest on X" card? If it has shown only the card for two checks running, recommend removing the section (delete the `<XTimeline />` line in `src/pages/index.astro`).
-6. GitHub star counts on project cards match the repos within reason; update `starsFallback` values.
-7. Upstream `bilalgursen/liquid-glass`: note fixes worth pulling into the vendored copy.
+5. GitHub star counts on project cards match the repos within reason; update `starsFallback` values.
+6. Upstream `bilalgursen/liquid-glass`: note fixes worth pulling into the vendored copy.
 
 ## Things that have bitten us
 
 Keep tests for these, and check them when reviewing:
 
-- The official X timeline renders blank for visitors not signed in to X. The static "Follow @varunest on X" card is the common case, not the edge case: it is in the HTML, and the timeline replaces it only when X draws an iframe taller than 40px.
+- X's embedded timeline was removed in December 2026: X rate-limits it (HTTP 429) and shows it blank to visitors not signed in. Do not bring it back without checking it renders signed-out from a fresh network.
 - Giscus ties a thread to a term. Posts that predate the `/blog/` URLs carry their old path in `commentsTerm`.
 - Old links exist in several shapes (`/blog/<legacy-slug>`, `.html`, `%27` for apostrophes, `/tag/<tag>/`, `/<section>/<slug>` from the 2026 site). All must still land.
 - `docs/superpowers/` is ignored by git on Varun's machine; design docs and plans there are local only.

@@ -2,7 +2,7 @@
 
 Varun Verma's portfolio and blog at https://www.varunest.com. It exists to show who he is, what he has built and what he writes about, and to be a piece of craft in its own right. Static Astro site on Cloudflare Workers; pushing `master` deploys it.
 
-Pages: Home `/` (projects, latest writing, X timeline), About `/about` (profile and experience), All posts `/blog` ("Writing" in the nav) and `/blog/<slug>`, Topics `/topics` and `/topics/<topic>`.
+Pages: Home `/` (projects, latest writing), About `/about` (profile and experience), All posts `/blog` ("Writing" in the nav) and `/blog/<slug>`, Topics `/topics` and `/topics/<topic>`.
 
 ## Commands
 
