@@ -40,7 +40,8 @@ const LINKS = [
 
 <script is:inline>
   (function () {
-    // The highlight slides to the hovered link and rests on the current section.
+    // The highlight slides to the hovered link and rests on the current section. Once a link is
+    // clicked it rests there instead, so it does not slide back while the next page loads.
     var links = document.querySelector("[data-glass-nav] .links");
     if (!links) return;
     var slider = links.querySelector(".slider");
@@ -58,6 +59,17 @@ const LINKS = [
     all.forEach(function (a) {
       a.addEventListener("mouseenter", function () { move(a); });
       a.addEventListener("focus", function () { move(a); });
+    });
+    links.addEventListener("click", function (e) {
+      var a = e.target.closest && e.target.closest("a");
+      // A plain click navigates this tab; a modified one opens elsewhere and this page stays.
+      if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      current = a;
+      move(a);
+    });
+    // Coming back to this page from the history cache: rest on its own section again.
+    addEventListener("pageshow", function (e) {
+      if (e.persisted) { current = links.querySelector("a[aria-current]"); settle(); }
     });
     links.addEventListener("mouseleave", settle);
     links.addEventListener("focusout", settle);

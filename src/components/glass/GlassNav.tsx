@@ -75,6 +75,8 @@ function NavLens({ links, onFail }: { links: HTMLElement; onFail: () => void }) 
   const anchors = [...links.querySelectorAll<HTMLAnchorElement>("a")];
   const current = anchors.findIndex((a) => a.hasAttribute("aria-current"));
   const [value, setValue] = useState(current);
+  // Where the lens rests: the current section, or the link just clicked while its page loads.
+  const home = useRef(current);
 
   useEffect(() => {
     // The lens rests on the hovered or focused link, and on the current section otherwise.
@@ -84,7 +86,20 @@ function NavLens({ links, onFail }: { links: HTMLElement; onFail: () => void }) 
       a.addEventListener("focus", go);
       return [() => a.removeEventListener("mouseenter", go), () => a.removeEventListener("focus", go)];
     });
-    const settle = () => setValue(current);
+    const settle = () => setValue(home.current);
+    const click = (e: MouseEvent) => {
+      const i = anchors.findIndex((a) => a.contains(e.target as Node));
+      if (i < 0 || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      home.current = i;
+      setValue(i);
+    };
+    const back = (e: PageTransitionEvent) => {
+      if (!e.persisted) return;
+      home.current = current;
+      settle();
+    };
+    links.addEventListener("click", click);
+    addEventListener("pageshow", back);
     links.addEventListener("mouseleave", settle);
     links.addEventListener("focusout", settle);
     const unwatch = watchFrames(links, onFail);
@@ -92,6 +107,8 @@ function NavLens({ links, onFail }: { links: HTMLElement; onFail: () => void }) 
     return () => {
       links.removeAttribute("data-lens-nav");
       offs.forEach((off) => off());
+      links.removeEventListener("click", click);
+      removeEventListener("pageshow", back);
       links.removeEventListener("mouseleave", settle);
       links.removeEventListener("focusout", settle);
       unwatch();

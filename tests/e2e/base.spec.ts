@@ -135,6 +135,33 @@ test("only the link under the highlight is inked, also after a detour to the the
   await expect.poll(() => color("Home")).not.toBe(ink);
 });
 
+test("after a click, the highlight stays on the clicked link while the next page loads", async ({ page }) => {
+  await page.goto("/");
+  // Stop the navigation after the nav has seen the click: the page stays as it is between click and arrival.
+  await page.evaluate(() => document.addEventListener("click", (e) => e.preventDefault()));
+  const about = page.locator(`${nav} .links a`, { hasText: "About" });
+  await about.click();
+  await page.mouse.move(5, 600);
+  await page.waitForTimeout(400);
+  await expect(about).toHaveAttribute("data-on", "");
+  await expect(page.locator(`${nav} .links a[aria-current]`)).not.toHaveAttribute("data-on", "");
+  // The highlight comes to rest under the clicked link (it springs a little after the press).
+  const offset = async () => {
+    const [s, a] = await Promise.all([page.locator(`${nav} .slider`).boundingBox(), about.boundingBox()]);
+    return Math.abs(s!.x + s!.width / 2 - (a!.x + a!.width / 2));
+  };
+  await expect.poll(offset).toBeLessThan(1);
+});
+
+test("a modified click (new tab) leaves the highlight to return to the current section", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(() => document.addEventListener("click", (e) => e.preventDefault()));
+  const about = page.locator(`${nav} .links a`, { hasText: "About" });
+  await about.click({ modifiers: ["ControlOrMeta"] });
+  await page.mouse.move(5, 600);
+  await expect(page.locator(`${nav} .links a[aria-current]`)).toHaveAttribute("data-on", "");
+});
+
 test("moving between pages opts in to a view transition, and never under reduced motion", async ({ page }) => {
   const optedIn = () =>
     page.evaluate(() =>

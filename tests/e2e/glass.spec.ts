@@ -164,6 +164,13 @@ test.describe("GPU lens", () => {
     await expect(page.locator(`${nav} a[aria-current] [data-glass-highlight]`)).toHaveCount(1);
     await page.locator(writing).hover();
     await expect(page.locator(`${writing} [data-glass-highlight]`)).toHaveCount(1);
+    // Clicked, the lens stays on the link while the page loads, even when the pointer leaves.
+    await page.evaluate(() => { (window as any).__stop = (e: Event) => e.preventDefault(); document.addEventListener("click", (window as any).__stop); });
+    await page.locator(writing).click();
+    await page.mouse.move(5, 600);
+    await page.waitForTimeout(400);
+    await expect(page.locator(`${writing} [data-glass-highlight]`)).toHaveCount(1);
+    await page.evaluate(() => document.removeEventListener("click", (window as any).__stop));
     await page.locator(writing).click();
     await expect(page).toHaveURL(/\/blog$/);
     await expect(page.locator("html")).toHaveAttribute("data-lens", "on");
