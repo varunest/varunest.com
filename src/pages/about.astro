@@ -1,5 +1,5 @@
 ---
-import { Image } from "astro:assets";
+import { Image, getImage } from "astro:assets";
 import Base from "../layouts/Base.astro";
 import SectionHead from "../components/SectionHead.astro";
 import Timeline from "../components/about/Timeline.astro";
@@ -9,6 +9,7 @@ import portrait from "../assets/portrait.webp";
 import { SITE } from "../lib/site";
 import { EDUCATION, HIGHLIGHTS, ROLES, SKILLS } from "../data/profile";
 import { formatStars, getProjects } from "../lib/projects";
+import { ogImagePath, profilePageLd } from "../lib/seo";
 
 const projects = await getProjects();
 const social = [
@@ -16,22 +17,14 @@ const social = [
   { label: "LinkedIn", href: SITE.social.linkedin },
   { label: "X", href: SITE.social.x },
 ];
-const jsonLd = [
-  {
-    "@context": "https://schema.org",
-    "@type": "Person",
-    name: "Varun Verma",
-    jobTitle: "Staff Engineer",
-    worksFor: { "@type": "Organization", name: "Uber" },
-    url: SITE.url,
-    sameAs: Object.values(SITE.social),
-  },
-];
+const portraitUrl = new URL((await getImage({ src: portrait })).src, SITE.url).toString();
+const jsonLd = [profilePageLd(portraitUrl)];
 ---
 <Base
   title="About · Varun Verma"
   description="Varun Verma is a Staff Engineer at Uber. Co-founder of Videoder, formerly at Zomato."
   path="/about"
+  ogImage={ogImagePath.about}
   jsonLd={jsonLd}
 >
   <div class="wrap about">
