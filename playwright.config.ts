@@ -7,7 +7,7 @@ export default defineConfig({
   testDir: "tests/e2e",
   testIgnore: ["redirects.spec.ts", "comments.spec.ts"],
   webServer: {
-    command: `npm run build && npx astro preview --port ${port}`,
+    command: `npm run build && npx astro preview --ignore-lock --port ${port}`,
     url: `http://localhost:${port}`,
     reuseExistingServer: true,
   },
