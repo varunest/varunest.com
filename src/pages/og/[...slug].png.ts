@@ -44,16 +44,17 @@ const h = (type: string, style: Record<string, unknown>, children?: unknown): No
 function titleSize(title: string): number {
   if (title.length <= 24) return 104;
   if (title.length <= 48) return 80;
-  return 64;
+  if (title.length <= 60) return 64;
+  return 56;
 }
 
 export const GET: APIRoute = async ({ props }) => {
   const { title, kicker } = (props as { card: Card }).card;
   const tree = h("div", { width: 1200, height: 630, flexDirection: "column", justifyContent: "space-between", background: BG, padding: "72px 80px" }, [
-    h("div", { flexDirection: "column" }, [
+    h("div", { flexDirection: "column", width: 1040, maxWidth: 1040 }, [
       h("div", { width: 96, height: 10, background: TEAL, marginBottom: 36 }),
       h("div", { fontFamily: "Geist", fontWeight: 600, fontSize: 30, color: TEAL, marginBottom: 28 }, kicker),
-      h("div", { fontFamily: "Newsreader", fontWeight: 600, fontSize: titleSize(title), lineHeight: 1.1, color: INK }, title),
+      h("div", { fontFamily: "Newsreader", fontWeight: 600, width: 1040, maxWidth: 1040, fontSize: titleSize(title), lineHeight: 1.1, color: INK }, title),
     ]),
     h("div", { position: "absolute", left: 80, bottom: 64, fontFamily: "Geist", fontWeight: 400, fontSize: 30, color: INK }, "varunest.com"),
   ]);

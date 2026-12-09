@@ -65,6 +65,11 @@ describe("postDescription", () => {
       "How do I manage my budget and plan investments. A post by Varun Verma on money.",
     );
   });
+  it("ends an unpunctuated summary with a full stop before the byline", () => {
+    expect(postDescription(post("A short note on how I plan my budget", "t", "money"))).toBe(
+      "A short note on how I plan my budget. A post by Varun Verma on money.",
+    );
+  });
   it("trims to 160 at a word boundary", () => {
     const out = postDescription(post("word ".repeat(9).trim()));
     expect(out.length).toBeGreaterThanOrEqual(50);
