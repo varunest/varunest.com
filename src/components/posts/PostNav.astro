@@ -1,8 +1,8 @@
 ---
 // The end of a post: where to go next. Older is always on the left, newer on the right.
 // 1. Within the topic (glass cards with a thumbnail and the post's number), when it has a neighbour there.
-// 2. Across all posts by date: a quiet row under the topic cards, or cards of its own when there are
-//    none. A side whose post is already a topic card is left out, so nothing is offered twice.
+// 2. Across all posts by date, always: a quiet row under the topic cards, or cards of its own when
+//    there are none. At the newest or oldest post the missing side says so instead of being blank.
 // Plain links in the HTML; no script.
 import PostThumb from "./PostThumb.astro";
 import { formatDate, postUrl, type Neighbours, type Post } from "../../lib/posts";
@@ -20,15 +20,13 @@ const total = topicPosts.length;
 // Numbered from the oldest post, which is last in the newest-first list.
 const number = total - topicPosts.findIndex((p) => p.id === post.id);
 
-const same = (a?: Post, b?: Post) => !!a && !!b && a.id === b.id;
-const older = inTopic && same(around.older, topicOlder) ? undefined : around.older;
-const newer = inTopic && same(around.newer, topicNewer) ? undefined : around.newer;
+const { older, newer } = around;
 const byDate = !!(older || newer);
 ---
 {inTopic && topic && (
   <nav class:list={["pager", "topic", { one: !(topicOlder && topicNewer) }]} aria-label={`More in ${topic.name}`}>
     {topicOlder && (
-      <a class="card prev glass" href={postUrl(topicOlder)} rel={same(around.older, topicOlder) ? "prev" : undefined}>
+      <a class="card prev glass" href={postUrl(topicOlder)}>
         <span class="pic"><PostThumb post={topicOlder} number={number - 1} width={72} ratio={1} /></span>
         <span class="text">
           <span class="label"><i aria-hidden="true">←</i> Previous in {topic.name}</span>
@@ -38,7 +36,7 @@ const byDate = !!(older || newer);
       </a>
     )}
     {topicNewer && (
-      <a class="card next glass" href={postUrl(topicNewer)} rel={same(around.newer, topicNewer) ? "next" : undefined}>
+      <a class="card next glass" href={postUrl(topicNewer)}>
         <span class="text">
           <span class="label">Next in {topic.name} <i aria-hidden="true">→</i></span>
           <span class="title">{topicNewer.data.title}</span>
@@ -50,7 +48,8 @@ const byDate = !!(older || newer);
   </nav>
 )}
 {byDate && (
-  <nav class:list={["pager", "dated", inTopic ? "quiet" : "cards", { one: !(older && newer), after: inTopic }]} aria-label="Posts by date">
+  <nav class:list={["pager", "dated", inTopic ? "quiet" : "cards", { after: inTopic }]} aria-label="Posts by date">
+    {!older && <p class="end prev">This is the oldest post</p>}
     {older && (
       <a class:list={["prev", { "card glass": !inTopic }]} href={postUrl(older)} rel="prev">
         <span class="text">
@@ -67,6 +66,7 @@ const byDate = !!(older || newer);
         </span>
       </a>
     )}
+    {!newer && <p class="end next">This is the newest post</p>}
   </nav>
 )}
 
@@ -101,8 +101,8 @@ const byDate = !!(older || newer);
   .quiet a:hover { background: var(--glass); }
   .quiet .title { display: block; white-space: nowrap; text-overflow: ellipsis; font-size: 16px; line-height: 1.4; font-weight: 500; transition: color 0.2s var(--ease-out); }
   .quiet a:hover .title { color: var(--primary); }
-  /* A lone link has the whole row for its title; it keeps its side. */
-  .quiet.one a { grid-column: 1 / -1; }
+  /* Where there is no older or newer post, the empty side says so. */
+  .end { display: flex; align-items: center; margin: 0; padding: 12px 20px; font-size: 13px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--soft); }
 
   @media (max-width: 600px) {
     .pager { grid-template-columns: minmax(0, 1fr); }

@@ -49,7 +49,7 @@ A post in a topic that had no posts creates that topic's page automatically.
 - **Thumbnails:** home, topic carousels and topic pages use the post's `image`, else the first image in its body, else a drawn tile with the post's number. Nothing to set.
 - **Numbers:** a topic's posts are numbered by date, oldest is 1, and listed newest first on `/topics`, the topic page and the topic box. Changing a post's `date` renumbers its topic.
 - **Topic box:** when a topic has two or more posts, each shows "Topic · Post N of M" under its header, opening to the full list (newest first), Nothing to set: it follows `topic` and `date`.
-- **End of a post:** cards for the previous and next post in its topic (older on the left, newer on the right), then "Older post / Newer post" by date across all posts. A date neighbour that is already a topic card is not repeated. A post with no topic, or alone in its topic, gets only the Older/Newer cards.
+- **End of a post:** cards for the previous and next post in its topic (older on the left, newer on the right), then "Older post / Newer post" by date across all posts. Older/Newer is always there, even when the same post is also a topic card; the newest and oldest post say so on the empty side. A post with no topic, or alone in its topic, gets only Older/Newer, as cards.
 - The `summary` is shown under the title as well as in lists and search results.
 
 ## Add a topic (`/new-topic`)

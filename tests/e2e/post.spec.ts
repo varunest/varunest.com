@@ -8,17 +8,17 @@ test("a book review shows meta, rating, topic link, topic neighbours and comment
   await expect(page.locator("article .rating")).toContainText("5/5");
   await expect(page.locator("article header a.kicker")).toHaveAttribute("href", "/topics/books");
   await expect(page.locator("article header .dek")).toContainText("Book review");
-  // Newest book review: one topic card, for the other book. It is also the next older post by date,
-  // so it is not offered a second time; the newer post by date is in another topic.
+  // Newest book review: one topic card, for the other book; by date, the posts either side of it.
   const topic = page.getByRole("navigation", { name: "More in Books" });
   await expect(topic.locator("a")).toHaveCount(1);
-  await expect(topic.locator("a[rel=prev]")).toHaveAttribute("href", "/blog/jrd-tata-biography-beyond-the-last-blue-mountain");
+  await expect(topic.locator("a")).toHaveAttribute("href", "/blog/jrd-tata-biography-beyond-the-last-blue-mountain");
   await expect(topic.locator("a")).toContainText("Previous in Books");
   await expect(topic.locator("a .meta")).toHaveText("Post 1 of 2");
   const dated = page.getByRole("navigation", { name: "Posts by date" });
-  await expect(dated.locator("a")).toHaveCount(1);
+  await expect(dated.locator("a[rel=prev]")).toHaveAttribute("href", "/blog/jrd-tata-biography-beyond-the-last-blue-mountain");
+  await expect(dated.locator("a[rel=prev]")).toContainText("Older post");
   await expect(dated.locator("a[rel=next]")).toHaveAttribute("href", "/blog/paperplane");
-  await expect(dated.locator("a")).toContainText("Newer post");
+  await expect(dated.locator("a[rel=next]")).toContainText("Newer post");
   await expect(page.locator("#comments")).toBeVisible();
 });
 
@@ -33,28 +33,27 @@ test("the end of a post offers its topic neighbours as cards, then the other pos
   for (const card of await topic.locator("a").all()) expect(await card.locator("img.thumb, .frame, .tile").count()).toBe(1);
   const [prev, next] = [(await topic.locator("a.prev").boundingBox())!, (await topic.locator("a.next").boundingBox())!];
   expect(prev.x).toBeLessThan(next.x);
-  // By date: the older post is the topic's previous one, so only the newer one is offered, from another topic.
+  // By date, across every topic: always both, even when one is also a topic card.
   const dated = page.getByRole("navigation", { name: "Posts by date" });
   expect(await dated.locator("a").evaluateAll((as) => as.map((a) => [a.getAttribute("href"), a.getAttribute("rel")]))).toEqual([
+    ["/blog/the-glowing-loader", "prev"],
     ["/blog/organizing-budget-and-systematic-investment-planning", "next"],
   ]);
-  await expect(dated.locator("a")).toContainText("4 March 2021");
-  // One rel=prev and one rel=next on the page, whichever block carries them.
-  await expect(page.locator("article a[rel=prev]")).toHaveAttribute("href", "/blog/the-glowing-loader");
+  await expect(dated.locator("a[rel=prev]")).toContainText("17 June 2018");
+  await expect(dated.locator("a[rel=next]")).toContainText("4 March 2021");
+  // rel=prev and rel=next belong to the date links only.
+  await expect(page.locator("article a[rel=prev]")).toHaveCount(1);
   await expect(page.locator("article a[rel=next]")).toHaveCount(1);
   // The topic block comes first, and both sit between the post and the comments.
   const order = await page.evaluate(() => [...document.querySelectorAll("article nav.pager, #comments")].map((e) => e.getAttribute("aria-label") ?? e.id));
   expect(order).toEqual(["More in Projects", "Posts by date", "comments"]);
 });
 
-test("when both date neighbours are the topic neighbours, they are offered once", async ({ page }) => {
+test("the older and newer post are offered even when they are also the topic neighbours", async ({ page }) => {
   await page.goto("/blog/spark-button");
-  const topic = page.getByRole("navigation", { name: "More in Projects" });
-  expect(await topic.locator("a").evaluateAll((as) => as.map((a) => [a.getAttribute("href"), a.getAttribute("rel")]))).toEqual([
-    ["/blog/android-photo-filters", "prev"],
-    ["/blog/the-glowing-loader", "next"],
-  ]);
-  await expect(page.getByRole("navigation", { name: "Posts by date" })).toHaveCount(0);
+  const hrefs = (name: string) => page.getByRole("navigation", { name }).locator("a").evaluateAll((as) => as.map((a) => a.getAttribute("href")));
+  expect(await hrefs("More in Projects")).toEqual(["/blog/android-photo-filters", "/blog/the-glowing-loader"]);
+  expect(await hrefs("Posts by date")).toEqual(["/blog/android-photo-filters", "/blog/the-glowing-loader"]);
 });
 
 test("a post alone in its topic has no topic box and offers the posts either side by date", async ({ page }) => {
@@ -71,13 +70,17 @@ test("a post alone in its topic has no topic box and offers the posts either sid
   await expect(page).toHaveURL(/jrd-tata-biography/);
 });
 
-test("the newest and the oldest post only point one way", async ({ page }) => {
+test("the newest and the oldest post say so where the missing link would be", async ({ page }) => {
   await page.goto("/blog/paperplane");
+  const dated = page.getByRole("navigation", { name: "Posts by date" });
+  await expect(dated.locator("a")).toHaveCount(1);
+  await expect(dated.locator("a[rel=prev]")).toHaveAttribute("href", "/blog/the-last-lecture-review");
+  await expect(dated.locator("p.end")).toHaveText("This is the newest post");
   await expect(page.locator("article a[rel=next]")).toHaveCount(0);
-  await expect(page.getByRole("navigation", { name: "Posts by date" }).locator("a[rel=prev]")).toHaveAttribute("href", "/blog/the-last-lecture-review");
   await page.goto("/blog/android-photo-filters");
-  await expect(page.locator("article nav.pager a")).toHaveCount(1);
-  await expect(page.locator("article a[rel=next]")).toHaveAttribute("href", "/blog/spark-button");
+  await expect(dated.locator("a")).toHaveCount(1);
+  await expect(dated.locator("a[rel=next]")).toHaveAttribute("href", "/blog/spark-button");
+  await expect(dated.locator("p.end")).toHaveText("This is the oldest post");
 });
 
 test.describe("post navigation on a phone", () => {
@@ -86,7 +89,7 @@ test.describe("post navigation on a phone", () => {
     await page.goto("/blog/videoder");
     const ys = await page.locator("article nav.pager a").evaluateAll((as) => as.map((a) => Math.round(a.getBoundingClientRect().top)));
     expect(ys).toEqual([...ys].sort((a, b) => a - b));
-    expect(new Set(ys).size).toBe(3);
+    expect(new Set(ys).size).toBe(4);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
     for (const a of await page.locator("article nav.pager a").all()) expect((await a.boundingBox())!.height).toBeGreaterThanOrEqual(56);
   });
