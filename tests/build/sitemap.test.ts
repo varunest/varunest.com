@@ -33,6 +33,7 @@ describe("sitemap", () => {
     expect(paths).toEqual(
       [
         "/",
+        "/about",
         "/blog",
         "/blog/jrd-tata-biography-beyond-the-last-blue-mountain",
         "/blog/organizing-budget-and-systematic-investment-planning",

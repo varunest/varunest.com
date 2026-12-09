@@ -32,7 +32,7 @@ export const ROLES: Role[] = [
     end: "2016",
     location: "Gurgaon, India",
     points: [
-      "Published 30+ releases of the consumer Android app, including a complete redesign, and managed its Android team.",
+      "Published 30+ releases of the consumer Android app, including a complete makeover, and managed its Android team.",
       "Wrote an image-processing module from scratch and open-sourced it as AndroidPhotoFilters.",
       "Single-handedly built v0 of the Deals Android app.",
       "Doubled the uptime of the Services app through battery optimizations.",
