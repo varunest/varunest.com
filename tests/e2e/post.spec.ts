@@ -20,7 +20,7 @@ test("neighbours stay within the topic", async ({ page }) => {
 });
 
 test("a post without a rating shows none and has no pager when alone in its topic", async ({ page }) => {
-  await page.goto("/blog/reworking-website-and-setting-up-blog-using-jekyll");
+  await page.goto("/blog/organizing-budget-and-systematic-investment-planning");
   await expect(page.locator(".rating")).toHaveCount(0);
   await expect(page.locator("nav.pager")).toHaveCount(0);
 });

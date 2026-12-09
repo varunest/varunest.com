@@ -20,9 +20,7 @@ function raw(path: string): Promise<{ status: number; location?: string; body: s
 
 const JRD = "/blog/jrd-tata-biography-beyond-the-last-blue-mountain";
 const LL = "/blog/the-last-lecture-review";
-const JEKYLL = "/blog/reworking-website-and-setting-up-blog-using-jekyll";
 const BUDGET = "/blog/organizing-budget-and-systematic-investment-planning";
-const ART = "/blog/when-universe-stands-still";
 const redirects: [string, string][] = [
   // Old Jekyll post URLs
   [`/blog/${BIO}'s-life`, JRD],
@@ -33,24 +31,29 @@ const redirects: [string, string][] = [
   [`/blog/${PROF}%27s-reminisce-and-crux-of-his-teachings`, LL],
   [`/blog/${PROF}'s-reminisce-and-crux-of-his-teachings.html`, LL],
   [`/blog/${PROF}%27s-reminisce-and-crux-of-his-teachings.html`, LL],
-  [`${JEKYLL}.html`, JEKYLL],
   [`${BUDGET}.html`, BUDGET],
-  [`${ART}.html`, ART],
   ["/blog/", "/blog"],
   // Room post URLs, with and without the trailing slash
   ["/library/jrd-tata-biography-beyond-the-last-blue-mountain", JRD],
   ["/library/the-last-lecture-review", LL],
   ["/library/the-last-lecture-review/", LL],
-  ["/workshop/reworking-website-and-setting-up-blog-using-jekyll", JEKYLL],
-  ["/workshop/reworking-website-and-setting-up-blog-using-jekyll/", JEKYLL],
   ["/vault/organizing-budget-and-systematic-investment-planning", BUDGET],
-  ["/studio/when-universe-stands-still", ART],
-  ["/studio/when-universe-stands-still/", ART],
+  // Removed posts: every old URL goes to the archive
+  ["/blog/reworking-website-and-setting-up-blog-using-jekyll", "/blog"],
+  ["/blog/reworking-website-and-setting-up-blog-using-jekyll.html", "/blog"],
+  ["/workshop/reworking-website-and-setting-up-blog-using-jekyll", "/blog"],
+  ["/workshop/reworking-website-and-setting-up-blog-using-jekyll/", "/blog"],
+  ["/blog/when-universe-stands-still", "/blog"],
+  ["/blog/when-universe-stands-still.html", "/blog"],
+  ["/studio/when-universe-stands-still", "/blog"],
+  ["/studio/when-universe-stands-still/", "/blog"],
   // Rooms
   ["/library", "/topics/books"],
   ["/library/", "/topics/books"],
-  ["/workshop", "/topics/engineering"],
-  ["/studio", "/topics/art"],
+  ["/workshop", "/topics"],
+  ["/workshop/", "/topics"],
+  ["/studio", "/topics"],
+  ["/studio/", "/topics"],
   ["/vault", "/topics/money"],
   ["/vault/", "/topics/money"],
   ["/server-closet", "/topics"],
@@ -58,14 +61,18 @@ const redirects: [string, string][] = [
   // Tags
   ["/tag/book-review/", "/topics/books"],
   ["/tag/book-review", "/topics/books"],
-  ["/tag/art/", "/topics/art"],
-  ["/tag/art", "/topics/art"],
-  ["/tag/procreate/", "/topics/art"],
   ["/tag/investment/", "/topics/money"],
   ["/tag/investment", "/topics/money"],
-  ["/tag/website/", "/topics/engineering"],
-  ["/tag/design", "/topics/engineering"],
-  ["/tag/jekyll/", "/topics/engineering"],
+  ["/tag/website/", "/topics"],
+  ["/tag/website", "/topics"],
+  ["/tag/design/", "/topics"],
+  ["/tag/design", "/topics"],
+  ["/tag/jekyll/", "/topics"],
+  ["/tag/jekyll", "/topics"],
+  ["/tag/art/", "/topics"],
+  ["/tag/art", "/topics"],
+  ["/tag/procreate/", "/topics"],
+  ["/tag/procreate", "/topics"],
   ["/404/", "/404"],
 ];
 
@@ -84,9 +91,7 @@ for (const path of [
   "/blog",
   JRD,
   LL,
-  JEKYLL,
   BUDGET,
-  ART,
   "/topics",
   "/topics/books",
   "/atom.xml",

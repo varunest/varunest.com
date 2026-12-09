@@ -56,4 +56,4 @@ Profiles are in `.claude/agents/`. Give each job to the agent that owns the file
 
 Agents that edit different files can run in parallel, each in its own worktree. Two agents never edit the same file at once.
 
-Read `docs/workflow.md` before a maintenance job; it has a checklist for each. Shortcuts: `/new-post`, `/add-project`, `/site-check`.
+Read `docs/workflow.md` before a maintenance job; it has a checklist for each. Shortcuts: `/new-post`, `/new-topic`, `/add-project`, `/site-check`.
