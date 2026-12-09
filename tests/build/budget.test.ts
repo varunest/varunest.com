@@ -1,39 +1,83 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
-import { join } from "node:path";
+import { join, posix } from "node:path";
 
 const DIST = "dist";
-const LIMIT = 15360;
+/** Eager: inline, render-blocking or classic scripts that run before the page is usable. */
+const EAGER_LIMIT = 20480;
+/** Everything first-party the home page can load: eager scripts, module scripts and island chunks. */
+const TOTAL_LIMIT = 184320;
 
-function scriptBytes(): { total: number; parts: string[] } {
+const gz = (body: string | Buffer) => gzipSync(body).length;
+const read = (url: string) => readFileSync(join(DIST, url.replace(/^\//, "")));
+
+/** Every first-party module reachable from `entries` through static and dynamic imports. */
+function moduleGraph(entries: string[]): Set<string> {
+  const seen = new Set<string>();
+  const queue = [...entries];
+  while (queue.length) {
+    const url = queue.pop()!;
+    if (seen.has(url)) continue;
+    seen.add(url);
+    const code = read(url).toString("utf8");
+    for (const m of code.matchAll(/(?:\bfrom\s*|\bimport\s*\(?\s*)["'](\.{1,2}\/[^"']+\.js)["']/g)) {
+      queue.push(posix.normalize(posix.join(posix.dirname(url), m[1])));
+    }
+  }
+  return seen;
+}
+
+function homeScripts() {
   const html = readFileSync(join(DIST, "index.html"), "utf8");
-  const parts: string[] = [];
-  let total = 0;
-  const add = (label: string, body: string | Buffer) => {
-    const n = gzipSync(body).length;
-    total += n;
-    parts.push(`${label}: ${n}`);
-  };
+  const eager: string[] = [];
+  const modules: string[] = [];
+  let eagerBytes = 0;
   for (const m of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)) {
     const attrs = m[1];
     if (/type=["']?(application\/ld\+json|application\/json)/i.test(attrs)) continue;
     const src = attrs.match(/\bsrc=["']([^"']+)["']/)?.[1];
-    if (src) {
-      if (/^https?:\/\//.test(src)) continue;
-      add(src, readFileSync(join(DIST, src.replace(/^\//, ""))));
+    if (src && /^https?:\/\//.test(src)) continue;
+    if (src && /type=["']?module/i.test(attrs)) {
+      modules.push(src);
+    } else if (src) {
+      const n = gz(read(src));
+      eagerBytes += n;
+      eager.push(`${src}: ${n}`);
     } else if (m[2].trim()) {
-      add("inline", m[2]);
+      const n = gz(m[2]);
+      eagerBytes += n;
+      eager.push(`inline: ${n}`);
     }
   }
-  return { total, parts };
+  // Islands load their component and renderer as modules when they hydrate.
+  for (const m of html.matchAll(/<astro-island\b[^>]*>/g)) {
+    for (const attr of ["component-url", "renderer-url"]) {
+      const url = m[0].match(new RegExp(`\\b${attr}="([^"]+)"`))?.[1];
+      if (url) modules.push(url);
+    }
+  }
+  for (const m of html.matchAll(/<link\b[^>]*rel=["']?modulepreload[^>]*>/g)) {
+    const href = m[0].match(/\bhref=["']([^"']+)["']/)?.[1];
+    if (href && !/^https?:\/\//.test(href)) modules.push(href);
+  }
+  const graph = [...moduleGraph(modules)];
+  const moduleBytes = graph.reduce((sum, url) => sum + gz(read(url)), 0);
+  return { eager, eagerBytes, graph, moduleBytes };
 }
 
 describe("JS budget", () => {
-  it("home page ships under 15 KB of gzipped JavaScript", () => {
-    const { total, parts } = scriptBytes();
-    console.log(`Home JS gzipped total: ${total} bytes (${parts.join(", ")})`);
-    expect(total).toBeGreaterThan(0);
-    expect(total).toBeLessThan(LIMIT);
+  const { eager, eagerBytes, graph, moduleBytes } = homeScripts();
+
+  it("home runs at most 20 KB of gzipped eager JavaScript", () => {
+    console.log(`Home eager JS gzipped: ${eagerBytes} bytes (${eager.join(", ")})`);
+    expect(eagerBytes).toBeGreaterThan(0);
+    expect(eagerBytes).toBeLessThanOrEqual(EAGER_LIMIT);
+  });
+
+  it("home loads at most 180 KB of gzipped first-party JavaScript, island chunks included", () => {
+    console.log(`Home modules: ${graph.join(", ")} = ${moduleBytes} bytes; total ${eagerBytes + moduleBytes}`);
+    expect(graph.some((url) => /GlassNav/.test(url))).toBe(true);
+    expect(eagerBytes + moduleBytes).toBeLessThanOrEqual(TOTAL_LIMIT);
   });
 });

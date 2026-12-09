@@ -1,5 +1,6 @@
 ---
 import { SITE } from "../lib/site";
+import GlassIsland from "./glass/GlassNav";
 
 interface Props {
   /** The page's path, used to mark the current section. */
@@ -24,6 +25,7 @@ const LINKS = [
     <span aria-hidden="true">◐</span>
   </button>
 </nav>
+<GlassIsland client:idle />
 
 <script is:inline>
   (function () {
