@@ -21,7 +21,7 @@ You need Node and the repo installed (`npm install`). Everything runs from the r
 3. **Preview the draft.** Run `npm run dev` and open http://localhost:4321/blog. Drafts show up there with a "Draft" chip, on `/blog`, its topic page and Latest writing, and at `/blog/<slug>`. A production build never includes a draft.
 4. **Fill `summary`.** One sentence, 50–160 characters. It becomes the search-engine description and the text in post lists and feeds. The build fails on a published post with an empty summary.
 5. **Publish.** Change `draft: true` to `draft: false` (or delete the line).
-6. **Check.** `npm run test:unit && npm run build && npm run test:build`, then look at the post page, `/blog`, its topic page and Latest writing on home, in light and dark. `qa-reviewer` runs `npm test`.
+6. **Check.** `npm run test:unit && npm run build && npm run test:build && npm run test:drafts`, then look at the post page, `/blog`, its topic page and Latest writing on home, in light and dark. `qa-reviewer` runs `npm test`.
 7. **Merge.** Work is on a branch. Open a pull request, look at the Cloudflare preview URL it gets, and merge. Merging to `master` deploys the site: the post goes live, appears in `/blog`, its topic page, the sitemap, `rss.xml` and `atom.xml`, and gets a comments section.
 
 A post in a topic that had no posts creates that topic's page automatically.
@@ -80,10 +80,17 @@ Agent: `content-editor`, then `seo-auditor` if the title or employer changed.
 
 ## Change the design
 
-Agent: `glass-designer` for look and motion, `site-builder` for structure, then `qa-reviewer`.
+Agent: `glass-designer` for look and motion, `calligraphy-expert` for type, `site-builder` for structure, then `qa-reviewer`.
 
 1. Agree what changes with Varun first; show a mockup or a before/after for anything he will notice.
-2. Fonts and colours change in `src/styles/tokens.css` only.
+2. Colours change in the palette in `src/styles/tokens.css` only. Changing a typeface touches five places, all of which must change together:
+   - `src/styles/tokens.css`: `--head` / `--body` and the metric-matched fallback `@font-face` rules;
+   - `src/styles/global.css`: the Fontsource `@import`s;
+   - `package.json`: the font packages;
+   - `src/layouts/Base.astro`: the font preload links;
+   - `src/pages/og/[...slug].png.ts`: the font files read for social images.
+
+   Body text is 18px in posts. Font weight target: about 150 KB of font files on home (Geist, Newsreader roman, and Newsreader italic for the hero's one italic word), accepted by Varun on 2026-12-09; about 88 KB on other pages.
 3. A new WebGL lens is measured before it ships (see `glass-designer`), and has a frost fallback. After changing the nav lens or anything in `src/components/glass/` or `src/components/liquid-glass/`, run `npm run test:gpu` on a machine with a GPU; the default run cannot draw the lens. See `docs/glass-lens.md`.
 4. `npm test`. The axe sweep must pass in both themes; budgets must hold.
 5. Check every page type in the browser: light and dark, desktop and 375 px, and once with reduced motion.
@@ -104,7 +111,7 @@ Agents: `qa-reviewer` and `seo-auditor` in parallel. Report only; fix nothing wi
 2. `npm test` and the two extra Playwright configs.
 3. Full SEO audit (see `seo-auditor`), including Lighthouse on home, About and one post.
 4. External links in posts and projects: list any that no longer resolve.
-5. The X timeline on the live home page: does it render posts, or only the follow-button fallback? If it has shown only the fallback for two checks running, recommend removing the section (delete the `<XTimeline />` line in `src/pages/index.astro`).
+5. The X timeline on the live home page: does it render posts, or only the "Follow @varunest on X" card? If it has shown only the card for two checks running, recommend removing the section (delete the `<XTimeline />` line in `src/pages/index.astro`).
 6. GitHub star counts on project cards match the repos within reason; update `starsFallback` values.
 7. Upstream `bilalgursen/liquid-glass`: note fixes worth pulling into the vendored copy.
 
@@ -112,7 +119,7 @@ Agents: `qa-reviewer` and `seo-auditor` in parallel. Report only; fix nothing wi
 
 Keep tests for these, and check them when reviewing:
 
-- The official X timeline renders blank for visitors not signed in to X. The fallback after 5 seconds is the common case, not the edge case.
+- The official X timeline renders blank for visitors not signed in to X. The static "Follow @varunest on X" card is the common case, not the edge case: it is in the HTML, and the timeline replaces it only when X draws an iframe taller than 40px.
 - Giscus ties a thread to a term. Posts that predate the `/blog/` URLs carry their old path in `commentsTerm`.
-- Old links exist in several shapes (`/blog/<legacy-slug>`, `.html`, `%27` for apostrophes, `/tag/<tag>/`, `/<room>/<slug>`). All must still land.
+- Old links exist in several shapes (`/blog/<legacy-slug>`, `.html`, `%27` for apostrophes, `/tag/<tag>/`, `/<section>/<slug>` from the 2026 site). All must still land.
 - `docs/superpowers/` is ignored by git on Varun's machine; design docs and plans there are local only.

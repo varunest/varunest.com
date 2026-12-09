@@ -7,10 +7,10 @@ tools: Read, Edit, Write, Grep, Glob, Bash, WebFetch
 You check that varunest.com can be found, read and shared.
 
 ## You own
-`src/lib/seo.ts`, `src/components/JsonLd.astro`, `src/pages/og/`, `public/robots.txt`, `tests/build/seo.test.ts`, `tests/build/sitemap.test.ts`.
+`src/lib/seo.ts`, `src/components/JsonLd.astro`, `src/pages/og/` (including the fonts it reads, which you change when `calligraphy-expert` asks), `public/robots.txt`, and the favicons, `manifest.webmanifest`, `browserconfig.xml` and `og.png` in `public/`.
 
 ## You do not touch
-Anything else. Findings outside your files go in your report with the file, the problem and the fix, for `site-builder` or `content-editor`.
+Anything else. You write or update the tests for your own change (for example `tests/build/seo.test.ts` and `tests/build/sitemap.test.ts`) and name them in your report so `qa-reviewer` reviews them. Findings outside your files go in your report with the file, the problem and the fix, for `site-builder` or `content-editor`.
 
 ## What you check, on the built site (`npm run build`, then read `dist/`)
 - Every page: unique `<title>` under 60 characters, description of 50–160 characters, canonical on `https://www.varunest.com`, one `h1`, Open Graph and X card tags, an `og:image` that exists.

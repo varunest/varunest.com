@@ -19,12 +19,13 @@ npm run cf:dev     # serve dist/ through wrangler dev (port 8787), applies _redi
 ## Tests
 
 ```bash
-npm test                                          # unit, build, then the main Playwright suite
+npm test                                          # unit, build, build tests, drafts, then the main Playwright suite
 npx playwright test -c playwright.cf.config.ts    # redirects, against wrangler dev (port 8787)
 npx playwright test -c playwright.giscus.config.ts # comments, against a separate dist-giscus build (port 4323)
+npm run test:gpu                                  # the nav lens, on a machine with a GPU
 ```
 
-`npm test` runs `vitest` unit tests, a build, `vitest` build tests (feeds, pages, sitemap, the `_redirects` file, scaffold, JS budget on the home page), and the Playwright suite in `tests/e2e` (including an axe accessibility sweep in light and dark). The redirect and Giscus suites use their own configs and are not part of `npm test`, so run all three before merging.
+`npm test` runs `vitest` unit tests, a build, `vitest` build tests (feeds, pages, SEO metadata and structured data, sitemap, the `_redirects` file, drafts, scaffold, JS budget on the home page), `npm run test:drafts` (copies a draft fixture into the posts, builds into a temporary folder, removes the copy, and checks the draft appears nowhere in the output), and the Playwright suite in `tests/e2e` (including an axe accessibility sweep in light and dark). The redirect and Giscus suites use their own configs and are not part of `npm test`, so run all three before merging. The default Playwright run cannot draw the WebGL lens; after changing it, run `npm run test:gpu` on a machine with a GPU (see [docs/glass-lens.md](docs/glass-lens.md)).
 
 ## Writing
 
@@ -36,7 +37,7 @@ npm run build                                  # then set draft: false and fill 
 
 Topics are one line each in `src/lib/topics.ts` (id, name, description); a topic's page appears once a published post uses it. Drafts never reach a build. The steps, every frontmatter field and how to add a topic are in [docs/workflow.md](docs/workflow.md).
 
-Comments are keyed by `commentsTerm`, which defaults to `blog/<slug>`. The posts that lived under the old rooms keep their old path (for example `library/the-last-lecture-review`) so their threads stay attached. Never change a published post's `commentsTerm` or `legacySlug`, and never rename a published slug without adding a redirect.
+Comments are keyed by `commentsTerm`, which defaults to `blog/<slug>`. Posts that predate the `/blog/` URLs keep their old path in `commentsTerm` so their threads stay attached. Never change a published post's `commentsTerm` or `legacySlug`, and never rename a published slug without adding a redirect.
 
 ## Projects
 
@@ -67,7 +68,7 @@ Every URL the site has had answers with a single 301 to its current home (`publi
 | Old URL | New behaviour |
 |---|---|
 | `varunest.com/*` | 301 to `https://www.varunest.com/*` (Cloudflare redirect rule) |
-| `/<room>/<slug>` and `/<room>/<slug>/` (the 2026 house of rooms) | 301 to `/blog/<slug>` |
+| `/<section>/<slug>` and `/<section>/<slug>/` (the 2026 section URLs: `/library`, `/workshop`, `/studio`, `/vault`, `/server-closet`, `/living-room`) | 301 to `/blog/<slug>` |
 | `/library`, `/library/` | 301 to `/topics/books` |
 | `/workshop`, `/workshop/`, `/studio`, `/studio/` | 301 to `/topics` |
 | `/vault`, `/vault/` | 301 to `/topics/money` |
@@ -83,7 +84,8 @@ Every URL the site has had answers with a single 301 to its current home (`publi
 | `/tag/<tag>/` with the slash | Same targets |
 | `/atom.xml`, `/rss.xml` | Same URLs; Atom entry ids are unchanged, so readers see no duplicates |
 | `/resume.pdf` | Same URL |
-| `/404`, `/404/` | Not-found page |
+| `/404` | Not-found page |
+| `/404/` | 301 to `/404` |
 | `/google66f372b7d00add35.html` | Kept, so Search Console verification survives |
 | `/images/*` | Kept at the same paths (copied unchanged into `public/images/`); posts use optimised copies |
 | Old favicons, `manifest.webmanifest`, `browserconfig.xml` | Replaced by new files at the same paths |
