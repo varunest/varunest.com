@@ -71,9 +71,30 @@ const LINKS = [
   import { applyTheme, writeTheme, type Theme } from "../lib/theme";
 
   const button = document.querySelector<HTMLButtonElement>("#theme-toggle");
+  let turns = 0;
+  let current: Theme = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
   button?.addEventListener("click", () => {
-    const next: Theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-    applyTheme(next);
+    const root = document.documentElement;
+    // `current` is tracked here because, with a transition, the attribute changes a frame later.
+    const next: Theme = current === "dark" ? "light" : "dark";
+    current = next;
+    // The icon turns half a turn each time.
+    turns += 1;
+    button.style.setProperty("--turns", String(turns));
+    // Where it is supported and motion is welcome, the new palette opens as a circle from the toggle.
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!calm && typeof document.startViewTransition === "function") {
+      const r = button.getBoundingClientRect();
+      root.style.setProperty("--tx", `${r.left + r.width / 2}px`);
+      root.style.setProperty("--ty", `${r.top + r.height / 2}px`);
+      root.dataset.themeWipe = "";
+      const done = () => delete root.dataset.themeWipe;
+      const vt = document.startViewTransition(() => applyTheme(next));
+      vt.ready.catch(() => {});
+      vt.finished.then(done, done);
+    } else {
+      applyTheme(next);
+    }
     let storage: Storage | null = null;
     try {
       storage = window.localStorage;

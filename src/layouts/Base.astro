@@ -50,7 +50,13 @@ const image = new URL(ogImage ?? "/og.png", SITE.url).toString();
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={image} />
     {jsonLd.map((data) => <JsonLd data={data} />)}
+    {/* Page-to-page transitions (styled in global.css). Inline so the opt-in is known before the first frame. */}
+    <style is:inline>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
     <script is:inline>
+      // A transition the browser has to drop (a slow page, a restored tab) is not an error worth logging.
+      addEventListener("pagereveal", function (e) {
+        if (e.viewTransition) { e.viewTransition.ready.catch(function () {}); e.viewTransition.finished.catch(function () {}); }
+      });
       (function () {
         var d = document.documentElement, t;
         d.classList.remove("no-js");

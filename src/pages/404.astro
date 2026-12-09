@@ -2,12 +2,18 @@
 import Base from "../layouts/Base.astro";
 ---
 <Base title="Page not found | Varun Verma" description="This page does not exist. Go back to the home page or browse all posts by Varun Verma." path="/404">
-  <section class="wrap notfound">
+  <section class="wrap notfound page-head">
+    <p class="eyebrow">404</p>
     <h1>That page isn't here</h1>
-    <p>Try the <a href="/">home page</a> or <a href="/blog">all posts</a>.</p>
+    <p class="dek">It may have moved, or the link was mistyped.</p>
+    <p class="actions">
+      <a class="btn primary" href="/">Home</a>
+      <a class="btn glass" href="/blog">All posts</a>
+    </p>
   </section>
 </Base>
 
 <style>
-  .notfound { padding-top: 72px; }
+  .notfound { min-height: 50vh; display: grid; align-content: center; justify-items: center; text-align: center; padding-top: 72px; margin-bottom: 0; }
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin: 28px 0 0; }
 </style>

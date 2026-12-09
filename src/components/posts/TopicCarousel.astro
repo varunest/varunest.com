@@ -24,7 +24,7 @@ const { shown, rest } = carouselWindow(sequence(posts), CAP);
       <TopicSummary topic={topic} posts={posts} />
     </div>
     <div class="ctrl">
-      <a class="all" href={topicUrl(topic.id)}>See all {posts.length} <span aria-hidden="true">→</span></a>
+      <a class="all" href={topicUrl(topic.id)}>{posts.length > 3 ? `See all ${posts.length}` : "Topic page"} <span aria-hidden="true">→</span></a>
       <button class="arrow" type="button" data-dir="-1" aria-label={`Earlier posts in ${topic.name}`} hidden><span aria-hidden="true">←</span></button>
       <button class="arrow" type="button" data-dir="1" aria-label={`Later posts in ${topic.name}`} hidden><span aria-hidden="true">→</span></button>
     </div>
@@ -67,6 +67,9 @@ const { shown, rest } = carouselWindow(sequence(posts), CAP);
     scrollbar-width: thin; scrollbar-color: var(--hair) transparent;
   }
   .track > li { scroll-snap-align: start; }
+  /* With the arrows in charge, the scrollbar steps aside. */
+  .topic[data-arrows] .track { scrollbar-width: none; }
+  .topic[data-arrows] .track::-webkit-scrollbar { display: none; }
   .track:focus-visible { outline-offset: -3px; border-radius: 22px; }
   .more {
     display: flex; flex-direction: column; justify-content: center; gap: 8px; height: 100%; padding: 24px; color: var(--primary); font-weight: 600; text-decoration: none;
@@ -76,7 +79,7 @@ const { shown, rest } = carouselWindow(sequence(posts), CAP);
   .count { font: 500 56px/1 var(--head); letter-spacing: -0.03em; color: var(--ink); }
 
   @media (max-width: 600px) {
-    .track { --card: 78vw; gap: 14px; }
+    .track { --card: 78vw; gap: 14px; scroll-snap-type: x mandatory; }
     .arrow { display: none; }
   }
   @media (prefers-reduced-motion: reduce) { .more:hover { translate: none; } }
@@ -91,6 +94,7 @@ const { shown, rest } = carouselWindow(sequence(posts), CAP);
     const calm = matchMedia("(prefers-reduced-motion: reduce)");
     const update = () => {
       const max = track.scrollWidth - track.clientWidth;
+      root.toggleAttribute("data-arrows", max > 4 && getComputedStyle(arrows[0]).display !== "none");
       for (const a of arrows) {
         a.hidden = max <= 4;
         a.disabled = a.dataset.dir === "-1" ? track.scrollLeft <= 4 : track.scrollLeft >= max - 4;

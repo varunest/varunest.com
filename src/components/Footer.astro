@@ -54,6 +54,8 @@ const year = new Date().getFullYear();
   }
   nav { display: flex; flex-wrap: wrap; gap: 4px 18px; }
   a { color: var(--soft); text-decoration: none; }
+  /* A comfortable touch target on phones. */
+  @media (max-width: 600px) { nav a { padding: 10px 0; } }
   a:hover { color: var(--ink); text-decoration: underline; }
 
   .garden { position: absolute; left: 0; right: 0; bottom: 0; height: 110px; pointer-events: none; }

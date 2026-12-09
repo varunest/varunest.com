@@ -20,23 +20,28 @@ const assets = import.meta.glob<ImageMetadata>("../../assets/posts/*", { eager: 
 const name = firstBodyImage(post.body ?? "");
 const src = post.data.image ?? (name ? assets[`../../assets/posts/${name}`] : undefined);
 const height = Math.round(width / ratio);
-const TINTS = ["a", "b", "c", "d"];
+// A tall image (a book cover) would lose its title to a landscape crop: it is shown whole, on a flat tile.
+const portrait = !!src && src.height > src.width * 1.1;
 ---
-{src
-  ? <Image class="thumb" src={src} alt="" width={width * 2} height={height * 2} fit="cover" position="top" loading="lazy" style={`aspect-ratio:${ratio}`} />
-  : (
-    <span class:list={["thumb", "tile", TINTS[(number - 1) % TINTS.length]]} style={`aspect-ratio:${ratio}`} aria-hidden="true">
-      <span class="num">{pad(number)}</span>
-    </span>
-  )}
+{src && portrait && (
+  <span class="thumb frame" style={`aspect-ratio:${ratio}`}>
+    <Image src={src} alt="" height={height * 2} loading="lazy" />
+  </span>
+)}
+{src && !portrait && <Image class="thumb" src={src} alt="" width={width * 2} height={height * 2} fit="cover" position="top" loading="lazy" style={`aspect-ratio:${ratio}`} />}
+{!src && (
+  <span class="thumb tile" style={`aspect-ratio:${ratio}`} aria-hidden="true">
+    <span class="num">{pad(number)}</span>
+  </span>
+)}
 
 <style>
   .thumb { display: block; width: 100%; height: auto; object-fit: cover; object-position: top; border-radius: 14px; background: var(--card); }
-  .tile { display: grid; place-items: center; overflow: hidden; container-type: inline-size; border: 1px solid var(--hair); }
-  .num { font: 500 44cqw/1 var(--head); letter-spacing: -0.03em; font-variant-numeric: lining-nums; }
-  /* Flat tints of the palette; the number takes the full colour. */
-  .tile.a { background: color-mix(in srgb, var(--primary) 16%, var(--card)); color: var(--primary); }
-  .tile.b { background: color-mix(in srgb, var(--pop) 16%, var(--card)); color: var(--pop); }
-  .tile.c { background: color-mix(in srgb, var(--pop2) 26%, var(--card)); color: color-mix(in srgb, var(--pop2) 55%, var(--ink)); }
-  .tile.d { background: color-mix(in srgb, var(--sky) 20%, var(--card)); color: color-mix(in srgb, var(--sky) 60%, var(--ink)); }
+  .frame, .tile { overflow: hidden; background: var(--pill); border: 1px solid var(--hair); container-type: inline-size; }
+  .frame { position: relative; }
+  /* Shown whole inside the tile; the shadow follows the picture, not its box. */
+  .frame img { position: absolute; inset: 6cqw; width: calc(100% - 12cqw); height: calc(100% - 12cqw); object-fit: contain; filter: drop-shadow(0 6px 10px rgba(15, 42, 46, 0.28)); }
+  /* The drawn tile: the post's number, large, in the bottom-left corner. Flat colour, no gradient. */
+  .tile { position: relative; }
+  .num { position: absolute; left: 5cqw; bottom: 4cqw; font: 500 38cqw/0.8 var(--head); letter-spacing: -0.03em; font-variant-numeric: lining-nums; color: var(--primary); }
 </style>

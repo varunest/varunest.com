@@ -23,7 +23,7 @@ Run the first three test commands before proposing a merge, and `npm run test:gp
 - **Never push or commit to `master` without Varun's say-so.** Work on a branch; he reviews the Cloudflare preview URL before merging.
 - **URLs are permanent.** Moving or removing a page needs a single-hop 301 in `public/_redirects` and a test. Never change a post's `commentsTerm` or `legacySlug`: comments and feed readers key on them.
 - **Progressive enhancement.** Every page works with JavaScript off and with WebGL2 unavailable. Indexable content is in the static HTML, never rendered by React (React is used only inside the nav lens, which is loaded on demand).
-- **Motion respects `prefers-reduced-motion`.**
+- **Motion respects `prefers-reduced-motion`.** Page changes cross-fade and the theme opens as a circle from the toggle (both are CSS view transitions; the opt-in is inline in `Base.astro`, the styling in `global.css`). Content enters with `.rise`; first-screen content uses `.rise.now` so it does not wait for script.
 - **Glass with restraint.** CSS frost (`.glass`, `.btn`, `.chip`) everywhere; the one WebGL lens is the nav highlight, loaded by an inline gate only where it can run smoothly, falling back to frost. How it loads and when it turns off: `docs/glass-lens.md`. Text on glass meets WCAG AA in light and dark.
 - **Design tokens only.** Fonts through `--head`/`--body`, colours through the palette in `src/styles/tokens.css`. Changing a typeface touches five files; `.claude/agents/calligraphy-expert.md` lists them.
 - **Budgets on home:** eager JS ≤ 20 KB gzip, total first-party JS ≤ 180 KB gzip. Lighthouse mobile: Performance ≥ 90, Accessibility 100, SEO 100.

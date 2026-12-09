@@ -135,6 +135,34 @@ test("only the link under the highlight is inked, also after a detour to the the
   await expect.poll(() => color("Home")).not.toBe(ink);
 });
 
+test("moving between pages opts in to a view transition, and never under reduced motion", async ({ page }) => {
+  const optedIn = () =>
+    page.evaluate(() =>
+      [...document.styleSheets].some((sheet) => {
+        const walk = (rules: CSSRuleList): boolean =>
+          [...rules].some((r) => r.constructor.name === "CSSViewTransitionRule" || (r instanceof CSSMediaRule && matchMedia(r.conditionText).matches && walk(r.cssRules)));
+        try { return walk(sheet.cssRules); } catch { return false; }
+      }),
+    );
+  await page.goto("/");
+  expect(await optedIn()).toBe(true);
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.locator(`${nav} .links a`, { hasText: "Topics" }).click();
+  await expect(page).toHaveURL(/\/topics$/);
+  await page.locator(`${nav} .links a`, { hasText: "About" }).click();
+  await expect(page).toHaveURL(/\/about$/);
+  expect(errors).toEqual([]);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  expect(await optedIn()).toBe(false);
+});
+
+test("first-screen content on home does not wait for the reveal script", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator(".hero h1")).toHaveClass(/\bnow\b/);
+  await expect(page.locator(".hero h1")).toHaveCSS("opacity", "1");
+});
+
 test("the dark nav is dense enough that page text does not read through it", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "dark" });
   await page.goto("/");

@@ -7,14 +7,20 @@ test("topics index shows a numbered carousel per topic with count, date range an
   const books = page.locator("section.topic", { has: page.getByRole("heading", { name: "Books" }) });
   await expect(books.locator(".topic-desc")).toHaveText("Reviews of books I've read.");
   await expect(books.locator(".topic-meta")).toHaveText("2 posts · 2022");
-  await expect(books.getByRole("link", { name: /See all 2/ })).toHaveAttribute("href", "/topics/books");
+  await expect(books.getByRole("link", { name: /Topic page/ })).toHaveAttribute("href", "/topics/books");
   // Oldest first, numbered from 1, each with a thumbnail taken from the post.
   const cards = books.locator("ol.track a.card");
   expect(await cards.evaluateAll((as) => as.map((a) => [a.querySelector(".no")!.textContent, a.getAttribute("href")]))).toEqual([
     ["01", "/blog/jrd-tata-biography-beyond-the-last-blue-mountain"],
     ["02", "/blog/the-last-lecture-review"],
   ]);
-  for (const card of await cards.all()) await expect(card.locator("img.thumb")).toHaveAttribute("alt", "");
+  for (const card of await cards.all()) await expect(card.locator(".media img")).toHaveAttribute("alt", "");
+  // A book cover is tall: it is shown whole inside a tile, not cropped to a landscape strip.
+  const cover = cards.first().locator(".media .frame img");
+  await expect(cover).toHaveCSS("object-fit", "contain");
+  const [c, f] = [(await cover.boundingBox())!, (await cards.first().locator(".media .frame").boundingBox())!];
+  expect(c.height).toBeLessThan(f.height);
+  expect(c.height).toBeGreaterThan(f.height * 0.7);
   // Two cards fit: no arrows, and no "all posts" card.
   await expect(books.locator("button.arrow:visible")).toHaveCount(0);
   await expect(books.locator("a.more")).toHaveCount(0);
@@ -50,7 +56,7 @@ test("the arrows appear when a row overflows, move it, and switch off at each en
 test("every card has exactly one thumbnail: the post's image or a drawn tile", async ({ page }) => {
   // No published post lacks an image today, so the tile itself is not on any page; this holds the contract either way.
   await page.goto("/topics");
-  for (const card of await page.locator("ol.track a.card").all()) expect(await card.locator("img.thumb, .tile").count()).toBe(1);
+  for (const card of await page.locator("ol.track a.card").all()) expect(await card.locator("img.thumb, .frame, .tile").count()).toBe(1);
 });
 
 test("topic page lists every post in order, numbered, and can flip to newest first", async ({ page }) => {

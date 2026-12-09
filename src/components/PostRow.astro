@@ -21,29 +21,36 @@ const minutes = readingMinutes(post.body ?? "");
     <span class="meta">
       <time datetime={date.toISOString()}>{formatDate(date)}</time> · {minutes} min · <b>{topic.name}</b>
     </span>
-    <h3>{title}{post.data.draft && <span class="chip draft">Draft</span>}</h3>
+    <h3>{title}{post.data.draft && <span class="chip draft">Draft</span>}<span class="go" aria-hidden="true">→</span></h3>
     {summary && <p>{post.data.summary}</p>}
   </span>
 </a>
 
 <style>
   .post {
+    position: relative;
     display: block;
     padding: 18px 20px;
     border-radius: 16px;
     color: var(--ink);
     text-decoration: none;
-    transition: background 0.25s, transform 0.4s var(--spring);
+    transition: background 0.2s;
   }
-  .post:hover { background: var(--glass-strong); transform: translateX(4px); }
-  .post + .post { border-top: 1px solid var(--hair); }
-  .post:hover, .post:hover + .post { border-top-color: transparent; }
+  .post:hover { background: var(--glass-strong); }
+  /* The rule between rows is drawn inside the row's padding, so it stays straight under the rounded corners. */
+  .post + .post::before { content: ""; position: absolute; inset: 0 20px auto; height: 1px; background: var(--hair); transition: opacity 0.2s; }
+  .post:hover::before, .post:hover + .post::before { opacity: 0; }
   .has-thumb { display: grid; grid-template-columns: 72px 1fr; gap: 18px; align-items: start; }
   .thumb { width: 72px; height: 72px; object-fit: cover; border-radius: 12px; }
   .text { display: block; }
   .meta { display: block; font-size: 13px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--soft); }
   .meta b { color: var(--primary); font-weight: 600; }
-  h3 { margin: 4px 0; }
+  h3 { margin: 4px 0; transition: color 0.2s; }
+  .post:hover h3 { color: var(--primary); }
+  /* An arrow slides in after the title on hover: the row is a link. */
+  .go { display: inline-block; margin-left: 8px; font-family: var(--body); font-weight: 500; opacity: 0; translate: -6px 0; transition: opacity 0.2s, translate 0.35s var(--spring); }
+  .post:hover .go, .post:focus-visible .go { opacity: 1; translate: 0 0; }
   .draft { margin-left: 10px; padding: 2px 10px; font-size: 12px; vertical-align: middle; border-style: dashed; }
   p { margin: 0; color: var(--soft); font-size: 15.5px; }
+  @media (prefers-reduced-motion: reduce) { .go { translate: none; } }
 </style>

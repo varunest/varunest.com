@@ -29,9 +29,11 @@ const ordered = sequence(posts);
   ])]}
 >
   <div class="wrap page">
-    <a class="back" href="/topics">All topics</a>
-    <h1>{topic.name}</h1>
-    <div class="summary"><TopicSummary topic={topic} posts={posts} /></div>
+    <header class="page-head">
+      <p class="eyebrow"><a class="back" href="/topics"><span aria-hidden="true">← </span>All topics</a></p>
+      <h1>{topic.name}</h1>
+      <div class="summary"><TopicSummary topic={topic} posts={posts} /></div>
+    </header>
     <div class="bar">
       <h2>In order</h2>
       {ordered.length > 1 && <button class="chip" type="button" data-flip aria-pressed="false" hidden>Newest first</button>}
@@ -42,9 +44,8 @@ const ordered = sequence(posts);
 
 <style>
   .page { padding-top: 56px; }
-  .back { font-weight: 600; font-size: 15px; text-decoration: none; }
-  .back:hover { text-decoration: underline; }
-  .summary { margin: 0 0 28px; }
+  .summary { font-size: 19px; }
+  .summary :global(.topic-meta) { font-size: 14px; margin-top: 6px; }
   .bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
   .bar h2 { margin: 0; font-size: 22px; }
   .bar .chip { cursor: pointer; font-family: var(--body); }

@@ -11,9 +11,9 @@ interface Props {
 const { topicName, previous, next } = Astro.props;
 ---
 {(previous || next) && (
-  <nav class="pager" aria-label={`More in ${topicName}`}>
-    {previous && <a class="prev glass" rel="prev" href={postUrl(previous)}><span>Previous in {topicName}</span>{previous.data.title}</a>}
-    {next && <a class="next glass" rel="next" href={postUrl(next)}><span>Next in {topicName}</span>{next.data.title}</a>}
+  <nav class:list={["pager", { one: !(previous && next) }]} aria-label={`More in ${topicName}`}>
+    {previous && <a class="prev glass" rel="prev" href={postUrl(previous)}><span><i aria-hidden="true">←</i> Previous in {topicName}</span>{previous.data.title}</a>}
+    {next && <a class="next glass" rel="next" href={postUrl(next)}><span>Next in {topicName} <i aria-hidden="true">→</i></span>{next.data.title}</a>}
   </nav>
 )}
 
@@ -23,9 +23,14 @@ const { topicName, previous, next } = Astro.props;
   a:hover { transform: translateY(-2px); background: var(--glass-strong); }
   span { display: block; margin-bottom: 4px; font-size: 13px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--soft); }
   .next { grid-column: 2; text-align: right; }
+  /* A lone neighbour takes the full width instead of floating beside an empty half. */
+  .one a { grid-column: 1 / -1; }
+  i { display: inline-block; font-style: normal; transition: translate 0.3s var(--spring); }
+  .prev:hover i { translate: -4px 0; }
+  .next:hover i { translate: 4px 0; }
   @media (max-width: 600px) {
     .pager { grid-template-columns: 1fr; }
     .next { grid-column: 1; }
   }
-  @media (prefers-reduced-motion: reduce) { a { transition: none; } a:hover { transform: none; } }
+  @media (prefers-reduced-motion: reduce) { a { transition: none; } a:hover { transform: none; } a:hover i { translate: none; } }
 </style>

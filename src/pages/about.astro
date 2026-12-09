@@ -55,7 +55,7 @@ const jsonLd = [profilePageLd(portraitUrl)];
         {projects.map((p) => (
           <li class="rise">
             <a class="glass row" href={p.href} {...(/^https?:\/\//.test(p.href) ? { target: "_blank", rel: "noopener" } : {})}>
-              <span class="name">{p.name}</span>
+              <span class="name">{p.name}<span class="out" aria-hidden="true">↗</span></span>
               <span class="kind">{p.kind} · {p.years}</span>
               {p.stars !== undefined && <span class="stars"><span aria-hidden="true">★</span> {formatStars(p.stars)}<span class="sr-only"> stars on GitHub</span></span>}
             </a>
@@ -99,9 +99,11 @@ const jsonLd = [profilePageLd(portraitUrl)];
   .projects { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
   .row {
     display: grid; grid-template-columns: 1fr auto; gap: 2px 16px; padding: 14px 20px; color: var(--ink);
-    text-decoration: none; transition: transform 0.4s var(--spring);
+    text-decoration: none; transition: transform 0.4s var(--spring), background 0.2s;
   }
-  .row:hover { transform: translateY(-2px); }
+  .row:hover { transform: translateY(-2px); background: var(--glass-strong); }
+  .out { display: inline-block; margin-left: 8px; color: var(--soft); font-weight: 500; transition: translate 0.3s var(--spring), color 0.2s; }
+  .row:hover .out { translate: 2px -2px; color: var(--primary); }
   .name { font-weight: 600; font-size: 17px; }
   .kind { grid-column: 1; color: var(--soft); font-size: 14px; }
   .stars { grid-column: 2; grid-row: 1 / span 2; align-self: center; font-weight: 600; color: var(--primary); }
@@ -112,5 +114,6 @@ const jsonLd = [profilePageLd(portraitUrl)];
   @media (prefers-reduced-motion: reduce) {
     .row { transition: none; }
     .row:hover { transform: none; }
+    .row:hover .out { translate: none; }
   }
 </style>

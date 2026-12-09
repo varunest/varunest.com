@@ -21,11 +21,11 @@ test.describe("dark device", () => {
 test("clicking toggles, and the choice survives reload", async ({ page }) => {
   await page.goto("/");
   await page.locator(toggle).click();
-  expect(await theme(page)).toBe("dark");
+  await expect.poll(() => theme(page)).toBe("dark");
   await page.reload();
-  expect(await theme(page)).toBe("dark");
+  await expect.poll(() => theme(page)).toBe("dark");
   await page.locator(toggle).click();
-  expect(await theme(page)).toBe("light");
+  await expect.poll(() => theme(page)).toBe("light");
 });
 
 test("Enter and Space toggle, and a themechange event fires", async ({ page }) => {
@@ -36,9 +36,9 @@ test("Enter and Space toggle, and a themechange event fires", async ({ page }) =
   });
   await page.locator(toggle).focus();
   await page.keyboard.press("Enter");
-  expect(await theme(page)).toBe("dark");
+  await expect.poll(() => theme(page)).toBe("dark");
   await page.keyboard.press("Space");
-  expect(await theme(page)).toBe("light");
+  await expect.poll(() => theme(page)).toBe("light");
   expect(await page.evaluate(() => (window as any).seen)).toEqual(["dark", "light"]);
 });
 
@@ -58,7 +58,7 @@ test("blocked localStorage still works and logs no errors", async ({ page }) => 
   });
   await page.goto("/");
   await page.locator(toggle).click();
-  expect(await theme(page)).toBe("dark");
+  await expect.poll(() => theme(page)).toBe("dark");
   expect(errors).toEqual([]);
 });
 
@@ -77,4 +77,15 @@ test.describe("without JavaScript", () => {
     await page.goto("/");
     await expect(page.locator(toggle)).toBeHidden();
   });
+});
+
+test("changing theme mid-transition still lands on the right theme", async ({ page }) => {
+  await page.goto("/");
+  // Two quick clicks: the second must not read a theme the first has not applied yet.
+  await page.locator(toggle).click();
+  await page.locator(toggle).click();
+  await expect.poll(() => theme(page)).toBe("light");
+  await page.locator(toggle).click();
+  await expect.poll(() => theme(page)).toBe("dark");
+  await expect(page.locator("html")).not.toHaveAttribute("data-theme-wipe", /.*/, { timeout: 3000 });
 });

@@ -36,8 +36,10 @@ function when(r: Role) {
   .timeline > li { position: relative; }
   .dot {
     position: absolute; left: -28px; top: 22px; width: 16px; height: 16px; border-radius: 50%;
-    background: var(--primary); box-shadow: 0 0 0 5px var(--glass);
+    background: var(--bg); border: 2px solid var(--primary); box-shadow: 0 0 0 5px var(--bg);
   }
+  /* The current role is the filled dot. */
+  .timeline > li:first-child .dot { background: var(--primary); }
   .card { padding: 20px 24px; }
   h3 { margin: 0; font-size: 20px; }
   .org { margin: 4px 0 0; font-size: 15px; font-weight: 600; color: var(--ink); }
