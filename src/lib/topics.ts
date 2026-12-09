@@ -5,7 +5,7 @@
 export const TOPICS = [
   { id: "projects", name: "Projects", description: "Things I've built: apps, games and open-source libraries." },
   { id: "engineering", name: "Engineering", description: "Building software: apps, tools and how they're made." },
-  { id: "books", name: "Books", description: "Reviews of books I've read." },
+  { id: "books", name: "Books", description: "Thoughts about the books I've read." },
   { id: "money", name: "Money", description: "Notes on budgeting and investing." },
   { id: "art", name: "Art", description: "Things I've drawn and painted." },
   { id: "home-lab", name: "Home lab", description: "Servers, tools and experiments at home." },

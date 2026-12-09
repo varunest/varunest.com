@@ -16,7 +16,7 @@ const groups = postsByTopic(await getPublishedPosts());
     <header class="page-head">
       <p class="eyebrow">Writing</p>
       <h1>Topics</h1>
-      <p class="dek">Each topic reads in order: post 1 is where it started.</p>
+      <p class="dek">Newest first in each topic; post 1 is where it started.</p>
     </header>
     {groups.map(({ topic, posts }) => <TopicCarousel topic={topic} posts={posts} />)}
   </div>

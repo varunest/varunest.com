@@ -27,19 +27,19 @@ test("a post without a rating shows none and has no pager or topic box when alon
   await expect(page.locator("nav.series")).toHaveCount(0);
 });
 
-test("the topic box says where the post sits and lists every post in the topic, oldest first", async ({ page }) => {
+test("the topic box says where the post sits and lists every post in the topic, newest first", async ({ page }) => {
   await page.goto("/blog/the-last-lecture-review");
   const box = page.locator("nav.series");
   await expect(box.locator("summary")).toContainText("Books · Post 2 of 2");
   await expect(box.locator("ol")).toBeHidden();
   await box.locator("summary").click();
   expect(await box.locator("ol a").evaluateAll((as) => as.map((a) => a.getAttribute("href")))).toEqual([
-    "/blog/jrd-tata-biography-beyond-the-last-blue-mountain",
     "/blog/the-last-lecture-review",
+    "/blog/jrd-tata-biography-beyond-the-last-blue-mountain",
   ]);
   await expect(box.locator("ol a[aria-current=true]")).toHaveAttribute("href", "/blog/the-last-lecture-review");
   await expect(box.locator("a.all")).toHaveAttribute("href", "/topics/books");
-  await box.locator("ol a").first().click();
+  await box.locator("ol a").last().click();
   await expect(page).toHaveURL(/jrd-tata-biography/);
   await expect(page.locator("nav.series summary")).toContainText("Post 1 of 2");
 });

@@ -10,7 +10,7 @@ export const getStaticPaths = (async () => {
   return posts.map((post) => {
     const sameTopic = posts.filter((p) => p.data.topic === post.data.topic);
     const i = sameTopic.indexOf(post);
-    return { params: { slug: post.id }, props: { post, newer: sameTopic[i - 1], older: sameTopic[i + 1], topicPosts: [...sameTopic].reverse() } };
+    return { params: { slug: post.id }, props: { post, newer: sameTopic[i - 1], older: sameTopic[i + 1], topicPosts: sameTopic } };
   });
 }) satisfies GetStaticPaths;
 

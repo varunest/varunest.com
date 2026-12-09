@@ -12,7 +12,7 @@ interface Props {
   /** Neighbours within the same topic. */
   newer?: Post;
   older?: Post;
-  /** Every published post in this post's topic, oldest first. */
+  /** Every published post in this post's topic, newest first. */
   topicPosts?: Post[];
 }
 const { post, newer, older, topicPosts = [] } = Astro.props;

@@ -15,7 +15,7 @@ export const getStaticPaths = (async () => {
 }) satisfies GetStaticPaths;
 
 const { topic, posts } = Astro.props;
-const ordered = sequence(posts);
+const ordered = sequence(posts).reverse(); // newest first; the oldest post is number 1
 ---
 <Base
   title={`${topic.name} | Varun Verma`}
@@ -35,10 +35,10 @@ const ordered = sequence(posts);
       <div class="summary"><TopicSummary topic={topic} posts={posts} /></div>
     </header>
     <div class="bar">
-      <h2>In order</h2>
-      {ordered.length > 1 && <button class="chip" type="button" data-flip aria-pressed="false" hidden>Newest first</button>}
+      <h2>Newest first</h2>
+      {ordered.length > 1 && <button class="chip" type="button" data-flip aria-pressed="false" hidden>Oldest first</button>}
     </div>
-    <ol class="posts glass" data-posts>{ordered.map(({ post, number }) => <NumberedRow post={post} number={number} />)}</ol>
+    <ol class="posts glass" reversed data-posts>{ordered.map(({ post, number }) => <NumberedRow post={post} number={number} />)}</ol>
   </div>
 </Base>
 
@@ -54,7 +54,7 @@ const ordered = sequence(posts);
 </style>
 
 <script>
-  // "Newest first" flips the list in the DOM (so reading and tab order follow); numbers stay with their posts.
+  // "Oldest first" flips the list in the DOM (so reading and tab order follow); numbers stay with their posts.
   const list = document.querySelector<HTMLElement>("[data-posts]");
   const flip = document.querySelector<HTMLButtonElement>("[data-flip]");
   if (list && flip) {

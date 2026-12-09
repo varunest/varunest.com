@@ -6,12 +6,13 @@ import { topicUrl, type Topic } from "../../lib/topics";
 
 interface Props {
   topic: Topic;
-  /** Every published post in the topic, oldest first. */
+  /** Every published post in the topic, newest first. */
   posts: Post[];
   current: Post;
 }
 const { topic, posts, current } = Astro.props;
-const position = posts.findIndex((p) => p.id === current.id) + 1;
+// Numbered from the oldest post, which is last in the list.
+const position = posts.length - posts.findIndex((p) => p.id === current.id);
 ---
 {posts.length > 1 && (
   <nav class="series glass" aria-label={`Posts in ${topic.name}`} data-series>
@@ -20,7 +21,7 @@ const position = posts.findIndex((p) => p.id === current.id) + 1;
         <span class="where"><b>{topic.name}</b> · Post {position} of {posts.length}</span>
         <span class="open" aria-hidden="true">All {posts.length} posts</span>
       </summary>
-      <ol>
+      <ol reversed>
         {posts.map((p) => (
           <li>
             {p.id === current.id

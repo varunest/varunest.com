@@ -6,14 +6,14 @@ test("topics index shows a numbered carousel per topic with count, date range an
   // The topic with the newest post comes first.
   await expect(page.locator("section.topic h2")).toHaveText(["Projects", "Books", "Money"]);
   const books = page.locator("section.topic", { has: page.getByRole("heading", { name: "Books" }) });
-  await expect(books.locator(".topic-desc")).toHaveText("Reviews of books I've read.");
+  await expect(books.locator(".topic-desc")).toHaveText("Thoughts about the books I've read.");
   await expect(books.locator(".topic-meta")).toHaveText("2 posts · 2022");
   await expect(books.getByRole("link", { name: /Topic page/ })).toHaveAttribute("href", "/topics/books");
-  // Oldest first, numbered from 1, each with a thumbnail taken from the post.
+  // Newest first, numbered from the oldest (1), each with a thumbnail taken from the post.
   const cards = books.locator("ol.track a.card");
   expect(await cards.evaluateAll((as) => as.map((a) => [a.querySelector(".no")!.textContent, a.getAttribute("href")]))).toEqual([
-    ["01", "/blog/jrd-tata-biography-beyond-the-last-blue-mountain"],
     ["02", "/blog/the-last-lecture-review"],
+    ["01", "/blog/jrd-tata-biography-beyond-the-last-blue-mountain"],
   ]);
   for (const card of await cards.all()) await expect(card.locator(".media img")).toHaveAttribute("alt", "");
   // A book cover is tall: it is shown whole inside a tile, not cropped to a landscape strip.
@@ -46,7 +46,7 @@ test("the arrows appear when a row overflows, move it, and switch off at each en
   const books = page.locator("section.topic", { has: page.getByRole("heading", { name: "Books" }) });
   // Make the row overflow without adding posts: narrow it.
   await books.locator("ol.track").evaluate((t) => { t.style.width = "320px"; });
-  const [earlier, later] = [books.getByRole("button", { name: "Earlier posts in Books" }), books.getByRole("button", { name: "Later posts in Books" })];
+  const [earlier, later] = [books.getByRole("button", { name: "Newer posts in Books" }), books.getByRole("button", { name: "Older posts in Books" })];
   await expect(later).toBeVisible();
   await expect(earlier).toBeDisabled();
   await later.click();
@@ -60,20 +60,20 @@ test("every card has exactly one thumbnail: the post's image or a drawn tile", a
   for (const card of await page.locator("ol.track a.card").all()) expect(await card.locator("img.thumb, .frame, .tile").count()).toBe(1);
 });
 
-test("topic page lists every post in order, numbered, and can flip to newest first", async ({ page }) => {
+test("topic page lists every post newest first, numbered, and can flip to oldest first", async ({ page }) => {
   await page.goto("/topics/books");
   await expect(page.locator("h1")).toHaveText("Books");
-  await expect(page.locator(".topic-desc")).toHaveText("Reviews of books I've read.");
+  await expect(page.locator(".topic-desc")).toHaveText("Thoughts about the books I've read.");
   await expect(page.locator(".topic-meta")).toHaveText("2 posts · 2022");
   const order = () => page.locator("ol[data-posts] a.post").evaluateAll((as) => as.map((a) => [a.querySelector(".no")!.textContent, a.getAttribute("href")]));
   expect(await order()).toEqual([
-    ["01", "/blog/jrd-tata-biography-beyond-the-last-blue-mountain"],
     ["02", "/blog/the-last-lecture-review"],
+    ["01", "/blog/jrd-tata-biography-beyond-the-last-blue-mountain"],
   ]);
-  const flip = page.getByRole("button", { name: "Newest first" });
+  const flip = page.getByRole("button", { name: "Oldest first" });
   await flip.click();
   await expect(flip).toHaveAttribute("aria-pressed", "true");
-  expect((await order()).map((o) => o[0])).toEqual(["02", "01"]);
+  expect((await order()).map((o) => o[0])).toEqual(["01", "02"]);
 });
 
 test.describe("without JavaScript", () => {

@@ -1,8 +1,8 @@
 ---
-// A topic on /topics: its posts as a numbered, sideways-scrolling row (oldest is 1). Native
-// scrolling with scroll-snap, so it works by touch, trackpad, keyboard and without JavaScript; the
-// arrow buttons are added by script. A topic with more than CAP posts shows the first CAP and a
-// last card that leads to the topic page, which lists them all.
+// A topic on /topics: its posts as a numbered, sideways-scrolling row, newest first (the oldest
+// post is number 1). Native scrolling with scroll-snap, so it works by touch, trackpad, keyboard
+// and without JavaScript; the arrow buttons are added by script. A topic with more than CAP posts
+// shows the newest CAP and a last card that leads to the topic page, which lists them all.
 import PostCard from "./PostCard.astro";
 import TopicSummary from "./TopicSummary.astro";
 import { topicUrl, type Topic } from "../../lib/topics";
@@ -15,7 +15,7 @@ interface Props {
 }
 const { topic, posts } = Astro.props;
 const CAP = 12;
-const { shown, rest } = carouselWindow(sequence(posts), CAP);
+const { shown, rest } = carouselWindow(sequence(posts).reverse(), CAP);
 ---
 <section class="topic" aria-labelledby={`topic-${topic.id}`} data-carousel>
   <div class="head">
@@ -25,11 +25,11 @@ const { shown, rest } = carouselWindow(sequence(posts), CAP);
     </div>
     <div class="ctrl">
       <a class="all" href={topicUrl(topic.id)}>{posts.length > 3 ? `See all ${posts.length}` : "Topic page"} <span aria-hidden="true">→</span></a>
-      <button class="arrow" type="button" data-dir="-1" aria-label={`Earlier posts in ${topic.name}`} hidden><span aria-hidden="true">←</span></button>
-      <button class="arrow" type="button" data-dir="1" aria-label={`Later posts in ${topic.name}`} hidden><span aria-hidden="true">→</span></button>
+      <button class="arrow" type="button" data-dir="-1" aria-label={`Newer posts in ${topic.name}`} hidden><span aria-hidden="true">←</span></button>
+      <button class="arrow" type="button" data-dir="1" aria-label={`Older posts in ${topic.name}`} hidden><span aria-hidden="true">→</span></button>
     </div>
   </div>
-  <ol class="track" tabindex="0" aria-label={`${topic.name}: posts in order`}>
+  <ol class="track" reversed tabindex="0" aria-label={`${topic.name}: posts, newest first`}>
     {shown.map(({ post, number }) => <li><PostCard post={post} number={number} /></li>)}
     {rest > 0 && (
       <li>
