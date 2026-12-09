@@ -1,5 +1,11 @@
 ---
 import { SITE } from "../lib/site";
+import { lensGateScript } from "./glass/supports";
+
+// The island entry's built URL (set by the lens-entry plugin in astro.config.mjs); in dev, its source.
+const built = (globalThis as { __varunestLensEntry?: string }).__varunestLensEntry;
+if (import.meta.env.PROD && !built) throw new Error("lens entry chunk was not built");
+const lensSrc = built ?? "/src/components/glass/mount.tsx";
 
 interface Props {
   /** The page's path, used to mark the current section. */
@@ -24,6 +30,13 @@ const LINKS = [
     <span aria-hidden="true">◐</span>
   </button>
 </nav>
+{/*
+  Lens gate, kept tiny and inline, generated from lensRules() in glass/supports.ts (the only copy
+  of the rules). On idle it loads the liquid-glass island only where a hardware WebGL2 context
+  exists, motion is welcome and data is not being saved. Everywhere else no React or lens code is
+  requested at all.
+*/}
+<script is:inline set:html={lensGateScript(lensSrc)} />
 
 <script is:inline>
   (function () {

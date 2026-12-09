@@ -84,7 +84,7 @@ Agent: `glass-designer` for look and motion, `site-builder` for structure, then 
 
 1. Agree what changes with Varun first; show a mockup or a before/after for anything he will notice.
 2. Fonts and colours change in `src/styles/tokens.css` only.
-3. A new WebGL lens is measured before it ships (see `glass-designer`), and has a frost fallback.
+3. A new WebGL lens is measured before it ships (see `glass-designer`), and has a frost fallback. After changing the nav lens or anything in `src/components/glass/` or `src/components/liquid-glass/`, run `npm run test:gpu` on a machine with a GPU; the default run cannot draw the lens. See `docs/glass-lens.md`.
 4. `npm test`. The axe sweep must pass in both themes; budgets must hold.
 5. Check every page type in the browser: light and dark, desktop and 375 px, and once with reduced motion.
 
