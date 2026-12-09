@@ -2,7 +2,7 @@
 slug: paperplane
 topic: projects
 date: 2026-12-03
-title: "Paperplane: a calm paper-plane game in three.js"
+title: "Paperplane: A game that I created with three.js"
 summary: "A calm, procedural paper-plane game: carry a love letter across a city on the wind."
 image: ../../assets/projects/paperplane.svg
 tags:
