@@ -27,10 +27,10 @@ const idle = (fn: () => void) => ("requestIdleCallback" in window ? requestIdleC
 
 const CSS = `
 html[data-lens=on] [data-lens-nav]{isolation:isolate}
+html[data-lens=on] [data-lens-nav] a{transition:none}
 html[data-lens=on] [data-lens-nav] .slider{visibility:hidden}
-html[data-lens=on] [data-lens-nav] [data-glass-highlight]{position:absolute;inset:0;z-index:-1;border-radius:999px;border:1px solid var(--hair);background:var(--glass-strong);box-shadow:inset 0 1px 0 var(--edge),inset 0 -8px 14px -10px rgba(11,122,117,.35),0 4px 14px -6px rgba(15,42,46,.25)}
+html[data-lens=on] [data-lens-nav] [data-glass-highlight]{position:absolute;inset:0;z-index:-1;border-radius:999px;border:1px solid var(--hair);background:var(--pill);box-shadow:inset 0 1px 0 var(--edge),inset 0 -8px 14px -10px rgba(11,122,117,.35),0 4px 14px -6px rgba(15,42,46,.25)}
 html[data-lens=on] [data-lens-nav][data-glass-moving] [data-glass-highlight]{opacity:0}
-html[data-lens=on] [data-lens-nav][data-glass-moving] a{transition:none}
 html[data-lens=on] [data-lens-nav][data-glass-traveling] a{color:var(--soft)}
 `;
 
@@ -101,7 +101,7 @@ function NavLens({ links, onFail }: { links: HTMLElement; onFail: () => void }) 
   const host = anchors[value];
   return (
     <>
-      {createPortal(<GlassLens value={value} options="a" press={false} />, links)}
+      {createPortal(<GlassLens value={value} options="a" press={false} light={false} />, links)}
       {host && createPortal(<span aria-hidden="true" data-glass-highlight="" />, host)}
     </>
   );

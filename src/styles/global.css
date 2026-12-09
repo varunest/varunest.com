@@ -170,6 +170,8 @@ a {
   gap: 6px;
   padding: 6px;
   border-radius: 999px;
+  /* Denser than other glass: page text scrolls under the nav and must not read through it. */
+  background: var(--nav);
 }
 .nav .brand {
   font: 600 20px/1 var(--head);
@@ -193,10 +195,14 @@ a {
 }
 .nav .links a:hover,
 .nav .links a[aria-current] { color: var(--ink); }
+/* With the slider, only the link under the highlight is inked (Header marks it `data-on`). */
+.nav .links[data-slide] a { color: var(--soft); }
+.nav .links[data-slide] a[data-on] { color: var(--ink); }
 /* Without the slider (no JS), the current item carries the highlight itself. */
 .nav .links a[aria-current],
 .nav .slider {
-  background: var(--glass-strong);
+  /* Opaque, so the WebGL lens (which takes this colour) and the CSS highlight match. */
+  background: var(--pill);
   box-shadow: inset 0 1px 0 var(--edge), inset 0 -8px 14px -10px rgba(11, 122, 117, 0.35), 0 4px 14px -6px rgba(15, 42, 46, 0.25);
 }
 .nav .slider {

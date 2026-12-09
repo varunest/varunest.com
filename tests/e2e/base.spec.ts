@@ -107,6 +107,30 @@ test("the skip link is first and moves focus to the main content", async ({ page
   await expect(page.locator("main#main")).toBeFocused();
 });
 
+test("only the link under the highlight is inked, also after a detour to the theme toggle", async ({ page }) => {
+  await page.goto("/");
+  const link = (name: string) => page.locator(`${nav} .links a`, { hasText: name });
+  const color = (name: string) => link(name).evaluate((a) => getComputedStyle(a).color);
+  const ink = await page.evaluate(() => { const p = document.createElement("p"); p.style.color = "var(--ink)"; document.body.append(p); const c = getComputedStyle(p).color; p.remove(); return c; });
+  await expect.poll(() => color("Home")).toBe(ink);
+  await link("About").hover();
+  await expect.poll(() => color("About")).toBe(ink);
+  await expect.poll(() => color("Home")).not.toBe(ink);
+  await page.locator("#theme-toggle").hover();
+  await expect.poll(() => color("Home")).toBe(ink);
+  await expect.poll(() => color("About")).not.toBe(ink);
+  await link("Topics").hover();
+  await expect.poll(() => color("Topics")).toBe(ink);
+  await expect.poll(() => color("Home")).not.toBe(ink);
+});
+
+test("the dark nav is dense enough that page text does not read through it", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/");
+  const alpha = await page.locator(nav).evaluate((n) => Number(getComputedStyle(n).backgroundColor.match(/[\d.]+(?=\)$)/)?.[0] ?? 1));
+  expect(alpha).toBeGreaterThanOrEqual(0.75);
+});
+
 test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
   test("nav links work, the current item is highlighted, and .rise content is visible", async ({ page }) => {

@@ -164,9 +164,11 @@ export type GlassLensProps = {
   options?: string
   /** varunest.com: `false` leaves presses alone (options that are links navigate on click). */
   press?: boolean
+  /** varunest.com: `false` turns off the cursor light and the landing glow, so a lens that follows hover hands back to the flat highlight as soon as it lands. */
+  light?: boolean
 }
 
-export function GlassLens({ value, disabled = false, options: optionSelector = '[role="radio"], [role="tab"]', press: pressable = true }: GlassLensProps) {
+export function GlassLens({ value, disabled = false, options: optionSelector = '[role="radio"], [role="tab"]', press: pressable = true, light = true }: GlassLensProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const syncRef = useRef<((slide: boolean) => void) | null>(null)
 
@@ -303,7 +305,7 @@ export function GlassLens({ value, disabled = false, options: optionSelector = '
         // The lens stays clear until it is within 6 % of an option's width from its target.
         const traveling = dragX === null && Math.hypot(mx.x - goal.x, my.x - goal.y) > target.w * 0.06
         // A lens that arrives by itself is lit softly as it lands (the engine's rule, above GLOW).
-        if (wasTraveling && !traveling && !pressed && !apart && !leaving) engine.light(view, { brief: true })
+        if (light && wasTraveling && !traveling && !pressed && !apart && !leaving) engine.light(view, { brief: true }) // varunest.com: `light`
         wasTraveling = traveling
         // Glass apart from the selection stays clear, on its way out too.
         const open = pressed || traveling || apart
@@ -384,8 +386,8 @@ export function GlassLens({ value, disabled = false, options: optionSelector = '
             blurEdge: lerp(2.2, 4, frost),
             frost,
           },
-          cursorLight: true,
-          pointerLight: true,
+          cursorLight: light,
+          pointerLight: light,
           // What the lens's rim mirrors while it travels (clear): the page around the options.
           reflection: {
             height: tall,
@@ -606,7 +608,7 @@ export function GlassLens({ value, disabled = false, options: optionSelector = '
       delete root.dataset.glassMoving
       delete root.dataset.glassTraveling
     }
-  }, [disabled, optionSelector, pressable])
+  }, [disabled, optionSelector, pressable, light])
 
   useEffect(() => {
     syncRef.current?.(true)

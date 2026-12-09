@@ -46,14 +46,16 @@ const LINKS = [
     var slider = links.querySelector(".slider");
     var current = links.querySelector("a[aria-current]");
     links.setAttribute("data-slide", "");
+    var all = links.querySelectorAll("a");
     function move(a) {
+      all.forEach(function (l) { l.toggleAttribute("data-on", l === a); });
       if (!a) { slider.classList.remove("on"); return; }
       slider.style.left = a.offsetLeft + "px";
       slider.style.width = a.offsetWidth + "px";
       slider.classList.add("on");
     }
     function settle() { move(current); }
-    links.querySelectorAll("a").forEach(function (a) {
+    all.forEach(function (a) {
       a.addEventListener("mouseenter", function () { move(a); });
       a.addEventListener("focus", function () { move(a); });
     });

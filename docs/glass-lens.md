@@ -10,6 +10,18 @@ On the site's flat background the lens is only visible while it travels, roughly
 
 Every other surface (`.glass`, `.btn`, `.chip`) is CSS frost only.
 
+## Colour rules the lens depends on
+
+The library was written for click-to-select controls; the nav uses it for hover. These keep it clean, and each was a visible bug on 2026-12-09:
+
+- **The highlight colour is opaque (`--pill`).** The lens takes the highlight's background and drops its alpha, so a translucent white became a solid white pill in dark mode.
+- **`--pill` differs from the nav's own colour in both themes.** White on a white nav made the landed lens invisible until the flat highlight popped back.
+- **`light={false}` on `GlassLens`.** With the cursor light and landing glow on, the lens stayed lit (pale, label washed out) for as long as the pointer rested on a link.
+- **Only the link under the highlight is inked.** `Header.astro` marks it `data-on`; nav links have no colour transition while the lens is on, because the lens reads the label colour and would catch it mid-fade.
+- **The nav has its own denser background (`--nav`)**, so page text scrolling beneath does not read through it in dark mode.
+
+To look at the lens frame by frame, drive a GPU Chromium with Playwright (`--enable-gpu --ignore-gpu-blocklist --use-angle=metal`), hover a link and screenshot the nav at 80, 200, 320 and 450 ms in both themes.
+
 ## How it loads
 
 | Piece | Where |
