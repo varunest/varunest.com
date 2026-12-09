@@ -177,6 +177,40 @@ test.describe("GPU lens", () => {
     expect(errors).toEqual([]);
   });
 
+  test("after a theme switch, the lens paints the label in the new theme's ink", async ({ page }) => {
+    await page.emulateMedia({ colorScheme: "light" });
+    await page.goto("/blog");
+    await expect(page.locator("html")).toHaveAttribute("data-lens", "on");
+    await page.locator("#theme-toggle").click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    await page.waitForTimeout(800);
+    const about = page.locator(`${nav} .links a`, { hasText: "About" });
+    await about.hover();
+    // Landed, but the lens still draws over the link (the flat highlight is hidden while it does).
+    const links = page.locator(`${nav} .links`);
+    await expect(links).toHaveAttribute("data-glass-moving", "");
+    await expect(links).not.toHaveAttribute("data-glass-traveling", "", { timeout: 1000 });
+    await expect(links).toHaveAttribute("data-glass-moving", "");
+    const b = (await about.boundingBox())!;
+    // The middle of the label: its letters, away from the lens's rim.
+    const png = await page.screenshot({ clip: { x: b.x + b.width * 0.2, y: b.y + b.height * 0.3, width: b.width * 0.6, height: b.height * 0.4 } });
+    const light = await page.evaluate(async (src) => {
+      const img = new Image();
+      img.src = src;
+      await img.decode();
+      const c = document.createElement("canvas");
+      [c.width, c.height] = [img.width, img.height];
+      const ctx = c.getContext("2d")!;
+      ctx.drawImage(img, 0, 0);
+      const d = ctx.getImageData(0, 0, c.width, c.height).data;
+      let n = 0;
+      for (let i = 0; i < d.length; i += 4) if (0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2] > 170) n++;
+      return n;
+    }, `data:image/png;base64,${png.toString("base64")}`);
+    // Light letters on the dark pill; the old theme's ink would leave none.
+    expect(light).toBeGreaterThan(20);
+  });
+
   test("a shader that takes over 200 ms to link keeps the lens off", async ({ page }) => {
     await page.addInitScript(countLensFrames);
     await page.addInitScript(() => {

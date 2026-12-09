@@ -421,6 +421,16 @@ export function GlassLens({ value, disabled = false, options: optionSelector = '
       },
     }
 
+    /** The colours the lens paints with: the highlight's, the surface's, the track's and the selected label's. */
+    const recolor = (hl: Element, el: Element) => {
+      const c = engine.resolveColor(getComputedStyle(hl).backgroundColor)
+      color = [c[0], c[1], c[2]]
+      const s = engine.resolveColor(surfaceColorOf(root.parentElement))
+      surface = [s[0], s[1], s[2]]
+      const t = engine.resolveColor(getComputedStyle(root).backgroundColor)
+      track = [lerp(s[0], t[0], t[3]), lerp(s[1], t[1], t[3]), lerp(s[2], t[2], t[3])]
+      if (!active) selectedColor = getComputedStyle(el).color
+    }
     const measure = (): Box | null => {
       const hl = root.querySelector<HTMLElement>('[data-glass-highlight]')
       const el = hl?.parentElement
@@ -428,14 +438,8 @@ export function GlassLens({ value, disabled = false, options: optionSelector = '
       const a = root.getBoundingClientRect()
       const b = el.getBoundingClientRect()
       if (b.width < 2 || b.height < 2) return null
-      const c = engine.resolveColor(getComputedStyle(hl).backgroundColor)
-      color = [c[0], c[1], c[2]]
-      const s = engine.resolveColor(surfaceColorOf(root.parentElement))
-      surface = [s[0], s[1], s[2]]
-      const t = engine.resolveColor(getComputedStyle(root).backgroundColor)
-      track = [lerp(s[0], t[0], t[3]), lerp(s[1], t[1], t[3]), lerp(s[2], t[2], t[3])]
+      recolor(hl, el)
       const st = getComputedStyle(el)
-      if (!active) selectedColor = st.color
       // The corners the highlight shows: its own, or its option's when the option clips it.
       let r = cornerOf(hl, b.width, b.height)
       if (st.overflowX !== 'visible' || st.overflowY !== 'visible') r = Math.max(r, cornerOf(el, b.width, b.height))
@@ -588,6 +592,19 @@ export function GlassLens({ value, disabled = false, options: optionSelector = '
       if (!active) sync(false)
     })
     ro.observe(root)
+    // varunest.com: a theme switch re-reads the colours at once. They were read only when the
+    // selection moved, and a hover keeps the label's colour from before it, so the first lens
+    // after a switch painted its label in the old theme's ink until it landed.
+    const rethemed = () => {
+      const hl = root.querySelector('[data-glass-highlight]')
+      if (hl?.parentElement) recolor(hl, hl.parentElement)
+      view.dirty = true
+      engine.wake()
+    }
+    const themed = new MutationObserver(rethemed)
+    themed.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'data-theme'] })
+    const scheme = matchMedia('(prefers-color-scheme: dark)')
+    scheme.addEventListener('change', rethemed)
     engine.add(view)
 
     return () => {
@@ -595,6 +612,8 @@ export function GlassLens({ value, disabled = false, options: optionSelector = '
       ctx.clearRect(0, 0, canvas.width, canvas.height)
       io.disconnect()
       ro.disconnect()
+      themed.disconnect()
+      scheme.removeEventListener('change', rethemed)
       root.removeEventListener('pointerdown', onDown)
       root.removeEventListener('keydown', onKey, { capture: true })
       removeEventListener('pointermove', onMove)
