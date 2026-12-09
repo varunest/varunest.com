@@ -31,7 +31,11 @@ test.describe("home", () => {
     const section = page.locator("section", { has: page.getByRole("heading", { name: "Latest writing" }) });
     const posts = section.locator("a.post");
     await expect(posts).toHaveCount(3);
-    await expect(posts.first()).toHaveAttribute("href", "/blog/the-last-lecture-review");
+    expect(await posts.evaluateAll((as) => as.map((a) => a.getAttribute("href")))).toEqual([
+      "/blog/the-last-lecture-review",
+      "/blog/jrd-tata-biography-beyond-the-last-blue-mountain",
+      "/blog/organizing-budget-and-systematic-investment-planning",
+    ]);
     await expect(section.locator('a[href="/blog"]')).toHaveCount(1);
   });
 
@@ -45,6 +49,47 @@ test.describe("home", () => {
     await expect(follow).toHaveText("Follow @varunest on X");
     const after = (await frame.boundingBox())!.height;
     expect(after).toBe(before);
+  });
+
+  test("the fallback still appears when the widget leaves a 10px-tall iframe", async ({ page }) => {
+    await page.goto("/");
+    const frame = page.locator("#x-timeline");
+    await frame.scrollIntoViewIfNeeded();
+    await page.evaluate(() => {
+      const f = document.createElement("iframe");
+      f.style.cssText = "display:block;height:10px;width:100%;border:0";
+      document.querySelector("#x-timeline .xscroll")!.append(f);
+    });
+    await page.waitForTimeout(5500);
+    await expect(frame.locator('a[href="https://x.com/varunest"]')).toHaveText("Follow @varunest on X");
+  });
+
+  test.describe("without JavaScript", () => {
+    test.use({ javaScriptEnabled: false });
+    test("the hero, five cards, three posts and the X link are all in the HTML", async ({ page }) => {
+      await page.goto("/");
+      await expect(page.locator("h1")).toBeVisible();
+      await expect(page.locator("a.card")).toHaveCount(5);
+      for (const card of await page.locator("a.card").all()) await expect(card).toBeVisible();
+      await expect(page.locator("a.post")).toHaveCount(3);
+      for (const post of await page.locator("a.post").all()) await expect(post).toBeVisible();
+      const link = page.locator('#x-timeline a[href="https://twitter.com/varunest"], #x-timeline a[href="https://x.com/varunest"]');
+      await expect(link.first()).toBeVisible();
+    });
+  });
+
+  test.describe("reduced motion", () => {
+    test.use({ reducedMotion: "reduce" });
+    test("hovering a card does not lift it or play its video", async ({ page }) => {
+      await page.goto("/");
+      const card = page.locator("a.card").first();
+      await card.scrollIntoViewIfNeeded();
+      await card.hover();
+      await page.waitForTimeout(700);
+      expect(await card.evaluate((el) => getComputedStyle(el).translate)).toMatch(/^(none|0px|0px 0px)$/);
+      const playing = await page.evaluate(() => [...document.querySelectorAll("video")].filter((v) => !v.paused).length);
+      expect(playing).toBe(0);
+    });
   });
 
   test("X script is requested only once the section nears the viewport", async ({ page }) => {

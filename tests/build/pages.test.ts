@@ -3,9 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 const posts = [
-  "reworking-website-and-setting-up-blog-using-jekyll",
   "organizing-budget-and-systematic-investment-planning",
-  "when-universe-stands-still",
   "jrd-tata-biography-beyond-the-last-blue-mountain",
   "the-last-lecture-review",
 ];
@@ -26,7 +24,7 @@ describe("routes", () => {
     expect(existsSync(`dist/blog/${slug}.html`)).toBe(true);
   });
   it("builds a page for each topic with posts and none for empty topics", () => {
-    for (const t of ["books", "engineering", "money", "art"]) expect(existsSync(`dist/topics/${t}.html`), t).toBe(true);
+    for (const t of ["books", "money"]) expect(existsSync(`dist/topics/${t}.html`), t).toBe(true);
     for (const t of ["home-lab", "life"]) expect(existsSync(`dist/topics/${t}.html`), t).toBe(false);
   });
   it("builds nothing under the old rooms or tags", () => {
@@ -73,9 +71,7 @@ describe("nav marks the current section", () => {
 describe("comments", () => {
   it("every post has a comments section wired to the real repo, keyed by its term", () => {
     const terms: Record<string, string> = {
-      "reworking-website-and-setting-up-blog-using-jekyll": "workshop/reworking-website-and-setting-up-blog-using-jekyll",
       "organizing-budget-and-systematic-investment-planning": "vault/organizing-budget-and-systematic-investment-planning",
-      "when-universe-stands-still": "studio/when-universe-stands-still",
       "jrd-tata-biography-beyond-the-last-blue-mountain": "library/jrd-tata-biography-beyond-the-last-blue-mountain",
       "the-last-lecture-review": "library/the-last-lecture-review",
     };

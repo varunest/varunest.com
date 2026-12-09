@@ -44,17 +44,31 @@ describe("_redirects", () => {
       expect(servedFile(r.from), r.line).toBeNull();
     }
   });
+  it("covers every URL of the removed posts, rooms and tags", () => {
+    const sources = new Set(rules.map((r) => r.from));
+    for (const p of [
+      "/blog/reworking-website-and-setting-up-blog-using-jekyll",
+      "/blog/reworking-website-and-setting-up-blog-using-jekyll.html",
+      "/workshop/reworking-website-and-setting-up-blog-using-jekyll",
+      "/workshop/reworking-website-and-setting-up-blog-using-jekyll/",
+      "/blog/when-universe-stands-still",
+      "/blog/when-universe-stands-still.html",
+      "/studio/when-universe-stands-still",
+      "/studio/when-universe-stands-still/",
+      "/workshop",
+      "/workshop/",
+      "/studio",
+      "/studio/",
+      ...["website", "design", "jekyll", "art", "procreate"].flatMap((t) => [`/tag/${t}`, `/tag/${t}/`]),
+    ]) expect(sources.has(p), p).toBe(true);
+  });
   it("covers every old room post and room", () => {
     const sources = new Set(rules.map((r) => r.from));
     for (const p of [
       "/library/the-last-lecture-review",
       "/library/jrd-tata-biography-beyond-the-last-blue-mountain",
-      "/workshop/reworking-website-and-setting-up-blog-using-jekyll",
       "/vault/organizing-budget-and-systematic-investment-planning",
-      "/studio/when-universe-stands-still",
       "/library",
-      "/workshop",
-      "/studio",
       "/vault",
       "/server-closet",
       "/living-room",
