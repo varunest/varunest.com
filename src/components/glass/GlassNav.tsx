@@ -3,13 +3,12 @@
 // becomes a refracting lens that travels to the hovered or focused link. If the shader takes too
 // long to compile, or the runtime guard finds the lens too slow, it turns off and the CSS frost and
 // sliding highlight stay.
-// `.btn` and `.chip` stay frost: they failed the spike (docs/superpowers/specs/2026-12-09-glass-spike-result.md).
+// `.btn` and `.chip` stay frost: they failed the spike. Measurements and limits: docs/glass-lens.md.
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { getGlassEngine } from "@/components/liquid-glass/engine";
+import { getGlassEngine, type GlassEngine } from "@/components/liquid-glass/engine";
 import { GlassLens } from "@/components/liquid-glass/glass-lens";
-import { lensAllowed } from "./supports";
 
 /** Runtime guard: more than this many frames over SLOW_MS in the lens's first WATCH_MS of motion turns it off. */
 const SLOW_FRAMES = 10;
@@ -108,24 +107,42 @@ function NavLens({ links, onFail }: { links: HTMLElement; onFail: () => void }) 
   );
 }
 
+/** Hands the engine back once the lens is gone: lose its context, drop its listeners, stop its frames. */
+function disposeSoon(engine: GlassEngine | null) {
+  // After React has unmounted the lens (its cleanup still talks to the engine).
+  if (engine) setTimeout(() => engine.dispose(), 0);
+}
+
 export default function GlassIsland() {
   const [links, setLinks] = useState<HTMLElement | null>(null);
+  const engineRef = useRef<GlassEngine | null>(null);
 
+  // The gate in Header.astro has already checked lensAllowed()'s rules: it is the only way in.
   useEffect(() => {
     // Compile and link the shader in an idle task before any hover can ask for the lens. If that
     // one task is too long, this device would stutter: the lens stays off and the frost stays.
     let live = true;
-    if (!lensAllowed()) return;
     idle(() => {
       const t0 = performance.now();
       const engine = getGlassEngine();
-      if (!live || !engine || performance.now() - t0 > WARM_MS) return;
-      setLinks(document.querySelector<HTMLElement>("[data-glass-nav] .links"));
+      if (!engine) return;
+      const el = document.querySelector<HTMLElement>("[data-glass-nav] .links");
+      if (!live || !el || performance.now() - t0 > WARM_MS) return engine.dispose();
+      engineRef.current = engine;
+      setLinks(el);
     });
     return () => {
       live = false;
+      disposeSoon(engineRef.current);
+      engineRef.current = null;
     };
   }, []);
+
+  const fail = () => {
+    setLinks(null);
+    disposeSoon(engineRef.current);
+    engineRef.current = null;
+  };
 
   // The lens's own effects have run by now: it is mounted on a live engine.
   useEffect(() => {
@@ -140,7 +157,7 @@ export default function GlassIsland() {
       <style href="varunest-lens" precedence="default">
         {CSS}
       </style>
-      <NavLens links={links} onFail={() => setLinks(null)} />
+      <NavLens links={links} onFail={fail} />
     </>
   );
 }

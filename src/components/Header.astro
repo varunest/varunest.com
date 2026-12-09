@@ -1,5 +1,6 @@
 ---
 import { SITE } from "../lib/site";
+import { lensGateScript } from "./glass/supports";
 
 // The island entry's built URL (set by the lens-entry plugin in astro.config.mjs); in dev, its source.
 const built = (globalThis as { __varunestLensEntry?: string }).__varunestLensEntry;
@@ -30,25 +31,12 @@ const LINKS = [
   </button>
 </nav>
 {/*
-  Lens gate, kept tiny and inline. Its checks match lensAllowed() in glass/supports.ts. It loads the
-  liquid-glass island on idle, and only where a hardware (not software-rendered) WebGL2 context
+  Lens gate, kept tiny and inline, generated from lensRules() in glass/supports.ts (the only copy
+  of the rules). On idle it loads the liquid-glass island only where a hardware WebGL2 context
   exists, motion is welcome and data is not being saved. Everywhere else no React or lens code is
   requested at all.
 */}
-<script is:inline define:vars={{ lensSrc }}>
-  (window.requestIdleCallback || setTimeout)(function () {
-    try {
-      if (matchMedia("(prefers-reduced-motion: reduce)").matches || (navigator.connection || {}).saveData === true) return;
-      var gl = document.createElement("canvas").getContext("webgl2", { failIfMajorPerformanceCaveat: true });
-      if (!gl) return;
-      var info = gl.getExtension("WEBGL_debug_renderer_info");
-      var soft = info && /swiftshader|llvmpipe|softpipe|software|basic render/i.test(gl.getParameter(info.UNMASKED_RENDERER_WEBGL));
-      var lose = gl.getExtension("WEBGL_lose_context");
-      if (lose) lose.loseContext();
-      if (!soft) import(lensSrc);
-    } catch (e) {}
-  });
-</script>
+<script is:inline set:html={lensGateScript(lensSrc)} />
 
 <script is:inline>
   (function () {

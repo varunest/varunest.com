@@ -50,6 +50,29 @@ const noWebGL = () => {
   } as typeof getContext;
 };
 
+/**
+ * Makes the gate believe it has a hardware renderer: the SwiftShader context answers to a GPU's
+ * name. (The performance-caveat probe already passes in headless Chromium.)
+ */
+const hardwareRenderer = () => {
+  const getParameter = WebGL2RenderingContext.prototype.getParameter;
+  WebGL2RenderingContext.prototype.getParameter = function (this: WebGL2RenderingContext, p: number) {
+    if (p === 0x9246) return "ANGLE (Apple, ANGLE Metal Renderer: Apple M2 Pro, Unspecified Version)";
+    return getParameter.call(this, p);
+  };
+};
+
+/** Counts requestAnimationFrame calls made from the lens chunk (the engine's frame loop). */
+const countLensFrames = () => {
+  const w = window as unknown as { __lensFrames: number };
+  w.__lensFrames = 0;
+  const raf = window.requestAnimationFrame;
+  window.requestAnimationFrame = function (cb: FrameRequestCallback) {
+    if (/\/_astro\/lens\./.test(new Error().stack ?? "")) w.__lensFrames++;
+    return raf.call(window, cb);
+  };
+};
+
 /** The frost path: no lens, no lens code downloaded, the CSS highlight and links work. */
 async function expectFrost(page: Page, scripts: string[], errors: string[]) {
   await page.goto("/");
@@ -88,6 +111,33 @@ test.describe("default renderer (software WebGL)", () => {
   });
 });
 
+test.describe("the gate's yes path (renderer name spoofed as a GPU)", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(hardwareRenderer);
+  });
+
+  test("the lens chunk is requested, the lens mounts and links still navigate", async ({ page }) => {
+    const scripts = collectScripts(page);
+    const errors = collectErrors(page);
+    await page.goto("/");
+    await expect(page.locator("html")).toHaveAttribute("data-lens", "on");
+    expect(scripts.some((u) => /\/_astro\/lens\./.test(u))).toBe(true);
+    await expect(page.locator(`${nav} .links > canvas`)).toHaveCount(1);
+    await expect(page.locator(`${nav} a`)).toHaveCount(5);
+    // No hover: a lens travel would pay SwiftShader's multi-second first draw.
+    await page.locator(writing).dispatchEvent("click");
+    await expect(page).toHaveURL(/\/blog$/);
+    expect(errors).toEqual([]);
+  });
+
+  test("with Save-Data on, no lens code is requested", async ({ page }) => {
+    const scripts = collectScripts(page);
+    const errors = collectErrors(page);
+    await page.addInitScript(() => Object.defineProperty(navigator, "connection", { value: { saveData: true } }));
+    await expectFrost(page, scripts, errors);
+  });
+});
+
 test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
 
@@ -120,14 +170,8 @@ test.describe("GPU lens", () => {
     expect(errors).toEqual([]);
   });
 
-  test("with Save-Data on, no lens code is requested", async ({ page }) => {
-    const scripts = collectScripts(page);
-    const errors = collectErrors(page);
-    await page.addInitScript(() => Object.defineProperty(navigator, "connection", { value: { saveData: true } }));
-    await expectFrost(page, scripts, errors);
-  });
-
   test("a shader that takes over 200 ms to link keeps the lens off", async ({ page }) => {
+    await page.addInitScript(countLensFrames);
     await page.addInitScript(() => {
       const link = WebGL2RenderingContext.prototype.linkProgram;
       WebGL2RenderingContext.prototype.linkProgram = function (this: WebGL2RenderingContext, program: WebGLProgram) {
@@ -144,14 +188,25 @@ test.describe("GPU lens", () => {
     await expect(page.locator("html")).not.toHaveAttribute("data-lens", /.*/);
     await expect(page.locator(`${nav} canvas`)).toHaveCount(0);
     await expect(page.locator(`${nav} .slider`)).toBeVisible();
+    // The engine was disposed: pointer moves wake no frame loop.
+    await page.evaluate(() => {
+      (window as unknown as { __lensFrames: number }).__lensFrames = 0;
+    });
+    for (let i = 0; i < 10; i++) await page.mouse.move(100 + i * 40, 40, { steps: 3 });
+    await page.waitForTimeout(200);
+    expect(await page.evaluate(() => (window as unknown as { __lensFrames: number }).__lensFrames)).toBe(0);
   });
 
-  test("a lens that animates slowly turns itself off and the frost returns", async ({ page }) => {
+  test("a lens that animates slowly turns itself off, the frost returns and the engine stops", async ({ page }) => {
+    await page.addInitScript(countLensFrames);
     await page.goto("/");
     await expect(page.locator("html")).toHaveAttribute("data-lens", "on");
     // Make every frame take ~45 ms from here on.
     await page.evaluate(() => {
+      const w = window as unknown as { __busy: boolean };
+      w.__busy = true;
       const busy = () => {
+        if (!w.__busy) return;
         const end = performance.now() + 45;
         while (performance.now() < end);
         requestAnimationFrame(busy);
@@ -166,6 +221,19 @@ test.describe("GPU lens", () => {
     await expect(page.locator("html")).not.toHaveAttribute("data-lens", /.*/);
     await expect(page.locator(`${nav} .links > canvas`)).toHaveCount(0);
     await expect(page.locator(`${nav} .slider`)).toBeVisible();
+    // The engine was disposed: mouse moves (which used to wake its frame loop) schedule nothing.
+    await page.evaluate(() => {
+      (window as unknown as { __busy: boolean }).__busy = false;
+    });
+    await page.waitForTimeout(200);
+    await page.evaluate(() => {
+      (window as unknown as { __lensFrames: number }).__lensFrames = 0;
+    });
+    for (let i = 0; i < 10; i++) {
+      await page.mouse.move(100 + i * 40, 30 + (i % 2) * 20, { steps: 3 });
+      await page.waitForTimeout(50);
+    }
+    expect(await page.evaluate(() => (window as unknown as { __lensFrames: number }).__lensFrames)).toBe(0);
     await page.locator(writing).click();
     await expect(page).toHaveURL(/\/blog$/);
   });

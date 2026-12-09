@@ -12,6 +12,7 @@
     "test:unit": "vitest run tests/unit",
     "test:build": "vitest run tests/build",
     "test:e2e": "playwright test",
+    "test:gpu": "PW_GPU=1 playwright test tests/e2e/glass.spec.ts",
     "cf:dev": "wrangler dev --port 8787",
     "test": "npm run test:unit && npm run build && npm run test:build && npm run test:e2e"
   },

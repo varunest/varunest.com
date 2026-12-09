@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { join, posix } from "node:path";
+import { lensRules } from "../../src/components/glass/supports";
 
 const DIST = "dist";
 /** Eager: inline, render-blocking or classic scripts that run before the page is usable. */
@@ -81,5 +82,26 @@ describe("JS budget", () => {
     console.log(`Home modules: ${graph.join(", ")} = ${moduleBytes} bytes; total ${eagerBytes + moduleBytes}`);
     expect(graph.some((url) => /\/_astro\/lens\./.test(url))).toBe(true);
     expect(eagerBytes + moduleBytes).toBeLessThanOrEqual(TOTAL_LIMIT);
+  });
+});
+
+describe("lens gate", () => {
+  const html = readFileSync(join(DIST, "index.html"), "utf8");
+  const gates = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]).filter((code) => code.includes("/_astro/lens."));
+
+  it("is one inline script of at most 1 KB gzip", () => {
+    expect(gates).toHaveLength(1);
+    console.log(`Lens gate: ${gates[0].length} bytes, ${gz(gates[0])} gzipped`);
+    expect(gz(gates[0])).toBeLessThanOrEqual(1024);
+  });
+
+  it("checks the same rules as lensAllowed()", () => {
+    // Every string and regular-expression literal in lensRules is in the built gate.
+    const rules = lensRules.toString();
+    const literals = [...rules.matchAll(/"[^"]*"|\/[^/\n]+\/[gimsuy]*(?=\.test)/g)].map((m) => m[0]);
+    expect(literals.length).toBeGreaterThanOrEqual(6);
+    for (const literal of literals) expect(gates[0]).toContain(literal);
+    expect(gates[0]).toContain("saveData");
+    expect(gates[0]).toContain("UNMASKED_RENDERER_WEBGL");
   });
 });
