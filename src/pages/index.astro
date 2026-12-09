@@ -1,20 +1,31 @@
 ---
 import Base from "../layouts/Base.astro";
-import PostRow from "../components/PostRow.astro";
 import SectionHead from "../components/SectionHead.astro";
 import Hero from "../components/home/Hero.astro";
-import ProjectGrid from "../components/home/ProjectGrid.astro";
+import FeaturedPost from "../components/home/FeaturedPost.astro";
+import PostCard from "../components/posts/PostCard.astro";
 import { getPublishedPosts, postsByTopic, topicList } from "../lib/posts";
-import { getProjects } from "../lib/projects";
+import { sequence } from "../lib/sequence";
+import { topicById, topicUrl } from "../lib/topics";
 import { ogImagePath, personLd, websiteLd } from "../lib/seo";
 
-const [posts, projects] = await Promise.all([getPublishedPosts(), getProjects()]);
-const latest = posts.slice(0, 3);
-const topics = topicList(postsByTopic(posts).map((g) => g.topic));
+/** Recent posts shown on home after the latest one; the rest are a click away on All posts. */
+const RECENT = 9;
+
+const posts = await getPublishedPosts();
+const groups = postsByTopic(posts);
+const topics = topicList(groups.map((g) => g.topic));
+// Each post's number in its topic (oldest is 1), for the "Post N of M" link and the drawn thumbnails.
+const numberOf = new Map(groups.flatMap((g) => sequence(g.posts).map(({ post, number }) => [post.id, number] as const)));
+
+const [latest, ...rest] = posts;
+const recent = rest.slice(0, RECENT);
+const latestTopic = latest && topicById(latest.data.topic);
+const inTopic = latest ? groups.find((g) => g.topic.id === latest.data.topic)!.posts.length : 0;
 ---
 <Base
   title="Varun Verma"
-  description={`Varun Verma is a Staff Engineer at Uber. Projects, open source and writing on ${topics}.`}
+  description={`Varun Verma is a Staff Engineer at Uber. Writing on ${topics}.`}
   path="/"
   ogImage={ogImagePath.home}
   jsonLd={[personLd(), websiteLd()]}
@@ -22,19 +33,37 @@ const topics = topicList(postsByTopic(posts).map((g) => g.topic));
   <div class="wrap">
     <Hero />
 
-    <section id="projects">
-      <div class="rise"><SectionHead title="Projects" /></div>
-      <ProjectGrid projects={projects} />
-    </section>
+    {latest && latestTopic && (
+      <section id="latest">
+        <div class="rise">
+          <SectionHead
+            title="Latest"
+            href={topicUrl(latestTopic.id)}
+            linkText={inTopic > 1 ? `Post ${numberOf.get(latest.id)} of ${inTopic} in ${latestTopic.name}` : `More in ${latestTopic.name}`}
+          />
+        </div>
+        <FeaturedPost post={latest} number={numberOf.get(latest.id) ?? 1} />
+      </section>
+    )}
 
-    <section>
-      <div class="rise"><SectionHead title="Latest writing" href="/blog" linkText="All posts" /></div>
-      <div class="posts glass rise">{latest.map((p) => <PostRow post={p} />)}</div>
-    </section>
+    {recent.length > 0 && (
+      <section id="recent">
+        <div class="rise"><SectionHead title="Recent posts" href="/blog" linkText={`All ${posts.length} posts`} /></div>
+        <ul class="grid">
+          {recent.map((p, i) => (
+            <li class="rise" style={`--d: ${(i % 3) * 0.06}s`}>
+              <PostCard post={p} number={numberOf.get(p.id) ?? 1} kicker={topicById(p.data.topic).name} />
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
   </div>
 </Base>
 
 <style>
   section { padding: 36px 0; }
-  .posts { padding: 8px; }
+  .grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+  @media (max-width: 900px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 600px) { .grid { grid-template-columns: 1fr; } }
 </style>

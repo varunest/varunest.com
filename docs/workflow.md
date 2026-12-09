@@ -10,7 +10,7 @@ Agent: `content-editor`, then `qa-reviewer`. You can also do it yourself; nothin
 
 You need Node and the repo installed (`npm install`). Everything runs from the repo folder.
 
-1. **Create the file.** Pick the topic id (the list is in `src/lib/topics.ts`; today `engineering`, `books`, `money`, `art`, `home-lab`, `life`), then run:
+1. **Create the file.** Pick the topic id (the list is in `src/lib/topics.ts`; today `projects`, `engineering`, `books`, `money`, `art`, `home-lab`, `life`), then run:
 
    ```bash
    npm run new:post -- "My title" --topic books
@@ -18,10 +18,10 @@ You need Node and the repo installed (`npm install`). Everything runs from the r
 
    This writes `src/content/posts/<slug>.md` as a draft and prints its path and final URL. The slug comes from the title (lowercase, hyphens, at most 60 characters) and is permanent. The command refuses if the topic is missing or unknown, or if the file already exists. Add `--publish` to start with `draft: false`; the build then fails until you fill `summary` (step 4).
 2. **Write.** Replace the placeholder line with the post, in Markdown. Light edit only: typos, broken Markdown, links; keep his voice. Images go in `src/assets/posts/`, referenced relatively (`![Alt text](../../assets/posts/name.jpg)`), each with alt text.
-3. **Preview the draft.** Run `npm run dev` and open http://localhost:4321/blog. Drafts show up there with a "Draft" chip, on `/blog`, its topic page and Latest writing, and at `/blog/<slug>`. A production build never includes a draft.
+3. **Preview the draft.** Run `npm run dev` and open http://localhost:4321/blog. Drafts show up there with a "Draft" chip, on `/blog`, its topic page and on home (Latest or Recent posts), and at `/blog/<slug>`. A production build never includes a draft.
 4. **Fill `summary`.** One sentence, 50–160 characters. It becomes the search-engine description and the text in post lists and feeds. The build fails on a published post with an empty summary.
 5. **Publish.** Change `draft: true` to `draft: false` (or delete the line).
-6. **Check.** `npm run test:unit && npm run build && npm run test:build && npm run test:drafts`, then look at the post page, `/blog`, its topic page and Latest writing on home, in light and dark. `qa-reviewer` runs `npm test`.
+6. **Check.** `npm run test:unit && npm run build && npm run test:build && npm run test:drafts`, then look at the post page, `/blog`, its topic page and home (it becomes the Latest post), in light and dark. `qa-reviewer` runs `npm test`.
 7. **Merge.** Work is on a branch. Open a pull request, look at the Cloudflare preview URL it gets, and merge. Merging to `master` deploys the site: the post goes live, appears in `/blog`, its topic page, the sitemap, `rss.xml` and `atom.xml`, and gets a comments section.
 
 A post in a topic that had no posts creates that topic's page automatically.
@@ -46,7 +46,7 @@ A post in a topic that had no posts creates that topic's page automatically.
 
 - **Images** each stand on their own line, centred, no wider than the text. Put an image in its own paragraph or at the start of one.
 - **Book reviews** (a post with `rating`): make the cover the first thing in the body. It sits to the right of the opening text on a wide screen and centred above it on a phone.
-- **Thumbnails:** topic carousels and topic pages use the post's `image`, else the first image in its body, else a drawn tile with the post's number. Nothing to set.
+- **Thumbnails:** home, topic carousels and topic pages use the post's `image`, else the first image in its body, else a drawn tile with the post's number. Nothing to set.
 - **Numbers:** a topic's posts are numbered by date, oldest is 1. Changing a post's `date` renumbers its topic.
 - **Topic box:** when a topic has two or more posts, each shows "Topic · Post N of M" under its header, opening to the full list (oldest first), plus Previous/Next in the topic at the end. Nothing to set: it follows `topic` and `date`.
 - The `summary` is shown under the title as well as in lists and search results.
@@ -72,10 +72,11 @@ Agent: `content-editor`, then `qa-reviewer`.
 
 1. Get from Varun: name, link, one-sentence description, year, what kind of thing it is, and one image or a short clip.
 2. Image into `src/assets/projects/`; clip (muted `.webm`, under 1 MB) into `public/projects/`. Write alt text.
-3. Add the entry to `src/data/projects.json`. Position in the file is position on the page. `featured: true` makes it a wide card; keep it to two.
+3. Add the entry to `src/data/projects.json`. Position in the file is position in the list on About.
 4. For an open-source repo set `repo` and `starsFallback` so the star count shows.
-5. `npm run build && npm run test:build`, then `npx playwright test tests/e2e/home.spec.ts` (update the expected project order in that test).
-6. Check home and About in the browser at desktop and phone width.
+5. Write its post: `src/content/posts/<slug>.md` with `topic: projects`, `image` set to a picture in `src/assets/projects/` (it is the thumbnail on home and in the Projects carousel), and a `date` Varun confirms (the repository's creation date for open source). A clip goes in the body as a `<video controls muted loop playsinline preload="none" poster="…">` with `.webm` and `.mp4` sources. Only facts from Varun, `projects.json`, `profile.ts` or the repository.
+6. `npm run build && npm run test:build` (add the post to the expected lists in `tests/build/sitemap.test.ts` and `tests/build/feeds.test.ts`), then `npx playwright test tests/e2e/home.spec.ts` (update the expected posts).
+7. Check the post, home and About in the browser at desktop and phone width.
 
 ## Update the profile
 

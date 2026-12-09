@@ -22,54 +22,65 @@ test.describe("home", () => {
     await expect(page.locator(".hero .text")).toHaveCSS("z-index", "1");
   });
 
-  test("projects are five cards in order, linking out", async ({ page }) => {
+  test("the newest post is featured under Latest, with its place in its topic", async ({ page }) => {
     await page.goto("/");
-    const cards = page.locator("a.card");
-    await expect(cards.locator("h3")).toHaveText(["Paperplane", "Videoder", "PhotoFilters", "Spark Button", "Glowing Loader"]);
-    await expect(cards.first()).toHaveAttribute("href", "https://paperplane.varunest.com");
-    for (const card of await cards.all()) {
-      const href = (await card.getAttribute("href")) ?? "";
-      if (/^https?:/.test(href)) await expect(card).toHaveAttribute("rel", /noopener/);
-    }
+    const latest = page.locator("#latest");
+    await expect(latest.getByRole("heading", { name: "Latest", level: 2 })).toBeVisible();
+    const feature = latest.locator("a.feature");
+    await expect(feature).toHaveCount(1);
+    await expect(feature).toHaveAttribute("href", "/blog/paperplane");
+    await expect(feature.locator("h3")).toContainText("Paperplane");
+    await expect(feature.locator(".meta b")).toHaveText("Projects");
+    await expect(feature.locator(".media img")).toHaveCount(1);
+    await expect(feature.locator(".media img")).toHaveAttribute("alt", "");
+    await expect(latest.locator('a[href="/topics/projects"]')).toHaveText("Post 5 of 5 in Projects →");
   });
 
-  test("latest writing lists the three newest posts and links to the archive", async ({ page }) => {
+  test("recent posts are cards with a thumbnail and topic, newest first, without the featured one", async ({ page }) => {
     await page.goto("/");
-    const section = page.locator("section", { has: page.getByRole("heading", { name: "Latest writing" }) });
-    const posts = section.locator("a.post");
-    await expect(posts).toHaveCount(3);
-    expect(await posts.evaluateAll((as) => as.map((a) => a.getAttribute("href")))).toEqual([
+    const recent = page.locator("#recent");
+    await expect(recent.getByRole("heading", { name: "Recent posts", level: 2 })).toBeVisible();
+    const cards = recent.locator("ul.grid > li > a.card");
+    expect(await cards.evaluateAll((as) => as.map((a) => a.getAttribute("href")))).toEqual([
       "/blog/the-last-lecture-review",
       "/blog/jrd-tata-biography-beyond-the-last-blue-mountain",
       "/blog/organizing-budget-and-systematic-investment-planning",
+      "/blog/videoder",
+      "/blog/the-glowing-loader",
+      "/blog/spark-button",
+      "/blog/android-photo-filters",
     ]);
-    await expect(section.locator('a[href="/blog"]')).toHaveCount(1);
-    await expect(section.locator('a[href="/blog"]')).toHaveText("All posts →");
+    for (const card of await cards.all()) expect(await card.locator("img.thumb, .frame, .tile").count()).toBe(1);
+    expect(await cards.locator(".kicker").allTextContents()).toEqual(["Books", "Books", "Money", "Projects", "Projects", "Projects", "Projects"]);
+    await expect(recent.locator('a[href="/blog"]')).toHaveText("All 8 posts →");
+  });
+
+  test("home has no projects section", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator("#projects, [data-project-grid]")).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: "Projects", level: 2 })).toHaveCount(0);
   });
 
   test.describe("without JavaScript", () => {
     test.use({ javaScriptEnabled: false });
-    test("the hero, five cards and three posts are all in the HTML", async ({ page }) => {
+    test("the hero, the featured post and the recent cards are all in the HTML", async ({ page }) => {
       await page.goto("/");
       await expect(page.locator("h1")).toBeVisible();
-      await expect(page.locator("a.card")).toHaveCount(5);
-      for (const card of await page.locator("a.card").all()) await expect(card).toBeVisible();
-      await expect(page.locator("a.post")).toHaveCount(3);
-      for (const post of await page.locator("a.post").all()) await expect(post).toBeVisible();
+      await expect(page.locator("a.feature")).toBeVisible();
+      await expect(page.locator("#recent a.card")).toHaveCount(7);
+      for (const card of await page.locator("#recent a.card").all()) await expect(card).toBeVisible();
     });
   });
 
   test.describe("reduced motion", () => {
     test.use({ reducedMotion: "reduce" });
-    test("hovering a card does not lift it, and no video plays once the grid is in view", async ({ page }) => {
+    test("hovering a card or the featured post does not lift it", async ({ page }) => {
       await page.goto("/");
-      const card = page.locator("a.card").first();
-      await card.scrollIntoViewIfNeeded();
-      await card.hover();
-      await expect.poll(() => card.evaluate((el) => getComputedStyle(el).translate)).toMatch(/^(none|0px|0px 0px)$/);
-      await expect.poll(() => card.evaluate((el) => getComputedStyle(el, "::after").opacity)).toBe("0");
-      const playing = () => page.evaluate(() => [...document.querySelectorAll("video")].filter((v) => !v.paused).length);
-      await expect.poll(playing).toBe(0);
+      for (const el of [page.locator("a.feature"), page.locator("#recent a.card").first()]) {
+        await el.scrollIntoViewIfNeeded();
+        await el.hover();
+        await expect.poll(() => el.evaluate((e) => getComputedStyle(e).translate)).toMatch(/^(none|0px|0px 0px)$/);
+      }
     });
   });
 
@@ -93,8 +104,8 @@ test.describe("home", () => {
         main: document.querySelector("main")!.scrollWidth - document.querySelector("main")!.clientWidth,
       }));
       expect(overflow).toEqual({ doc: 0, main: 0 });
-      const boxes = await page.locator("a.card").evaluateAll((els) => els.map((e) => e.getBoundingClientRect()).map((r) => ({ x: Math.round(r.x), w: Math.round(r.width) })));
-      expect(boxes).toHaveLength(5);
+      const boxes = await page.locator("a.feature, #recent a.card").evaluateAll((els) => els.map((e) => e.getBoundingClientRect()).map((r) => ({ x: Math.round(r.x), w: Math.round(r.width) })));
+      expect(boxes).toHaveLength(8);
       for (const b of boxes) expect(b).toEqual(boxes[0]);
     });
   });

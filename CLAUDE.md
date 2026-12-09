@@ -2,7 +2,7 @@
 
 Varun Verma's portfolio and blog at https://www.varunest.com. It exists to show who he is, what he has built and what he writes about, and to be a piece of craft in its own right. Static Astro site on Cloudflare Workers; pushing `master` deploys it.
 
-Pages: Home `/` (hero over a Bay Area skyline, projects, latest writing), About `/about` (profile and experience), All posts `/blog` ("Writing" in the nav) and `/blog/<slug>`, Topics `/topics` and `/topics/<topic>`.
+Pages: Home `/` (hero over a Bay Area skyline, the latest post, recent posts as cards), About `/about` (profile and experience), All posts `/blog` ("Writing" in the nav) and `/blog/<slug>`, Topics `/topics` and `/topics/<topic>`.
 
 ## Commands
 
@@ -36,7 +36,8 @@ Run the first three test commands before proposing a merge, and `npm run test:gp
 | Posts | `src/content/posts/<slug>.md` |
 | Topics | `src/lib/topics.ts` |
 | Topic order, numbers, thumbnails | `src/lib/sequence.ts`, `src/components/posts/` (`TopicCarousel`, `PostCard`, `PostThumb`, `NumberedRow`, `TopicSeries`) |
-| Projects | `src/data/projects.json` (media in `src/assets/projects/`, clips in `public/projects/`) |
+| Projects | A post each under the `projects` topic (`src/content/posts/`), and the list on About from `src/data/projects.json` (media in `src/assets/projects/`, clips in `public/projects/`) |
+| Home's latest and recent posts | `src/pages/index.astro`, `src/components/home/FeaturedPost.astro`, `src/components/posts/PostCard.astro` |
 | Profile and experience | `src/data/profile.ts`, `src/content/about.md` |
 | Site name, links | `src/lib/site.ts` |
 | Tokens, glass CSS | `src/styles/` |

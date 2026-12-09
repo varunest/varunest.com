@@ -3,6 +3,7 @@
  * else: its page, chip and sitemap entry appear once a post uses it.
  */
 export const TOPICS = [
+  { id: "projects", name: "Projects", description: "Things I've built: apps, games and open-source libraries." },
   { id: "engineering", name: "Engineering", description: "Building software: apps, tools and how they're made." },
   { id: "books", name: "Books", description: "Reviews of books I've read." },
   { id: "money", name: "Money", description: "Notes on budgeting and investing." },

@@ -1,19 +1,23 @@
 ---
-// One numbered post in a topic carousel.
+// A post as a card with a thumbnail. In a topic carousel it carries its number in the topic; given a
+// `kicker` (home's recent posts, where topics are mixed) it carries that label instead.
 import PostThumb from "./PostThumb.astro";
 import { formatDate, postUrl, readingMinutes, type Post } from "../../lib/posts";
 import { pad } from "../../lib/sequence";
 
 interface Props {
   post: Post;
+  /** The post's number in its topic: shown, unless there is a kicker, and drawn on a tile thumbnail. */
   number: number;
+  /** A label (the topic's name) shown in place of the number. */
+  kicker?: string;
 }
-const { post, number } = Astro.props;
+const { post, number, kicker } = Astro.props;
 const { title, date, summary } = post.data;
 ---
 <a class="card glass" href={postUrl(post)}>
   <span class="media"><PostThumb post={post} number={number} /></span>
-  <span class="meta"><span class="no" aria-hidden="true">{pad(number)}</span><span><span class="sr-only">Post {number}. </span><time datetime={date.toISOString()}>{formatDate(date)}</time> · {readingMinutes(post.body ?? "")} min</span></span>
+  <span class="meta">{kicker ? <b class="kicker">{kicker}</b> : <span class="no" aria-hidden="true">{pad(number)}</span>}<span>{!kicker && <span class="sr-only">Post {number}. </span>}<time datetime={date.toISOString()}>{formatDate(date)}</time> · {readingMinutes(post.body ?? "")} min</span></span>
   <h3>{title}{post.data.draft && <span class="chip draft">Draft</span>}</h3>
   <p>{summary}</p>
 </a>
@@ -33,6 +37,7 @@ const { title, date, summary } = post.data;
   .meta { display: flex; align-items: baseline; gap: 10px; margin: 14px 8px 0; font-size: 12.5px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--soft); }
   .no { font: 500 28px/1 var(--head); letter-spacing: -0.01em; font-variant-numeric: tabular-nums lining-nums; color: var(--soft); transition: color 0.2s; }
   .card:hover .no { color: var(--primary); }
+  .kicker { color: var(--primary); font-weight: 600; }
   h3 { margin: 6px 8px 0; font-size: 20px; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
   p { margin: 6px 8px 0; color: var(--soft); font-size: 15px; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .draft { margin-left: 8px; padding: 1px 8px; font-size: 11px; vertical-align: middle; border-style: dashed; }

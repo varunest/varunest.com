@@ -46,6 +46,8 @@ h3 {
   letter-spacing: -0.015em;
   line-height: 1.1;
   margin: 0 0 0.5em;
+  /* A long single word (a library's name) breaks instead of pushing the page sideways on a phone. */
+  overflow-wrap: break-word;
 }
 
 h1 { font-size: clamp(44px, 7vw, 80px); line-height: 1.04; letter-spacing: -0.025em; }

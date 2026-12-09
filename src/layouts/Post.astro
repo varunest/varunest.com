@@ -82,7 +82,9 @@ const minutes = readingMinutes(post.body ?? "");
   .body :global(> * + *) { margin-top: 1.1em; }
   .body :global(h2), .body :global(h3) { font-family: var(--head); margin-top: 1.8em; line-height: 1.2; clear: both; }
   /* Images stand on their own line, centred, never wider than the text column. */
-  .body :global(img) { display: block; max-width: 100%; height: auto; margin: 1.6em auto; border-radius: 14px; border: 1px solid var(--hair); box-shadow: var(--shadow); }
+  .body :global(img), .body :global(video) { display: block; max-width: 100%; height: auto; margin: 1.6em auto; border-radius: 14px; border: 1px solid var(--hair); box-shadow: var(--shadow); }
+  /* A clip is small and often tall: it keeps its own size, up to most of a screen. */
+  .body :global(video) { max-height: 70vh; background: var(--card); }
   /* A review opens with the book's cover: beside the text on a wide screen, centred above it on a phone. */
   .body.review :global(> p:first-child > img:first-child) { float: right; width: 220px; margin: 6px 0 20px 32px; }
   .body :global(a) { color: var(--primary); text-underline-offset: 3px; }

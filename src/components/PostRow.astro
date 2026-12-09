@@ -40,7 +40,7 @@ const minutes = readingMinutes(post.body ?? "");
   /* The rule between rows is drawn inside the row's padding, so it stays straight under the rounded corners. */
   .post + .post::before { content: ""; position: absolute; inset: 0 20px auto; height: 1px; background: var(--hair); transition: opacity 0.2s; }
   .post:hover::before, .post:hover + .post::before { opacity: 0; }
-  .has-thumb { display: grid; grid-template-columns: 72px 1fr; gap: 18px; align-items: start; }
+  .has-thumb { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 18px; align-items: start; }
   .thumb { width: 72px; height: 72px; object-fit: cover; border-radius: 12px; }
   .text { display: block; }
   .meta { display: block; font-size: 13px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--soft); }

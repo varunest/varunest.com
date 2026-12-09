@@ -41,7 +41,7 @@ Comments are keyed by `commentsTerm`, which defaults to `blog/<slug>`. Posts tha
 
 ## Projects
 
-Edit `src/data/projects.json`, in display order: `id`, `name`, `kind` (e.g. "Open source"), `years`, a one-line `description`, `media` (`type` `image` with a file in `src/assets/projects/`, or `video` with a path under `public/`, such as `/projects/spark-button.webm`; always with `alt`, optionally `fit: "contain"`), the primary link (`href`, `linkLabel`), and optionally a GitHub `repo` whose star count is fetched at build time (`starsFallback` is used if GitHub is unreachable) and `featured: true` for a wide card. `src/lib/projects.ts` loads them.
+Edit `src/data/projects.json`, in display order: `id`, `name`, `kind` (e.g. "Open source"), `years`, a one-line `description`, `media` (`type` `image` with a file in `src/assets/projects/`, or `video` with a path under `public/`, such as `/projects/spark-button.webm`; always with `alt`, optionally `fit: "contain"`), the primary link (`href`, `linkLabel`), and optionally a GitHub `repo` whose star count is fetched at build time (`starsFallback` is used if GitHub is unreachable) and `featured` (no longer used). `src/lib/projects.ts` loads them for the list on About. Each project also has a post under the `projects` topic in `src/content/posts/`; home shows posts, not this list.
 
 ## Deploy
 

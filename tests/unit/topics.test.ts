@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 import { TOPICS, TOPIC_IDS, topicById, topicUrl, type TopicId } from "../../src/lib/topics";
 
 describe("topics", () => {
-  it("lists the six topics in order with their names", () => {
-    expect(TOPICS.map((t) => t.name)).toEqual(["Engineering", "Books", "Money", "Art", "Home lab", "Life"]);
-    expect(TOPIC_IDS).toEqual(["engineering", "books", "money", "art", "home-lab", "life"]);
+  it("lists the seven topics in order with their names", () => {
+    expect(TOPICS.map((t) => t.name)).toEqual(["Projects", "Engineering", "Books", "Money", "Art", "Home lab", "Life"]);
+    expect(TOPIC_IDS).toEqual(["projects", "engineering", "books", "money", "art", "home-lab", "life"]);
     for (const t of TOPICS) expect(t.description.length).toBeGreaterThan(0);
   });
   it("keeps ids unique and lowercase-hyphenated, each with a name and a description", () => {

@@ -14,8 +14,11 @@ interface Props {
   width?: number;
   /** width / height. */
   ratio?: number;
+  /** Load at once instead of lazily: for a picture on the first screen. */
+  eager?: boolean;
 }
-const { post, number, width = 280, ratio = 4 / 3 } = Astro.props;
+const { post, number, width = 280, ratio = 4 / 3, eager = false } = Astro.props;
+const loading = eager ? "eager" : "lazy";
 const assets = import.meta.glob<ImageMetadata>("../../assets/posts/*", { eager: true, import: "default" });
 const name = firstBodyImage(post.body ?? "");
 const src = post.data.image ?? (name ? assets[`../../assets/posts/${name}`] : undefined);
@@ -25,10 +28,10 @@ const portrait = !!src && src.height > src.width * 1.1;
 ---
 {src && portrait && (
   <span class="thumb frame" style={`aspect-ratio:${ratio}`}>
-    <Image src={src} alt="" height={height * 2} loading="lazy" />
+    <Image src={src} alt="" height={height * 2} loading={loading} />
   </span>
 )}
-{src && !portrait && <Image class="thumb" src={src} alt="" width={width * 2} height={height * 2} fit="cover" position="top" loading="lazy" style={`aspect-ratio:${ratio}`} />}
+{src && !portrait && <Image class="thumb" src={src} alt="" width={width * 2} height={height * 2} fit="cover" position="top" loading={loading} style={`aspect-ratio:${ratio}`} />}
 {!src && (
   <span class="thumb tile" style={`aspect-ratio:${ratio}`} aria-hidden="true">
     <span class="num">{pad(number)}</span>

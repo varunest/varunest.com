@@ -4,15 +4,15 @@ test.describe("blog archive", () => {
   test("lists all posts grouped by year, newest first", async ({ page }) => {
     await page.goto("/blog");
     await expect(page.locator("h1")).toHaveText("All posts");
-    await expect(page.getByText("3 posts", { exact: true })).toBeVisible();
-    await expect(page.locator("section[data-year-group] h2")).toHaveText(["2022", "2021"]);
-    await expect(page.locator("a.post")).toHaveCount(3);
+    await expect(page.getByText("8 posts", { exact: true })).toBeVisible();
+    await expect(page.locator("section[data-year-group] h2")).toHaveText(["2026", "2022", "2021", "2020", "2018", "2016"]);
+    await expect(page.locator("a.post")).toHaveCount(8);
   });
 
   test("topic chips link to topic pages for topics with posts", async ({ page }) => {
     await page.goto("/blog");
     const hrefs = await page.locator("[data-topic-chips] a.chip").evaluateAll((els) => els.map((e) => e.getAttribute("href")));
-    expect(hrefs.sort()).toEqual(["/topics/books", "/topics/money"]);
+    expect(hrefs.sort()).toEqual(["/topics/books", "/topics/money", "/topics/projects"]);
   });
 
   test("with JS, a chip filters in place, hides empty years, and toggles back", async ({ page }) => {
@@ -23,11 +23,11 @@ test.describe("blog archive", () => {
     await expect(page).toHaveURL(/\/blog$/);
     await expect(page.locator("a.post:visible")).toHaveCount(2);
     await expect(page.locator("section[data-year-group]:visible h2")).toHaveText(["2022"]);
-    await expect(page.getByText("3 posts", { exact: true })).toBeVisible();
+    await expect(page.getByText("8 posts", { exact: true })).toBeVisible();
     await books.click();
     await expect(books).toHaveAttribute("aria-pressed", "false");
-    await expect(page.locator("a.post:visible")).toHaveCount(3);
-    await expect(page.locator("section[data-year-group]:visible")).toHaveCount(2);
+    await expect(page.locator("a.post:visible")).toHaveCount(8);
+    await expect(page.locator("section[data-year-group]:visible")).toHaveCount(6);
   });
 
   test.describe("without JS", () => {
