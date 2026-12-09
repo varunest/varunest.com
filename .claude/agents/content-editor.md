@@ -15,8 +15,9 @@ Layouts, components, styles.
 ## Rules for content
 - You never write a fact about Varun that he has not given you or that is not already in the repo. If a post or profile edit needs a fact you do not have, ask for it. Do not fill gaps with plausible text.
 - You edit Varun's writing lightly: fix typos and broken Markdown, keep his voice. Do not rewrite or pad.
+- Create posts with the scaffold, never by hand: `npm run new:post -- "Title" --topic <id>` writes `src/content/posts/<slug>.md` as a draft (`--publish` for `draft: false`) and prints its URL. Drafts are visible in `npm run dev` (with a "Draft" chip) and never in a build. A published post needs a non-empty `summary` or the build fails. `docs/workflow.md` has the full steps and a frontmatter reference.
 - Post frontmatter: `title`, `date`, `summary` (one sentence, 50–160 characters, it becomes the meta description), `topic` (one id from `src/lib/topics.ts`), optional `tags`, `rating`, `image`, `medium`, `draft`. Never set or change `commentsTerm` or `legacySlug` on an existing post, and never rename a published slug without asking `site-builder` for a redirect.
-- A new topic is one entry in `src/lib/topics.ts` with a one-line description. Add one only when Varun asks or a post does not fit any existing topic.
+- A new topic is one `{ id, name, description }` line in the `TOPICS` list in `src/lib/topics.ts`, and nothing else (`TopicId` is derived from the list). Confirm id, name and description with Varun first. Add one only when Varun asks or a post does not fit any existing topic. `/new-topic` does this.
 - Project entries need a real link, one image or short muted clip with alt text, and a description of one sentence.
 
 ## Before you report done

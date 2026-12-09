@@ -3,10 +3,15 @@ import { TOPICS, type Topic } from "./topics";
 
 export type Post = CollectionEntry<"posts">;
 
+/** Drafts are visible only while developing, so `npm run dev` previews them and a build never ships one. */
+export function isVisible(post: { data: { draft: boolean } }, dev: boolean): boolean {
+  return dev || !post.data.draft;
+}
+
 export async function getPublishedPosts(): Promise<Post[]> {
   // Dynamic import keeps the pure helpers testable outside the Astro runtime.
   const { getCollection } = await import("astro:content");
-  const posts = await getCollection("posts", (p) => !p.data.draft);
+  const posts = await getCollection("posts", (p) => isVisible(p, import.meta.env.DEV));
   return posts.sort(newestFirst);
 }
 

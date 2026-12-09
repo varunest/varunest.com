@@ -26,38 +26,17 @@ npx playwright test -c playwright.giscus.config.ts # comments, against a separat
 
 `npm test` runs `vitest` unit tests, a build, `vitest` build tests (feeds, pages, sitemap, the `_redirects` file, scaffold, JS budget on the home page), and the Playwright suite in `tests/e2e` (including an axe accessibility sweep in light and dark). The redirect and Giscus suites use their own configs and are not part of `npm test`, so run all three before merging.
 
-## Topics
+## Writing
 
-Every post has exactly one topic. Topics are defined once in `src/lib/topics.ts` (id, name, one-line description), in display order: Engineering, Books, Money, Art, Home lab, Life. A topic with no published posts has no page and is not listed. Adding a topic is one entry in `TOPICS`.
-
-## Add a post
-
-Create `src/content/posts/<slug>.md` (or `.mdx`). It lives at `/blog/<slug>`. Put images in `src/assets/posts/` and reference them relatively so Astro optimises them.
-
-```md
----
-title: My post title
-date: 2026-11-22
-summary: One sentence, used for the description, post lists and feeds.
-topic: engineering     # engineering | books | money | art | home-lab | life
-rating: 5/5            # optional (book reviews)
-image: ../../assets/posts/art.jpg   # optional: artwork, shown as a thumbnail in lists
-medium: Digital painting, Procreate # optional: the artwork's medium
-tags:                  # optional, free-form
-- book-review
-legacySlug: old-slug   # optional, only for posts that existed under another URL (keeps the feed id)
-commentsTerm: old/path # optional, only for posts whose comments thread has another name
-draft: false           # optional, default false; true hides it
----
-
-Body in Markdown.
+```bash
+npm run new:post -- "My title" --topic books   # creates src/content/posts/<slug>.md as a draft
+npm run dev                                    # preview it, with a "Draft" chip, at http://localhost:4321/blog
+npm run build                                  # then set draft: false and fill summary first
 ```
 
-- Publishing the first post in an empty topic gives that topic its page.
-- `legacySlug` keeps the post's original Atom id; the redirect itself lives in `public/_redirects`.
-- Comments are keyed by `commentsTerm`, which defaults to `blog/<slug>`. The five posts that lived under the old rooms keep their old path (for example `library/the-last-lecture-review`) so their threads stay attached. Never change a published post's `commentsTerm` or `legacySlug`.
-- `draft: true` keeps the post out of the site, the topic lists, the sitemap and the feeds.
-- Do not rename a published slug without adding a redirect.
+Topics are one line each in `src/lib/topics.ts` (id, name, description); a topic's page appears once a published post uses it. Drafts never reach a build. The steps, every frontmatter field and how to add a topic are in [docs/workflow.md](docs/workflow.md).
+
+Comments are keyed by `commentsTerm`, which defaults to `blog/<slug>`. The posts that lived under the old rooms keep their old path (for example `library/the-last-lecture-review`) so their threads stay attached. Never change a published post's `commentsTerm` or `legacySlug`, and never rename a published slug without adding a redirect.
 
 ## Projects
 
@@ -90,8 +69,7 @@ Every URL the site has had answers with a single 301 to its current home (`publi
 | `varunest.com/*` | 301 to `https://www.varunest.com/*` (Cloudflare redirect rule) |
 | `/<room>/<slug>` and `/<room>/<slug>/` (the 2026 house of rooms) | 301 to `/blog/<slug>` |
 | `/library`, `/library/` | 301 to `/topics/books` |
-| `/workshop`, `/workshop/` | 301 to `/topics/engineering` |
-| `/studio`, `/studio/` | 301 to `/topics/art` |
+| `/workshop`, `/workshop/`, `/studio`, `/studio/` | 301 to `/topics` |
 | `/vault`, `/vault/` | 301 to `/topics/money` |
 | `/server-closet`, `/living-room` (and with `/`) | 301 to `/topics` |
 | `/blog/<slug>.html` (Jekyll) | 301 to `/blog/<slug>` |
@@ -99,9 +77,9 @@ Every URL the site has had answers with a single 301 to its current home (`publi
 | `/blog/a-professor's-reminisce-and-crux-of-his-teachings` (raw and `%27`, with or without `.html`) | 301 to `/blog/the-last-lecture-review` |
 | `/blog/` | 301 to `/blog` |
 | `/tag/book-review` | 301 to `/topics/books` |
-| `/tag/art`, `/tag/procreate` | 301 to `/topics/art` |
 | `/tag/investment` | 301 to `/topics/money` |
-| `/tag/website`, `/tag/design`, `/tag/jekyll` | 301 to `/topics/engineering` |
+| `/tag/website`, `/tag/design`, `/tag/jekyll`, `/tag/art`, `/tag/procreate` | 301 to `/topics` |
+| `/blog/reworking-website-and-setting-up-blog-using-jekyll`, `/blog/when-universe-stands-still` (also `.html`, and under `/workshop/` and `/studio/`) | 301 to `/blog` (the posts were removed) |
 | `/tag/<tag>/` with the slash | Same targets |
 | `/atom.xml`, `/rss.xml` | Same URLs; Atom entry ids are unchanged, so readers see no duplicates |
 | `/resume.pdf` | Same URL |

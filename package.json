@@ -8,6 +8,7 @@
     "dev": "astro dev",
     "build": "astro check && astro build",
     "preview": "astro preview",
+    "new:post": "node scripts/new-post.ts",
     "test:unit": "vitest run tests/unit",
     "test:build": "vitest run tests/build",
     "test:e2e": "playwright test",

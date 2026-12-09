@@ -21,7 +21,7 @@ const minutes = readingMinutes(post.body ?? "");
     <span class="meta">
       <time datetime={date.toISOString()}>{formatDate(date)}</time> · {minutes} min · <b>{topic.name}</b>
     </span>
-    <h3>{title}</h3>
+    <h3>{title}{post.data.draft && <span class="chip draft">Draft</span>}</h3>
     {summary && <p>{post.data.summary}</p>}
   </span>
 </a>
@@ -44,5 +44,6 @@ const minutes = readingMinutes(post.body ?? "");
   .meta { display: block; font-size: 13px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--soft); }
   .meta b { color: var(--primary); font-weight: 600; }
   h3 { margin: 4px 0; }
+  .draft { margin-left: 10px; padding: 2px 10px; font-size: 12px; vertical-align: middle; border-style: dashed; }
   p { margin: 0; color: var(--soft); font-size: 15.5px; }
 </style>

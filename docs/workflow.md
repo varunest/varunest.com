@@ -6,18 +6,56 @@ Every job runs on a branch, ends with `qa-reviewer`, and is shown to Varun in th
 
 ## Publish a post (`/new-post`)
 
-Agent: `content-editor`, then `qa-reviewer`.
+Agent: `content-editor`, then `qa-reviewer`. You can also do it yourself; nothing here needs an agent.
 
-1. Get from Varun: title, the text, the topic, a one-sentence summary. Ask for what is missing.
-2. Create `src/content/posts/<slug>.md`. The slug is short, lowercase, hyphenated, and permanent.
-3. Frontmatter: `title`, `date`, `summary` (50–160 characters), `topic`, optional `tags`, `image`. Leave `commentsTerm` and `legacySlug` out for new posts.
-4. Images go in `src/assets/posts/`, referenced relatively, each with alt text.
-5. Light edit only: typos, broken Markdown, links. Keep his voice.
-6. `npm run test:unit && npm run build && npm run test:build`.
-7. Check in the browser: the post page, `/blog`, its topic page, and Latest writing on home, in light and dark.
-8. `qa-reviewer` runs `npm test`.
+You need Node and the repo installed (`npm install`). Everything runs from the repo folder.
+
+1. **Create the file.** Pick the topic id (the list is in `src/lib/topics.ts`; today `engineering`, `books`, `money`, `art`, `home-lab`, `life`), then run:
+
+   ```bash
+   npm run new:post -- "My title" --topic books
+   ```
+
+   This writes `src/content/posts/<slug>.md` as a draft and prints its path and final URL. The slug comes from the title (lowercase, hyphens, at most 60 characters) and is permanent. The command refuses if the topic is missing or unknown, or if the file already exists. Add `--publish` to start with `draft: false`.
+2. **Write.** Replace the placeholder line with the post, in Markdown. Light edit only: typos, broken Markdown, links; keep his voice. Images go in `src/assets/posts/`, referenced relatively (`![Alt text](../../assets/posts/name.jpg)`), each with alt text.
+3. **Preview the draft.** Run `npm run dev` and open http://localhost:4321/blog. Drafts show up there with a "Draft" chip, on `/blog`, its topic page and Latest writing, and at `/blog/<slug>`. A production build never includes a draft.
+4. **Fill `summary`.** One sentence, 50–160 characters. It becomes the search-engine description and the text in post lists and feeds. The build fails on a published post with an empty summary.
+5. **Publish.** Change `draft: true` to `draft: false` (or delete the line).
+6. **Check.** `npm run test:unit && npm run build && npm run test:build`, then look at the post page, `/blog`, its topic page and Latest writing on home, in light and dark. `qa-reviewer` runs `npm test`.
+7. **Merge.** Work is on a branch. Open a pull request, look at the Cloudflare preview URL it gets, and merge. Merging to `master` deploys the site: the post goes live, appears in `/blog`, its topic page, the sitemap, `rss.xml` and `atom.xml`, and gets a comments section.
 
 A post in a topic that had no posts creates that topic's page automatically.
+
+### Frontmatter reference
+
+| Field | Required | Meaning | Example |
+|---|---|---|---|
+| `title` | yes | Page heading and link text | `The Last Lecture` |
+| `date` | yes | Publication date, `YYYY-MM-DD`; sets order and year grouping | `2026-12-09` |
+| `summary` | yes, unless `draft: true` | One sentence, 50-160 characters; the search description | `A professor's last talk, and what it taught me about time.` |
+| `topic` | yes | One topic id from `src/lib/topics.ts` | `books` |
+| `tags` | no | Free-form labels shown under the post | `[book-review]` |
+| `draft` | no (default `false`) | `true` keeps it out of builds; visible in `npm run dev` | `true` |
+| `rating` | no | Book reviews: shown as "Rating 5/5" | `5/5` |
+| `image` | no | Artwork posts: thumbnail in lists | `../../assets/posts/art.jpg` |
+| `medium` | no | Artwork posts: how it was made | `Digital painting, Procreate` |
+| `legacySlug` | no, old posts only | The post's old URL slug, keeps its feed id. Never change | `old-slug` |
+| `commentsTerm` | no, old posts only | Names the comments thread. Never change or add to a published post | `library/the-last-lecture-review` |
+
+## Add a topic (`/new-topic`)
+
+Agent: `content-editor`. Add one only when a post does not fit any existing topic, or Varun asks; fewer, broader topics read better.
+
+1. Agree the id (lowercase, hyphenated, permanent: it is the URL `/topics/<id>`), the display name, and a one-line description.
+2. Add one line to the `TOPICS` list in `src/lib/topics.ts`, in the order you want it shown:
+
+   ```ts
+   { id: "games", name: "Games", description: "Games I'm making and playing." },
+   ```
+
+   Nothing else changes. The type of valid topics, the post scaffold's error message and the schema all read this list.
+3. The topic's page, its chip on `/blog`, its block on `/topics` and its sitemap entry appear automatically once a published post uses it. A topic with no published posts has no page and is not listed.
+4. `npm run test:unit && npm run build && npm run test:build`.
 
 ## Add a project (`/add-project`)
 

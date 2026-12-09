@@ -7,6 +7,14 @@ describe("topics", () => {
     expect(TOPIC_IDS).toEqual(["engineering", "books", "money", "art", "home-lab", "life"]);
     for (const t of TOPICS) expect(t.description.length).toBeGreaterThan(0);
   });
+  it("keeps ids unique and lowercase-hyphenated, each with a name and a description", () => {
+    expect(new Set(TOPIC_IDS).size).toBe(TOPICS.length);
+    for (const t of TOPICS) {
+      expect(t.id, t.id).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
+      expect(t.name.trim().length, `${t.id} name`).toBeGreaterThan(0);
+      expect(t.description.trim().length, `${t.id} description`).toBeGreaterThan(0);
+    }
+  });
   it("builds topic urls", () => {
     expect(topicUrl("books")).toBe("/topics/books");
   });
