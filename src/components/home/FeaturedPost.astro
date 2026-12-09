@@ -1,0 +1,51 @@
+---
+// The newest post, large: picture on the left, title and summary on the right. One link.
+import PostThumb from "../posts/PostThumb.astro";
+import { formatDate, postTopic, postUrl, readingMinutes, type Post } from "../../lib/posts";
+
+interface Props {
+  post: Post;
+  /** The post's number in its topic, drawn on the tile when it has no picture. Absent without a topic. */
+  number?: number;
+}
+const { post, number } = Astro.props;
+const { title, date, summary } = post.data;
+const topic = postTopic(post);
+---
+<a class="feature glass rise" href={postUrl(post)}>
+  <span class="media"><PostThumb post={post} number={number} width={620} ratio={16 / 10} eager /></span>
+  <span class="text">
+    <span class="meta">{topic && <b>{topic.name}</b>}<time datetime={date.toISOString()}>{formatDate(date)}</time><span>{readingMinutes(post.body ?? "")} min</span></span>
+    <h3>{title}{post.data.draft && <span class="chip draft">Draft</span>}</h3>
+    <span class="dek">{summary}</span>
+    <span class="go">Read the post <i aria-hidden="true">→</i></span>
+  </span>
+</a>
+
+<style>
+  .feature {
+    display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 12px; padding: 10px; color: var(--ink); text-decoration: none;
+    transition: translate 0.45s var(--spring), opacity 0.45s ease-out, transform 0.6s var(--ease-out);
+  }
+  .feature:hover { translate: 0 -4px; }
+  .media { display: block; overflow: hidden; border-radius: 14px; }
+  .media :global(.thumb) { height: 100%; transition: scale 0.6s var(--ease-out); }
+  .media :global(.frame img) { transition: scale 0.6s var(--ease-out); }
+  .feature:hover .media :global(img.thumb), .feature:hover .media :global(.frame img) { scale: 1.03; }
+  .text { display: flex; flex-direction: column; justify-content: center; padding: 20px 24px; }
+  .meta { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12.5px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--soft); }
+  .meta b { color: var(--primary); font-weight: 600; }
+  h3 { margin: 14px 0 0; font-size: clamp(26px, 3.1vw, 38px); font-weight: 500; line-height: 1.12; letter-spacing: -0.015em; }
+  .dek { margin: 14px 0 0; font-size: 18px; line-height: 1.5; color: var(--soft); }
+  .go { margin: 22px 0 0; font-weight: 600; font-size: 15px; color: var(--primary); }
+  .go i { display: inline-block; font-style: normal; transition: translate 0.4s var(--spring); }
+  .feature:hover .go i { translate: 4px 0; }
+  .draft { margin-left: 10px; padding: 1px 8px; font-size: 11px; vertical-align: middle; border-style: dashed; }
+
+  @media (max-width: 760px) {
+    .feature { grid-template-columns: 1fr; gap: 0; }
+    .text { padding: 18px 10px 14px; }
+    .dek { font-size: 17px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .feature:hover { translate: none; } .feature:hover .media :global(img) { scale: none; } }
+</style>

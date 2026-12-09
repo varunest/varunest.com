@@ -1,0 +1,67 @@
+---
+import type { GetStaticPaths } from "astro";
+import Base from "../../layouts/Base.astro";
+import NumberedRow from "../../components/posts/NumberedRow.astro";
+import TopicSummary from "../../components/posts/TopicSummary.astro";
+import { getPublishedPosts, postsByTopic } from "../../lib/posts";
+import { topicUrl } from "../../lib/topics";
+import { sequence } from "../../lib/sequence";
+import { SITE } from "../../lib/site";
+import { breadcrumbLd, ogImagePath } from "../../lib/seo";
+
+export const getStaticPaths = (async () => {
+  const groups = postsByTopic(await getPublishedPosts());
+  return groups.map(({ topic, posts }) => ({ params: { topic: topic.id }, props: { topic, posts } }));
+}) satisfies GetStaticPaths;
+
+const { topic, posts } = Astro.props;
+const ordered = sequence(posts).reverse(); // newest first; the oldest post is number 1
+---
+<Base
+  title={`${topic.name} | Varun Verma`}
+  description={`${topic.description} Posts by Varun Verma on ${topic.name.toLowerCase()}.`}
+  path={topicUrl(topic.id)}
+  ogImage={ogImagePath.topics}
+  jsonLd={[breadcrumbLd([
+    { name: "Home", url: SITE.url },
+    { name: "Topics", url: `${SITE.url}/topics` },
+    { name: topic.name, url: SITE.url + topicUrl(topic.id) },
+  ])]}
+>
+  <div class="wrap page">
+    <header class="page-head">
+      <p class="eyebrow"><a class="back" href="/topics"><span aria-hidden="true">← </span>All topics</a></p>
+      <h1>{topic.name}</h1>
+      <div class="summary"><TopicSummary topic={topic} posts={posts} /></div>
+    </header>
+    <div class="bar">
+      <h2>Newest first</h2>
+      {ordered.length > 1 && <button class="chip" type="button" data-flip aria-pressed="false" hidden>Oldest first</button>}
+    </div>
+    <ol class="posts glass" reversed data-posts>{ordered.map(({ post, number }) => <NumberedRow post={post} number={number} />)}</ol>
+  </div>
+</Base>
+
+<style>
+  .page { padding-top: 56px; }
+  .summary { font-size: 19px; }
+  .summary :global(.topic-meta) { font-size: 14px; margin-top: 6px; }
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+  .bar h2 { margin: 0; font-size: 22px; }
+  .bar .chip { cursor: pointer; font-family: var(--body); }
+  .bar .chip[hidden] { display: none; }
+  .posts { list-style: none; margin: 0; padding: 8px; }
+</style>
+
+<script>
+  // "Oldest first" flips the list in the DOM (so reading and tab order follow); numbers stay with their posts.
+  const list = document.querySelector<HTMLElement>("[data-posts]");
+  const flip = document.querySelector<HTMLButtonElement>("[data-flip]");
+  if (list && flip) {
+    flip.hidden = false;
+    flip.addEventListener("click", () => {
+      list.append(...[...list.children].reverse());
+      flip.setAttribute("aria-pressed", String(flip.getAttribute("aria-pressed") !== "true"));
+    });
+  }
+</script>

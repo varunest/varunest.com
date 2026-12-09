@@ -1,53 +1,98 @@
 ---
 import Base from "./Base.astro";
-import { formatDate, postUrl, type Post } from "../lib/posts";
-import { roomById, roomUrl } from "../lib/rooms";
+import PostNav from "../components/posts/PostNav.astro";
+import TopicSeries from "../components/posts/TopicSeries.astro";
+import { formatDate, postTopic, postUrl, readingMinutes, type Neighbours, type Post } from "../lib/posts";
+import { topicUrl } from "../lib/topics";
+import { SITE } from "../lib/site";
+import { blogPostingLd, breadcrumbLd, ogImagePath, postDescription, postTitle } from "../lib/seo";
 
 interface Props {
   post: Post;
-  newer?: Post;
-  older?: Post;
+  /** The posts around this one: by date across the site, and within its topic. */
+  around?: Neighbours;
 }
-const { post, newer, older } = Astro.props;
-const { title, summary, date, rating } = post.data;
-const room = roomById(post.data.room);
+const { post, around = { topicPosts: [] } } = Astro.props;
+const { title, date, rating, tags, summary } = post.data;
+const topic = postTopic(post);
+const url = SITE.url + postUrl(post);
+const image = ogImagePath.post(post.id);
+const jsonLd = [
+  blogPostingLd(post, url, SITE.url + image),
+  breadcrumbLd([
+    { name: "Home", url: SITE.url },
+    { name: "Writing", url: `${SITE.url}/blog` },
+    { name: title, url },
+  ]),
+];
+const minutes = readingMinutes(post.body ?? "");
 ---
-<Base title={`${title} | Varun Verma`} description={summary} path={postUrl(post)} type="article">
-  <article class="post">
+<Base title={postTitle(title)} description={postDescription(post)} path={postUrl(post)} ogImage={image} type="article" jsonLd={jsonLd}>
+  <div class="progress" aria-hidden="true"></div>
+  <article class="article wrap" data-edit-path={post.filePath}>
     <header>
-      <a class="room-label" href={roomUrl(room.id)} style={`--c:${room.colour}`}>{room.name}</a>
-      <h1>{title}</h1>
       <p class="meta">
+        {topic && <a class="kicker" href={topicUrl(topic.id)}>{topic.name}</a>}
         <time datetime={date.toISOString()}>{formatDate(date)}</time>
-        {rating && <span class="rating">Rating {rating}</span>}
+        <span>{minutes} min read</span>
+        {post.data.draft && <span class="chip draft">Draft</span>}
       </p>
+      <h1 data-edit="title">{title}</h1>
+      {summary && <p class="dek" data-edit="summary">{summary}</p>}
+      {rating && <p class="rating chip">Rating {rating}</p>}
     </header>
-    <div class="body"><slot /></div>
-    <nav class="pager" aria-label="More posts">
-      {older && <a rel="prev" href={postUrl(older)}><span>Older</span> {older.data.title}</a>}
-      {newer && <a rel="next" href={postUrl(newer)}><span>Newer</span> {newer.data.title}</a>}
-    </nav>
+    {topic && <TopicSeries topic={topic} posts={around.topicPosts} current={post} />}
+    <div class:list={["body", { review: !!rating }]} data-edit="body"><slot /></div>
+    {tags.length > 0 && <p class="tags">{tags.map((t) => <span>#{t}</span>)}</p>}
+    <PostNav post={post} topic={topic} around={around} />
     <slot name="comments" />
   </article>
 </Base>
 
 <style>
-  .post { max-width: var(--content); margin: 0 auto; padding: 40px 24px 64px; }
-  .room-label {
-    display: inline-block; margin-bottom: 14px; padding: 2px 12px; border-radius: 99px;
-    border: 1.5px solid var(--ink); color: var(--ink); text-decoration: none;
-    font-size: 13px; font-weight: 700;
-    background: color-mix(in srgb, var(--c) 35%, var(--card));
+  /* How far down the post you are: a hairline across the top, driven by scroll in CSS alone. Absent
+     where scroll-driven animation is unsupported, and under reduced motion. */
+  .progress { display: none; }
+  @supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .progress {
+        display: block; position: fixed; inset: 0 0 auto 0; height: 2px; z-index: 20; background: var(--primary);
+        transform-origin: 0 50%; animation: progress-grow linear both; animation-timeline: scroll(root);
+      }
+    }
   }
-  .room-label:hover { text-decoration: underline; }
-  h1 { margin: 0 0 8px; }
-  .meta { margin: 0 0 24px; color: var(--soft); display: flex; gap: 16px; flex-wrap: wrap; }
-  .body { max-width: 68ch; }
-  .body :global(img) { max-width: 100%; height: auto; border-radius: var(--radius); }
-  .body :global(blockquote) { margin: 1.2em 0; padding: 0 0 0 16px; border-left: 4px solid var(--pop2); }
-  .pager { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 48px; }
-  .pager a { display: block; max-width: 45%; }
-  .pager span { display: block; font-size: 13px; font-weight: 700; text-transform: uppercase; color: var(--soft); }
-  .pager a[rel="next"] { margin-left: auto; text-align: right; }
-  @media (max-width: 600px) { .pager a { max-width: 100%; } }
+  @keyframes progress-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+  /* 18px lives on the article so 68ch below is 68 characters of body text. */
+  .article { font-size: 18px; max-width: min(var(--content), calc(68ch + 48px)); padding-top: 56px; padding-bottom: 32px; }
+  header { margin-bottom: 32px; }
+  .meta { margin: 0 0 14px; color: var(--soft); display: flex; gap: 6px 16px; flex-wrap: wrap; align-items: center; font-size: 13px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; }
+  .kicker { color: var(--primary); font-weight: 600; text-decoration: none; }
+  .kicker:hover { text-decoration: underline; text-underline-offset: 3px; }
+  h1 { font-family: var(--head); font-size: clamp(34px, 6vw, 56px); line-height: 1.08; margin: 0; }
+  .dek { margin: 18px 0 0; font-size: 21px; line-height: 1.45; color: var(--soft); }
+  .rating { margin: 18px 0 0; font-weight: 600; }
+  .draft { border-style: dashed; letter-spacing: 0; text-transform: none; }
+
+  .body { line-height: 1.7; }
+  .body::after { content: ""; display: block; clear: both; }
+  .body :global(> * + *) { margin-top: 1.1em; }
+  .body :global(h2), .body :global(h3) { font-family: var(--head); margin-top: 1.8em; line-height: 1.2; clear: both; }
+  /* Images stand on their own line, centred, never wider than the text column. */
+  .body :global(img), .body :global(video) { display: block; max-width: 100%; height: auto; margin: 1.6em auto; border-radius: 14px; border: 1px solid var(--hair); box-shadow: var(--shadow); }
+  /* A clip is small and often tall: it keeps its own size, up to most of a screen. */
+  .body :global(video) { max-height: 70vh; background: var(--card); }
+  /* A review opens with the book's cover: beside the text on a wide screen, centred above it on a phone. */
+  .body.review :global(> p:first-child > img:first-child) { float: right; width: 220px; margin: 6px 0 20px 32px; }
+  .body :global(a) { color: var(--primary); text-underline-offset: 3px; }
+  .body :global(blockquote) { margin: 1.2em 0; padding: 0 0 0 16px; border-left: 3px solid var(--pop2); color: var(--soft); }
+  .body :global(pre) { padding: 16px 18px; border-radius: 14px; overflow-x: auto; background: var(--glass); border: 1px solid var(--hair); font-size: 14.5px; line-height: 1.6; }
+  .body :global(code) { font-size: 0.9em; }
+  .body :global(:not(pre) > code) { padding: 0.15em 0.4em; border-radius: 6px; background: var(--glass); }
+  .tags { display: flex; gap: 12px; flex-wrap: wrap; color: var(--soft); font-size: 15px; margin-top: 32px; }
+
+  @media (max-width: 600px) {
+    .dek { font-size: 19px; }
+    .body.review :global(> p:first-child > img:first-child) { float: none; width: 200px; margin: 0 auto 1.4em; }
+  }
 </style>

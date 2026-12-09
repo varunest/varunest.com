@@ -18,9 +18,11 @@ function raw(path: string): Promise<{ status: number; location?: string; body: s
   });
 }
 
-const JRD = "/library/jrd-tata-biography-beyond-the-last-blue-mountain";
-const LL = "/library/the-last-lecture-review";
+const JRD = "/blog/jrd-tata-biography-beyond-the-last-blue-mountain";
+const LL = "/blog/the-last-lecture-review";
+const BUDGET = "/blog/organizing-budget-and-systematic-investment-planning";
 const redirects: [string, string][] = [
+  // Old Jekyll post URLs
   [`/blog/${BIO}'s-life`, JRD],
   [`/blog/${BIO}%27s-life`, JRD],
   [`/blog/${BIO}'s-life.html`, JRD],
@@ -29,45 +31,69 @@ const redirects: [string, string][] = [
   [`/blog/${PROF}%27s-reminisce-and-crux-of-his-teachings`, LL],
   [`/blog/${PROF}'s-reminisce-and-crux-of-his-teachings.html`, LL],
   [`/blog/${PROF}%27s-reminisce-and-crux-of-his-teachings.html`, LL],
-  ["/blog/jrd-tata-biography-beyond-the-last-blue-mountain", JRD],
-  ["/blog/the-last-lecture-review", LL],
-  ["/blog/reworking-website-and-setting-up-blog-using-jekyll", "/workshop/reworking-website-and-setting-up-blog-using-jekyll"],
-  ["/blog/reworking-website-and-setting-up-blog-using-jekyll.html", "/workshop/reworking-website-and-setting-up-blog-using-jekyll"],
-  ["/blog/organizing-budget-and-systematic-investment-planning", "/vault/organizing-budget-and-systematic-investment-planning"],
-  ["/blog/organizing-budget-and-systematic-investment-planning.html", "/vault/organizing-budget-and-systematic-investment-planning"],
-  ["/blog/when-universe-stands-still", "/studio/when-universe-stands-still"],
-  ["/blog/when-universe-stands-still.html", "/studio/when-universe-stands-still"],
-  ["/blog", "/"],
-  ["/blog/", "/"],
-  ["/tag/book-review/", "/library"],
-  ["/tag/book-review", "/library"],
-  ["/tag/art/", "/studio"],
-  ["/tag/art", "/studio"],
-  ["/tag/procreate/", "/studio"],
-  ["/tag/procreate", "/studio"],
-  ["/tag/investment/", "/vault"],
-  ["/tag/investment", "/vault"],
-  ["/tag/website/", "/workshop"],
-  ["/tag/website", "/workshop"],
-  ["/tag/design/", "/workshop"],
-  ["/tag/design", "/workshop"],
-  ["/tag/jekyll/", "/workshop"],
-  ["/tag/jekyll", "/workshop"],
+  [`${BUDGET}.html`, BUDGET],
+  ["/blog/", "/blog"],
+  // Room post URLs, with and without the trailing slash
+  ["/library/jrd-tata-biography-beyond-the-last-blue-mountain", JRD],
+  ["/library/the-last-lecture-review", LL],
+  ["/library/the-last-lecture-review/", LL],
+  ["/vault/organizing-budget-and-systematic-investment-planning", BUDGET],
+  // Removed posts: every old URL goes to the archive
+  ["/blog/reworking-website-and-setting-up-blog-using-jekyll", "/blog"],
+  ["/blog/reworking-website-and-setting-up-blog-using-jekyll.html", "/blog"],
+  ["/workshop/reworking-website-and-setting-up-blog-using-jekyll", "/blog"],
+  ["/workshop/reworking-website-and-setting-up-blog-using-jekyll/", "/blog"],
+  ["/blog/when-universe-stands-still", "/blog"],
+  ["/blog/when-universe-stands-still.html", "/blog"],
+  ["/studio/when-universe-stands-still", "/blog"],
+  ["/studio/when-universe-stands-still/", "/blog"],
+  // Rooms
+  ["/library", "/topics/books"],
+  ["/library/", "/topics/books"],
+  ["/workshop", "/topics"],
+  ["/workshop/", "/topics"],
+  ["/studio", "/topics"],
+  ["/studio/", "/topics"],
+  ["/vault", "/topics/money"],
+  ["/vault/", "/topics/money"],
+  ["/server-closet", "/topics"],
+  ["/living-room", "/topics"],
+  // Tags
+  ["/tag/book-review/", "/topics/books"],
+  ["/tag/book-review", "/topics/books"],
+  ["/tag/investment/", "/topics/money"],
+  ["/tag/investment", "/topics/money"],
+  ["/tag/website/", "/topics"],
+  ["/tag/website", "/topics"],
+  ["/tag/design/", "/topics"],
+  ["/tag/design", "/topics"],
+  ["/tag/jekyll/", "/topics"],
+  ["/tag/jekyll", "/topics"],
+  ["/tag/art/", "/topics"],
+  ["/tag/art", "/topics"],
+  ["/tag/procreate/", "/topics"],
+  ["/tag/procreate", "/topics"],
   ["/404/", "/404"],
 ];
 
 for (const [from, to] of redirects) {
-  test(`301 ${from}`, async () => {
+  test(`301 ${from} → ${to} → 200`, async () => {
     const res = await raw(from);
     expect(res.status).toBe(301);
     expect(new URL(res.location!, BASE).pathname).toBe(to);
+    // One hop: the target answers 200 itself.
+    expect((await raw(to)).status).toBe(200);
   });
 }
 
 for (const path of [
-  "/studio/when-universe-stands-still",
+  "/",
+  "/blog",
   JRD,
   LL,
+  BUDGET,
+  "/topics",
+  "/topics/books",
   "/atom.xml",
   "/resume.pdf",
   "/images/varun.jpg",

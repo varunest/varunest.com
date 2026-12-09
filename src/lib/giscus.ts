@@ -7,7 +7,7 @@ export const GISCUS = {
   repoId: TEST ? "R_test" : "MDEwOlJlcG9zaXRvcnkxMDYyMDkxODg=",
   category: "Comments",
   categoryId: TEST ? "DIC_test" : "DIC_kwDOBlSfpM4DLyA7",
-  mapping: "pathname",
+  mapping: "specific",
 } as const;
 
 export const giscusEnabled = (g: { repoId: string; categoryId: string } = GISCUS) =>

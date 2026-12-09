@@ -1,6 +1,7 @@
 ---
 slug: organizing-budget-and-systematic-investment-planning
-room: vault
+topic: money
+commentsTerm: vault/organizing-budget-and-systematic-investment-planning
 date: 2021-03-04
 title: Organizing budget and systematic investment planning
 summary: How do I manage my budget and plan investments.
@@ -8,7 +9,7 @@ tags:
 - investment
 ---
 [Financial independence](https://en.wikipedia.org/wiki/Financial_independence#:~:text=Financial%20independence%20is%20the%20status,referred%20to%20as%20passive%20income.) is a subject which is gaining lot of attention. I've been reading on the various aspects ex. what are the options for me to invest, how to diversify portfolio, look at trends and balancesheets, recognize patterns and the [psychology of human misjudgement](https://www.youtube.com/watch?v=pqzcCfUglws&ab_channel=BuffettMungerWisdom). In my humble opinion, everyone should sort their finances as early as possible and become financially independent with the power of [compounding](https://www.investopedia.com/terms/c/compounding.asp#:~:text=Compounding%20is%20the%20process%20whereby,called%20%22miracle%20of%20compounding.%22).
-![Candle chart placeholder](../../assets/posts/candle_stick.jpeg)
+![Candlestick chart](../../assets/posts/candle_stick.jpeg)
 Being in a profession which demands majority of my time, it didn't look feasible for me to be an aggresive investor. So I started thinking on how to strategize my long term investing game. It was clear to me that I need to be disciplined with the investments and have right portfolio diversification. Discipline helps you to take benefit of [dollar cost averaging](https://www.investopedia.com/terms/d/dollarcostaveraging.asp), whereas right diversification provides you with [hedge](https://www.investopedia.com/terms/h/hedge.asp) and helps you to maximize your gains as you recognize trends and maintain risk ratio accordingly.
 
 I chose to use and configure google sheet for managing my investments.

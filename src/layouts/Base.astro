@@ -2,8 +2,10 @@
 import "../styles/global.css";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
-import Sparks from "../components/Sparks.astro";
+import JsonLd from "../components/JsonLd.astro";
 import { SITE } from "../lib/site";
+import newsreaderLatin from "@fontsource-variable/newsreader/files/newsreader-latin-wght-normal.woff2?url";
+import geistLatin from "@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url";
 
 interface Props {
   title: string;
@@ -11,9 +13,12 @@ interface Props {
   path: string;
   ogImage?: string;
   type?: "website" | "article";
+  jsonLd?: object[];
 }
-const { title, description, path, ogImage, type = "website" } = Astro.props;
+const { title, description, path, ogImage, type = "website", jsonLd = [] } = Astro.props;
 const canonical = SITE.url + path;
+// The editor's chunk: its built URL (astro.config.mjs hands it over), or the source file in dev.
+const editorSrc = (globalThis as { __varunestEditorEntry?: string }).__varunestEditorEntry ?? "/src/components/edit/editor.ts";
 const image = new URL(ogImage ?? "/og.png", SITE.url).toString();
 ---
 <!doctype html>
@@ -23,6 +28,8 @@ const image = new URL(ogImage ?? "/og.png", SITE.url).toString();
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <link rel="preload" as="font" type="font/woff2" crossorigin href={newsreaderLatin} />
+    <link rel="preload" as="font" type="font/woff2" crossorigin href={geistLatin} />
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon-32x32.png" type="image/png" sizes="32x32" />
@@ -44,7 +51,14 @@ const image = new URL(ogImage ?? "/og.png", SITE.url).toString();
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={image} />
+    {jsonLd.map((data) => <JsonLd data={data} />)}
+    {/* Page-to-page transitions (styled in global.css). Inline so the opt-in is known before the first frame. */}
+    <style is:inline>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
     <script is:inline>
+      // A transition the browser has to drop (a slow page, a restored tab) is not an error worth logging.
+      addEventListener("pagereveal", function (e) {
+        if (e.viewTransition) { e.viewTransition.ready.catch(function () {}); e.viewTransition.finished.catch(function () {}); }
+      });
       (function () {
         var d = document.documentElement, t;
         d.classList.remove("no-js");
@@ -56,9 +70,27 @@ const image = new URL(ogImage ?? "/og.png", SITE.url).toString();
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
-    <Header />
-    <main id="main"><slot /></main>
+    <Header path={path} />
+    <main id="main" tabindex="-1"><slot /></main>
     <Footer />
-    <Sparks />
+    {/* The owner's editor (docs/editing.md). A browser that has signed in carries the `editor` cookie;
+        only then, and only on a page with an editable file, is the editor downloaded. */}
+    <script is:inline set:html={`if(document.cookie.split("; ").indexOf("editor=1")>=0&&document.querySelector("[data-edit-path]"))import(${JSON.stringify(editorSrc)}).then(function(m){m.mount()});`} />
+    <script is:inline>
+      (function () {
+        // Reveal .rise elements as they scroll into view; everything at once if the observer is missing.
+        var els = document.querySelectorAll(".rise");
+        if (!("IntersectionObserver" in window)) {
+          els.forEach(function (el) { el.classList.add("in"); });
+          return;
+        }
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (e) {
+            if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+          });
+        }, { rootMargin: "0px 0px -40px 0px" }); // no ratio threshold: a block taller than the screen must still reveal
+        els.forEach(function (el) { io.observe(el); });
+      })();
+    </script>
   </body>
 </html>

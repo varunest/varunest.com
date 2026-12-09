@@ -1,6 +1,7 @@
 ---
 slug: the-last-lecture-review
-room: library
+topic: books
+commentsTerm: library/the-last-lecture-review
 date: 2022-09-25
 legacySlug: "a-professor's-reminisce-and-crux-of-his-teachings"
 title: A professor's reminisce and crux of his teachings

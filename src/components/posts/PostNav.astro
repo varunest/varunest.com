@@ -1,0 +1,120 @@
+---
+// The end of a post: where to go next. Older is always on the left, newer on the right.
+// 1. Within the topic (glass cards with a thumbnail and the post's number), when it has a neighbour there.
+// 2. Across all posts by date, always: a quiet row under the topic cards, or cards of its own when
+//    there are none. At the newest or oldest post the missing side says so instead of being blank.
+// Plain links in the HTML; no script.
+import PostThumb from "./PostThumb.astro";
+import { formatDate, postUrl, type Neighbours, type Post } from "../../lib/posts";
+import type { Topic } from "../../lib/topics";
+
+interface Props {
+  post: Post;
+  topic?: Topic;
+  around: Neighbours;
+}
+const { post, topic, around } = Astro.props;
+const { topicOlder, topicNewer, topicPosts } = around;
+const inTopic = !!topic && !!(topicOlder || topicNewer);
+const total = topicPosts.length;
+// Numbered from the oldest post, which is last in the newest-first list.
+const number = total - topicPosts.findIndex((p) => p.id === post.id);
+
+const { older, newer } = around;
+const byDate = !!(older || newer);
+---
+{inTopic && topic && (
+  <nav class:list={["pager", "topic", { one: !(topicOlder && topicNewer) }]} aria-label={`More in ${topic.name}`}>
+    {topicOlder && (
+      <a class="card prev glass" href={postUrl(topicOlder)}>
+        <span class="pic"><PostThumb post={topicOlder} number={number - 1} width={72} ratio={1} /></span>
+        <span class="text">
+          <span class="label"><i aria-hidden="true">←</i> Previous in {topic.name}</span>
+          <span class="title">{topicOlder.data.title}</span>
+          <span class="meta">Post {number - 1} of {total}</span>
+        </span>
+      </a>
+    )}
+    {topicNewer && (
+      <a class="card next glass" href={postUrl(topicNewer)}>
+        <span class="text">
+          <span class="label">Next in {topic.name} <i aria-hidden="true">→</i></span>
+          <span class="title">{topicNewer.data.title}</span>
+          <span class="meta">Post {number + 1} of {total}</span>
+        </span>
+        <span class="pic"><PostThumb post={topicNewer} number={number + 1} width={72} ratio={1} /></span>
+      </a>
+    )}
+  </nav>
+)}
+{byDate && (
+  <nav class:list={["pager", "dated", inTopic ? "quiet" : "cards", { after: inTopic }]} aria-label="Posts by date">
+    {!older && <p class="end prev">This is the oldest post</p>}
+    {older && (
+      <a class:list={["prev", { "card glass": !inTopic }]} href={postUrl(older)} rel="prev">
+        <span class="text">
+          <span class="label"><i aria-hidden="true">←</i> Older post<span class="when"> · {formatDate(older.data.date)}</span></span>
+          <span class="title">{older.data.title}</span>
+        </span>
+      </a>
+    )}
+    {newer && (
+      <a class:list={["next", { "card glass": !inTopic }]} href={postUrl(newer)} rel="next">
+        <span class="text">
+          <span class="label"><span class="when">{formatDate(newer.data.date)} · </span>Newer post <i aria-hidden="true">→</i></span>
+          <span class="title">{newer.data.title}</span>
+        </span>
+      </a>
+    )}
+    {!newer && <p class="end next">This is the newest post</p>}
+  </nav>
+)}
+
+<style>
+  .pager { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; margin-top: 48px; }
+  .pager.after { margin-top: 16px; }
+  a { display: flex; align-items: center; gap: 16px; min-height: 56px; color: var(--ink); text-decoration: none; }
+  .next { grid-column: 2; justify-content: flex-end; text-align: right; }
+  .text { display: block; min-width: 0; }
+  .label { display: block; font-size: 13px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--soft); }
+  .when { font-weight: 500; }
+  .title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; margin-top: 4px; font-size: 18px; line-height: 1.35; }
+  .meta { display: block; margin-top: 4px; font-size: 13px; font-weight: 500; color: var(--soft); font-variant-numeric: tabular-nums; }
+  i { display: inline-block; font-style: normal; transition: translate 0.3s var(--spring); }
+  .prev:hover i { translate: -4px 0; }
+  .next:hover i { translate: 4px 0; }
+
+  /* Cards: the topic's neighbours, and the neighbours by date when there is no topic block. */
+  .card { padding: 14px 20px; transition: translate 0.4s var(--spring), scale 0.12s var(--ease-out), background 0.25s; }
+  .card:hover { translate: 0 -2px; background: var(--glass-strong); }
+  .card:active { scale: 0.98; }
+  /* A lone card takes the full width instead of floating beside an empty half. */
+  .one .card { grid-column: 1 / -1; }
+  .pic { flex: none; width: 72px; overflow: hidden; border-radius: 12px; }
+  .pic :global(.thumb) { border-radius: 12px; transition: scale 0.6s var(--ease-out); }
+  .pic :global(.frame img) { transition: scale 0.6s var(--ease-out); }
+  .pic :global(.num) { display: none; }
+  .card:hover .pic :global(img.thumb), .card:hover .pic :global(.frame img) { scale: 1.04; }
+
+  /* The quiet row: plain text under the topic cards, aligned with their text. */
+  .quiet a { padding: 12px 20px; border-radius: 14px; transition: background 0.2s var(--ease-out); }
+  .quiet a:hover { background: var(--glass); }
+  .quiet .title { display: block; white-space: nowrap; text-overflow: ellipsis; font-size: 16px; line-height: 1.4; font-weight: 500; transition: color 0.2s var(--ease-out); }
+  .quiet a:hover .title { color: var(--primary); }
+  /* Where there is no older or newer post, the empty side says so. */
+  .end { display: flex; align-items: center; margin: 0; padding: 12px 20px; font-size: 13px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--soft); }
+
+  @media (max-width: 600px) {
+    .pager { grid-template-columns: minmax(0, 1fr); }
+    .next { grid-column: 1; }
+    .pic { width: 56px; }
+    .title { -webkit-line-clamp: 3; line-clamp: 3; }
+    .quiet .title { display: -webkit-box; white-space: normal; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .card:hover { translate: none; }
+    .card:active { scale: none; }
+    a:hover i { translate: none; }
+    .card:hover .pic :global(img) { scale: none; }
+  }
+</style>

@@ -1,0 +1,139 @@
+import { expect, test } from "@playwright/test";
+
+test("a book review shows meta, rating, topic link, topic neighbours and comments", async ({ page }) => {
+  await page.goto("/blog/the-last-lecture-review");
+  await expect(page.locator("h1")).toContainText("A professor's reminisce");
+  await expect(page.locator("article time")).toContainText("2022");
+  await expect(page.locator("article")).toContainText(/\d+ min read/);
+  await expect(page.locator("article .rating")).toContainText("5/5");
+  await expect(page.locator("article header a.kicker")).toHaveAttribute("href", "/topics/books");
+  await expect(page.locator("article header .dek")).toContainText("Book review");
+  // Newest book review: one topic card, for the other book; by date, the posts either side of it.
+  const topic = page.getByRole("navigation", { name: "More in Books" });
+  await expect(topic.locator("a")).toHaveCount(1);
+  await expect(topic.locator("a")).toHaveAttribute("href", "/blog/jrd-tata-biography-beyond-the-last-blue-mountain");
+  await expect(topic.locator("a")).toContainText("Previous in Books");
+  await expect(topic.locator("a .meta")).toHaveText("Post 1 of 2");
+  const dated = page.getByRole("navigation", { name: "Posts by date" });
+  await expect(dated.locator("a[rel=prev]")).toHaveAttribute("href", "/blog/jrd-tata-biography-beyond-the-last-blue-mountain");
+  await expect(dated.locator("a[rel=prev]")).toContainText("Older post");
+  await expect(dated.locator("a[rel=next]")).toHaveAttribute("href", "/blog/paperplane");
+  await expect(dated.locator("a[rel=next]")).toContainText("Newer post");
+  await expect(page.locator("#comments")).toBeVisible();
+});
+
+test("the end of a post offers its topic neighbours as cards, then the other posts by date", async ({ page }) => {
+  await page.goto("/blog/videoder");
+  const topic = page.getByRole("navigation", { name: "More in Projects" });
+  // Older on the left, newer on the right, each with a thumbnail and its number in the topic.
+  expect(await topic.locator("a").evaluateAll((as) => as.map((a) => [a.getAttribute("href"), a.querySelector(".meta")!.textContent]))).toEqual([
+    ["/blog/the-glowing-loader", "Post 3 of 5"],
+    ["/blog/paperplane", "Post 5 of 5"],
+  ]);
+  for (const card of await topic.locator("a").all()) expect(await card.locator("img.thumb, .frame, .tile").count()).toBe(1);
+  const [prev, next] = [(await topic.locator("a.prev").boundingBox())!, (await topic.locator("a.next").boundingBox())!];
+  expect(prev.x).toBeLessThan(next.x);
+  // By date, across every topic: always both, even when one is also a topic card.
+  const dated = page.getByRole("navigation", { name: "Posts by date" });
+  expect(await dated.locator("a").evaluateAll((as) => as.map((a) => [a.getAttribute("href"), a.getAttribute("rel")]))).toEqual([
+    ["/blog/the-glowing-loader", "prev"],
+    ["/blog/organizing-budget-and-systematic-investment-planning", "next"],
+  ]);
+  await expect(dated.locator("a[rel=prev]")).toContainText("17 June 2018");
+  await expect(dated.locator("a[rel=next]")).toContainText("4 March 2021");
+  // rel=prev and rel=next belong to the date links only.
+  await expect(page.locator("article a[rel=prev]")).toHaveCount(1);
+  await expect(page.locator("article a[rel=next]")).toHaveCount(1);
+  // The topic block comes first, and both sit between the post and the comments.
+  const order = await page.evaluate(() => [...document.querySelectorAll("article nav.pager, #comments")].map((e) => e.getAttribute("aria-label") ?? e.id));
+  expect(order).toEqual(["More in Projects", "Posts by date", "comments"]);
+});
+
+test("the older and newer post are offered even when they are also the topic neighbours", async ({ page }) => {
+  await page.goto("/blog/spark-button");
+  const hrefs = (name: string) => page.getByRole("navigation", { name }).locator("a").evaluateAll((as) => as.map((a) => a.getAttribute("href")));
+  expect(await hrefs("More in Projects")).toEqual(["/blog/android-photo-filters", "/blog/the-glowing-loader"]);
+  expect(await hrefs("Posts by date")).toEqual(["/blog/android-photo-filters", "/blog/the-glowing-loader"]);
+});
+
+test("a post alone in its topic has no topic box and offers the posts either side by date", async ({ page }) => {
+  await page.goto("/blog/organizing-budget-and-systematic-investment-planning");
+  await expect(page.locator(".rating")).toHaveCount(0);
+  await expect(page.locator("nav.series")).toHaveCount(0);
+  await expect(page.getByRole("navigation", { name: /^More in/ })).toHaveCount(0);
+  const dated = page.getByRole("navigation", { name: "Posts by date" });
+  expect(await dated.locator("a").evaluateAll((as) => as.map((a) => [a.getAttribute("href"), a.getAttribute("rel")]))).toEqual([
+    ["/blog/videoder", "prev"],
+    ["/blog/jrd-tata-biography-beyond-the-last-blue-mountain", "next"],
+  ]);
+  await dated.locator("a[rel=next]").click();
+  await expect(page).toHaveURL(/jrd-tata-biography/);
+});
+
+test("the newest and the oldest post say so where the missing link would be", async ({ page }) => {
+  await page.goto("/blog/paperplane");
+  const dated = page.getByRole("navigation", { name: "Posts by date" });
+  await expect(dated.locator("a")).toHaveCount(1);
+  await expect(dated.locator("a[rel=prev]")).toHaveAttribute("href", "/blog/the-last-lecture-review");
+  await expect(dated.locator("p.end")).toHaveText("This is the newest post");
+  await expect(page.locator("article a[rel=next]")).toHaveCount(0);
+  await page.goto("/blog/android-photo-filters");
+  await expect(dated.locator("a")).toHaveCount(1);
+  await expect(dated.locator("a[rel=next]")).toHaveAttribute("href", "/blog/spark-button");
+  await expect(dated.locator("p.end")).toHaveText("This is the oldest post");
+});
+
+test.describe("post navigation on a phone", () => {
+  test.use({ viewport: { width: 375, height: 812 } });
+  test("stacks in one column, older first, without sideways scroll", async ({ page }) => {
+    await page.goto("/blog/videoder");
+    const ys = await page.locator("article nav.pager a").evaluateAll((as) => as.map((a) => Math.round(a.getBoundingClientRect().top)));
+    expect(ys).toEqual([...ys].sort((a, b) => a - b));
+    expect(new Set(ys).size).toBe(4);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+    for (const a of await page.locator("article nav.pager a").all()) expect((await a.boundingBox())!.height).toBeGreaterThanOrEqual(56);
+  });
+});
+
+test("the topic box says where the post sits and lists every post in the topic, newest first", async ({ page }) => {
+  await page.goto("/blog/the-last-lecture-review");
+  const box = page.locator("nav.series");
+  await expect(box.locator("summary")).toContainText("Books · Post 2 of 2");
+  await expect(box.locator("ol")).toBeHidden();
+  await box.locator("summary").click();
+  expect(await box.locator("ol a").evaluateAll((as) => as.map((a) => a.getAttribute("href")))).toEqual([
+    "/blog/the-last-lecture-review",
+    "/blog/jrd-tata-biography-beyond-the-last-blue-mountain",
+  ]);
+  await expect(box.locator("ol a[aria-current=true]")).toHaveAttribute("href", "/blog/the-last-lecture-review");
+  await expect(box.locator("a.all")).toHaveAttribute("href", "/topics/books");
+  await box.locator("ol a").last().click();
+  await expect(page).toHaveURL(/jrd-tata-biography/);
+  await expect(page.locator("nav.series summary")).toContainText("Post 1 of 2");
+});
+
+test.describe("post images", () => {
+  for (const width of [1280, 375]) {
+    test(`fit the text column at ${width}px; a review's cover sits beside the text only when wide`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      for (const slug of ["jrd-tata-biography-beyond-the-last-blue-mountain", "the-last-lecture-review", "organizing-budget-and-systematic-investment-planning"]) {
+        await page.goto(`/blog/${slug}`);
+        const body = (await page.locator("article .body").boundingBox())!;
+        for (const img of await page.locator("article .body img").all()) {
+          await img.scrollIntoViewIfNeeded();
+          const b = (await img.boundingBox())!;
+          expect(b.x).toBeGreaterThanOrEqual(body.x - 1);
+          expect(b.x + b.width).toBeLessThanOrEqual(body.x + body.width + 1);
+          // No line of text shares a row with an image unless it is the floated cover.
+          expect(await img.evaluate((el) => getComputedStyle(el).display)).toBe("block");
+        }
+      }
+      await page.goto("/blog/jrd-tata-biography-beyond-the-last-blue-mountain");
+      const cover = page.locator("article .body img").first();
+      await expect(cover).toHaveCSS("float", width > 600 ? "right" : "none");
+      const [c, body] = [(await cover.boundingBox())!, (await page.locator("article .body").boundingBox())!];
+      if (width > 600) expect(Math.round(c.x + c.width)).toBe(Math.round(body.x + body.width));
+      else expect(Math.abs(c.x + c.width / 2 - (body.x + body.width / 2))).toBeLessThan(2);
+    });
+  }
+});

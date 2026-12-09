@@ -1,0 +1,23 @@
+---
+// A topic's description on one line and "2 posts · 2022" on the next. Used on /topics and /topics/<topic>.
+import type { Topic } from "../../lib/topics";
+import type { Post } from "../../lib/posts";
+import { yearRange } from "../../lib/topic-range";
+
+interface Props {
+  topic: Topic;
+  posts: Post[];
+}
+const { topic, posts } = Astro.props;
+const range = yearRange(posts.map((p) => p.data.date));
+---
+<div class="topic-summary">
+  <p class="topic-desc">{topic.description}</p>
+  <p class="topic-meta">{posts.length} {posts.length === 1 ? "post" : "posts"} · {range}</p>
+</div>
+
+<style>
+  .topic-summary { color: var(--soft); }
+  p { margin: 0; }
+  .topic-meta { font-size: 15px; margin-top: 2px; }
+</style>

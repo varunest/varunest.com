@@ -1,0 +1,31 @@
+---
+import Base from "../layouts/Base.astro";
+import YearGroup from "../components/posts/YearGroup.astro";
+import TopicChips from "../components/posts/TopicChips.astro";
+import { ogImagePath } from "../lib/seo";
+import { getPublishedPosts, postsByTopic, postsByYear, topicList } from "../lib/posts";
+
+const posts = await getPublishedPosts();
+const years = postsByYear(posts);
+const topics = postsByTopic(posts).map((g) => g.topic);
+---
+<Base
+  title="All posts | Varun Verma"
+  description={`Everything Varun Verma has written: ${topicList(topics)}, newest first.`}
+  path="/blog"
+  ogImage={ogImagePath.blog}
+>
+  <div class="wrap page">
+    <header class="page-head">
+      <p class="eyebrow">Writing</p>
+      <h1>All posts</h1>
+      <p class="meta count">{posts.length} {posts.length === 1 ? "post" : "posts"}</p>
+    </header>
+    <TopicChips topics={topics} />
+    {years.map(({ year, posts }) => <YearGroup year={year} posts={posts} />)}
+  </div>
+</Base>
+
+<style>
+  .page { padding-top: 56px; padding-bottom: 32px; }
+</style>
