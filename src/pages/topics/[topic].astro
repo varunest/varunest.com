@@ -1,0 +1,35 @@
+---
+import type { GetStaticPaths } from "astro";
+import Base from "../../layouts/Base.astro";
+import PostRow from "../../components/PostRow.astro";
+import { getPublishedPosts, postsByTopic } from "../../lib/posts";
+import { topicUrl } from "../../lib/topics";
+
+export const getStaticPaths = (async () => {
+  const groups = postsByTopic(await getPublishedPosts());
+  return groups.map(({ topic, posts }) => ({ params: { topic: topic.id }, props: { topic, posts } }));
+}) satisfies GetStaticPaths;
+
+const { topic, posts } = Astro.props;
+---
+<Base
+  title={`${topic.name} | Varun Verma`}
+  description={`${topic.description} Posts by Varun Verma on ${topic.name.toLowerCase()}.`}
+  path={topicUrl(topic.id)}
+>
+  <div class="wrap page">
+    <a class="back" href="/topics">All topics</a>
+    <h1>{topic.name}</h1>
+    <p class="desc">{topic.description} {posts.length} {posts.length === 1 ? "post" : "posts"}.</p>
+    <h2 class="sr-only">Posts</h2>
+    <div class="posts glass">{posts.map((p) => <PostRow post={p} thumb />)}</div>
+  </div>
+</Base>
+
+<style>
+  .page { padding-top: 56px; }
+  .back { font-weight: 600; font-size: 15px; text-decoration: none; }
+  .back:hover { text-decoration: underline; }
+  .desc { color: var(--soft); }
+  .posts { padding: 8px; }
+</style>

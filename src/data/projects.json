@@ -1,61 +1,60 @@
 [
   {
-    "id": "videoder",
-    "name": "Videoder",
-    "role": "Co-founder",
-    "years": "2016–2020",
-    "description": "A video downloader for Android that grew to more than 50 million downloads, with support for 50+ sites.",
-    "images": [
-      { "file": "videoder-ss1.jpg", "alt": "Videoder app screenshot: the list of supported sites" },
-      { "file": "videoder.jpg", "alt": "Videoder on a phone and a laptop" },
-      { "file": "videoder-ss2.jpg", "alt": "Videoder app screenshot: download quality options" }
-    ],
-    "chips": ["50M+ downloads", "1.2M fans"],
-    "links": [{ "label": "Website", "href": "https://web.archive.org/web/20190406035719/https://www.videoder.com/" }],
-    "colour": "#FF6B4A",
-    "feature": true
+    "id": "paperplane",
+    "name": "Paperplane",
+    "kind": "Game · three.js",
+    "years": "2026",
+    "description": "A calm, procedural paper-plane game: carry a love letter across a city on the wind.",
+    "media": { "file": "paperplane.svg", "alt": "A white paper plane flying over a city skyline at sunset", "type": "image" },
+    "href": "https://paperplane.varunest.com",
+    "linkLabel": "Play it",
+    "featured": true
   },
   {
-    "id": "zomato",
-    "name": "Zomato",
-    "role": "Android engineer",
-    "years": "2015–2016",
-    "description": "40+ releases across the restaurant finder, ordering and merchant apps. Open-sourced PhotoFilters from my trial week.",
-    "images": [
-      { "file": "zomato.jpg", "alt": "Zomato restaurant finder app" },
-      { "file": "photofilters.mp4", "alt": "PhotoFilters applying filters to a photo" }
-    ],
-    "chips": [],
+    "id": "videoder",
+    "name": "Videoder",
+    "kind": "Co-founder",
+    "years": "2016–2020",
+    "description": "A video downloader for Android that grew to 50M+ downloads, 3M daily users and 44 languages.",
+    "media": { "file": "videoder.jpg", "alt": "Videoder on a phone and a laptop", "type": "image" },
+    "href": "https://web.archive.org/web/20190406035719/https://www.videoder.com/",
+    "linkLabel": "Website",
+    "featured": true
+  },
+  {
+    "id": "photofilters",
+    "name": "PhotoFilters",
+    "kind": "Open source",
+    "years": "2015",
+    "description": "Fast photo filters for Android, open-sourced at Zomato from my trial week.",
+    "media": { "file": "/projects/photofilters.webm", "alt": "PhotoFilters applying filters to a photo", "type": "video" },
+    "href": "https://github.com/Zomato/AndroidPhotoFilters",
+    "linkLabel": "GitHub",
     "repo": "Zomato/AndroidPhotoFilters",
-    "starsFallback": 2100,
-    "starsLabel": "PhotoFilters",
-    "links": [{ "label": "PhotoFilters on GitHub", "href": "https://github.com/Zomato/AndroidPhotoFilters" }],
-    "colour": "#E9A6C2"
+    "starsFallback": 2100
   },
   {
     "id": "spark-button",
     "name": "Spark Button",
-    "role": "Open source",
+    "kind": "Open source",
     "years": "2016",
-    "description": "An Android button with a little firework, like Twitter's heart. Highly customisable and lightweight.",
-    "images": [{ "file": "spark-button.mp4", "alt": "Spark Button bursting into sparks when tapped" }],
-    "chips": [],
+    "description": "An Android button with a little firework, like Twitter's heart.",
+    "media": { "file": "/projects/spark-button.webm", "alt": "Spark Button bursting into sparks when tapped", "type": "video", "fit": "contain" },
+    "href": "https://github.com/varunest/sparkbutton",
+    "linkLabel": "GitHub",
     "repo": "varunest/sparkbutton",
-    "starsFallback": 1000,
-    "links": [{ "label": "GitHub", "href": "https://github.com/varunest/sparkbutton" }],
-    "colour": "#FFC857"
+    "starsFallback": 1000
   },
   {
     "id": "glowing-loader",
     "name": "Glowing Loader",
-    "role": "Open source",
+    "kind": "Open source",
     "years": "2018",
     "description": "A native Android progress indicator that glows, built from a design by Shashank Sahay.",
-    "images": [{ "file": "glowing-loader.mp4", "alt": "Glowing Loader animating" }],
-    "chips": [],
+    "media": { "file": "/projects/glowing-loader.webm", "alt": "Glowing Loader animating", "type": "video" },
+    "href": "https://github.com/varunest/theglowingloader",
+    "linkLabel": "GitHub",
     "repo": "varunest/theglowingloader",
-    "starsFallback": 300,
-    "links": [{ "label": "GitHub", "href": "https://github.com/varunest/theglowingloader" }],
-    "colour": "#8AB4FF"
+    "starsFallback": 300
   }
 ]

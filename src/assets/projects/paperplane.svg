@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" width="1280" height="800" role="img" aria-label="A white paper plane flying over a city skyline at sunset">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8ab4ff"/>
+      <stop offset=".62" stop-color="#ffd9c2"/>
+      <stop offset="1" stop-color="#ffc857"/>
+    </linearGradient>
+  </defs>
+  <rect width="320" height="200" fill="url(#sky)"/>
+  <g fill="#fff" opacity=".7"><ellipse cx="70" cy="46" rx="34" ry="9"/><ellipse cx="250" cy="70" rx="42" ry="10"/></g>
+  <g fill="#0f2a2e" opacity=".22"><rect x="10" y="130" width="34" height="70"/><rect x="50" y="110" width="26" height="90"/><rect x="82" y="142" width="40" height="58"/><rect x="128" y="120" width="22" height="80"/><rect x="156" y="150" width="46" height="50"/><rect x="208" y="104" width="28" height="96"/><rect x="242" y="136" width="36" height="64"/><rect x="284" y="118" width="30" height="82"/></g>
+  <path d="M120 96 Q96 104 70 98" stroke="#fff" stroke-width="1.5" fill="none" stroke-dasharray="3 5" opacity=".8"/>
+  <path d="M120 96 L206 70 L168 118 L158 100 Z" fill="#fff"/>
+  <path d="M158 100 L206 70 L162 108 Z" fill="#e6edf0"/>
+</svg>

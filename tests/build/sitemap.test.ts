@@ -28,6 +28,26 @@ describe("sitemap", () => {
     const canonical = html.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
     expect(canonical).toBe(loc);
   });
+  it("lists home, the archive, the topics and every post, and nothing under the old rooms", () => {
+    const paths = locs.map((l) => new URL(l).pathname).sort();
+    expect(paths).toEqual(
+      [
+        "/",
+        "/blog",
+        "/blog/jrd-tata-biography-beyond-the-last-blue-mountain",
+        "/blog/organizing-budget-and-systematic-investment-planning",
+        "/blog/reworking-website-and-setting-up-blog-using-jekyll",
+        "/blog/the-last-lecture-review",
+        "/blog/when-universe-stands-still",
+        "/topics",
+        "/topics/art",
+        "/topics/books",
+        "/topics/engineering",
+        "/topics/money",
+      ].sort(),
+    );
+    expect(paths.join(" ")).not.toMatch(/\/(library|workshop|studio|vault|server-closet|living-room)\b/);
+  });
   it("robots.txt points at the sitemap index", () => {
     expect(readFileSync("dist/robots.txt", "utf8")).toContain("Sitemap: https://www.varunest.com/sitemap-index.xml");
   });

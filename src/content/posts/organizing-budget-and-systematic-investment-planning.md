@@ -1,6 +1,7 @@
 ---
 slug: organizing-budget-and-systematic-investment-planning
-room: vault
+topic: money
+commentsTerm: vault/organizing-budget-and-systematic-investment-planning
 date: 2021-03-04
 title: Organizing budget and systematic investment planning
 summary: How do I manage my budget and plan investments.

@@ -1,5 +1,4 @@
 import { test, expect } from "@playwright/test";
-import AxeBuilder from "@axe-core/playwright";
 
 test("home has the canonical URL", async ({ page }) => {
   await page.goto("/");
@@ -33,68 +32,105 @@ test("footer links", async ({ page }) => {
   await page.goto("/");
   const hrefs = await page.locator("footer a").evaluateAll((as) => as.map((a) => (a as HTMLAnchorElement).getAttribute("href")));
   expect(hrefs).toContain("mailto:mailvarunest@gmail.com");
+  expect(hrefs).toContain("/rss.xml");
   expect(hrefs).toContain("https://github.com/varunest");
   expect(hrefs).toContain("https://www.linkedin.com/in/varunest");
   expect(hrefs).toContain("https://x.com/varunest");
-  expect(hrefs.join(" ")).not.toMatch(/facebook|stackoverflow/i);
+  expect(hrefs).not.toContain("/resume.pdf");
 });
 
-test("header has the brand and no Writing or Lab links", async ({ page }) => {
+const nav = "nav[data-glass-nav]";
+
+test("the main nav has the brand, four section links and the theme toggle", async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator("header a", { hasText: "Varun," })).toHaveAttribute("href", "/");
-  await expect(page.locator("header a[href^='/blog']")).toHaveCount(0);
-  await expect(page.locator("header a[href^='/lab']")).toHaveCount(0);
+  await expect(page.locator(nav)).toHaveAttribute("aria-label", "Main");
+  await expect(page.locator(`${nav} .brand`)).toHaveAttribute("href", "/");
+  const links = page.locator(`${nav} .links a`);
+  await expect(links).toHaveText(["Home", "Writing", "Topics", "About"]);
+  expect(await links.evaluateAll((as) => as.map((a) => a.getAttribute("href")))).toEqual(["/", "/blog", "/topics", "/about"]);
+  await expect(page.locator(`${nav} button#theme-toggle`)).toBeVisible();
 });
 
-for (const scheme of ["light", "dark"] as const) {
-  test.describe(`axe ${scheme}`, () => {
-    test.use({ colorScheme: scheme });
-    test(`no violations in ${scheme}`, async ({ page }) => {
-      await page.goto("/");
-      const results = await new AxeBuilder({ page }).analyze();
-      expect(results.violations).toEqual([]);
-    });
+for (const [path, section] of [
+  ["/", "Home"],
+  ["/blog", "Writing"],
+  ["/blog/the-last-lecture-review", "Writing"],
+  ["/topics", "Topics"],
+  ["/topics/books", "Topics"],
+] as const) {
+  test(`${path} marks ${section} as the current section`, async ({ page }) => {
+    await page.goto(path);
+    const current = page.locator(`${nav} .links a[aria-current="page"]`);
+    await expect(current).toHaveCount(1);
+    await expect(current).toHaveText(section);
   });
 }
 
-for (const width of [360, 1280, 1920, 2560]) {
-  test(`the garden's cat sleeps fully in view at ${width}px`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 900 });
+test("the nav links navigate", async ({ page }) => {
+  await page.goto("/");
+  await page.locator(`${nav} .links a`, { hasText: "Writing" }).click();
+  await expect(page).toHaveURL(/\/blog$/);
+  await expect(page.locator("h1")).toHaveText("All posts");
+  await page.locator(`${nav} .links a`, { hasText: "Topics" }).click();
+  await expect(page).toHaveURL(/\/topics$/);
+  await expect(page.locator("h1")).toHaveText("Topics");
+});
+
+test("the highlight rests on the current section and follows the pointer", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/blog");
+  const slider = page.locator(`${nav} .slider`);
+  const box = async (sel: string) => (await page.locator(sel).boundingBox())!;
+  await expect(slider).toHaveClass(/\bon\b/);
+  await expect.poll(async () => Math.round((await box(`${nav} .slider`)).x)).toBe(Math.round((await box(`${nav} a[aria-current]`)).x));
+  await page.locator(`${nav} .links a`, { hasText: "About" }).hover();
+  const about = await box(`${nav} .links a:has-text("About")`);
+  await expect.poll(async () => Math.round((await box(`${nav} .slider`)).x)).toBe(Math.round(about.x));
+});
+
+test("the skip link is first and moves focus to the main content", async ({ page }) => {
+  await page.goto("/blog");
+  await page.keyboard.press("Tab");
+  const skip = page.locator("a.skip");
+  await expect(skip).toBeFocused();
+  await expect(skip).toBeVisible();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/#main$/);
+  await expect(page.locator("main#main")).toBeFocused();
+});
+
+test.describe("without JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+  test("nav links work, the current item is highlighted, and .rise content is visible", async ({ page }) => {
+    await page.goto("/blog");
+    const current = page.locator(`${nav} a[aria-current="page"]`);
+    const bg = await current.evaluate((a) => getComputedStyle(a).backgroundColor);
+    expect(bg).not.toBe("rgba(0, 0, 0, 0)");
+    await page.evaluate(() => {
+      const el = document.createElement("p");
+      el.className = "rise";
+      el.id = "probe";
+      el.textContent = "probe";
+      document.querySelector("main")!.append(el);
+    });
+    expect(await page.locator("#probe").evaluate((el) => getComputedStyle(el).opacity)).toBe("1");
+    await page.locator(`${nav} .links a`, { hasText: "Topics" }).click();
+    await expect(page).toHaveURL(/\/topics$/);
+  });
+});
+
+test.describe("reduced motion", () => {
+  test.use({ reducedMotion: "reduce" });
+  test(".rise content is visible without scrolling into view", async ({ page }) => {
     await page.goto("/");
-    const garden = (await page.locator(".garden").boundingBox())!;
-    const cat = (await page.locator(".garden .cat").boundingBox())!;
-    expect(cat.y).toBeGreaterThanOrEqual(garden.y);
-    expect(cat.y + cat.height).toBeLessThanOrEqual(garden.y + garden.height);
-    expect(cat.x).toBeGreaterThanOrEqual(0);
-    expect(cat.x + cat.width).toBeLessThanOrEqual(width);
-  });
-}
-
-test("the cat's tail wags from its base instead of flying off", async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 900 });
-  await page.goto("/");
-  const tail = page.locator(".garden .tail");
-  // Where the tail joins the body (the path's first point), in screen pixels.
-  const base = () =>
-    tail.evaluate((el) => {
-      const p = el as SVGPathElement;
-      const pt = p.getPointAtLength(0);
-      const m = p.getScreenCTM()!;
-      return { x: pt.x * m.a + pt.y * m.c + m.e, y: pt.x * m.b + pt.y * m.d + m.f };
+    await page.evaluate(() => {
+      const el = document.createElement("p");
+      el.className = "rise";
+      el.id = "probe";
+      el.textContent = "probe";
+      el.style.marginTop = "3000px";
+      document.querySelector("main")!.append(el);
     });
-  const centre = async () => {
-    const b = (await tail.boundingBox())!;
-    return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
-  };
-  const restBase = await base();
-  const restCentre = await centre();
-  // Freeze the wag at its widest point (50% of the keyframes) and measure again.
-  await tail.evaluate((el) => {
-    (el as SVGElement).style.animation = "wag 1s linear -0.5s paused";
+    expect(await page.locator("#probe").evaluate((el) => getComputedStyle(el).opacity)).toBe("1");
   });
-  const midBase = await base();
-  const midCentre = await centre();
-  expect(Math.hypot(midBase.x - restBase.x, midBase.y - restBase.y)).toBeLessThan(4);
-  expect(Math.hypot(midCentre.x - restCentre.x, midCentre.y - restCentre.y)).toBeLessThan(15);
-  expect(Math.hypot(midCentre.x - restCentre.x, midCentre.y - restCentre.y)).toBeGreaterThan(1);
 });

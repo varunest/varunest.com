@@ -1,0 +1,20 @@
+---
+interface Props {
+  title: string;
+  /** Optional "see all" link on the right. */
+  href?: string;
+  linkText?: string;
+}
+const { title, href, linkText = "See all" } = Astro.props;
+---
+<div class="sec-head">
+  <h2>{title}</h2>
+  {href && <a class="more" href={href}>{linkText} <span aria-hidden="true">→</span></a>}
+</div>
+
+<style>
+  .sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 22px; }
+  h2 { margin: 0; }
+  .more { font-weight: 600; font-size: 15px; color: var(--primary); text-decoration: none; white-space: nowrap; }
+  .more:hover { text-decoration: underline; text-underline-offset: 4px; }
+</style>

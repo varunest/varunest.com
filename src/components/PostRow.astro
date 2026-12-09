@@ -1,0 +1,48 @@
+---
+import { Image } from "astro:assets";
+import { formatDate, postUrl, readingMinutes, type Post } from "../lib/posts";
+import { topicById } from "../lib/topics";
+
+interface Props {
+  post: Post;
+  /** Show the one-line summary (default true). */
+  summary?: boolean;
+  /** Show the post's `image` as a thumbnail, when it has one (default false). */
+  thumb?: boolean;
+}
+const { post, summary = true, thumb = false } = Astro.props;
+const { title, date, image } = post.data;
+const topic = topicById(post.data.topic);
+const minutes = readingMinutes(post.body ?? "");
+---
+<a class:list={["post", { "has-thumb": thumb && image }]} href={postUrl(post)} data-topic={topic.id}>
+  {thumb && image && <Image class="thumb" src={image} alt="" width={96} height={96} />}
+  <span class="text">
+    <span class="meta">
+      <time datetime={date.toISOString()}>{formatDate(date)}</time> · {minutes} min · <b>{topic.name}</b>
+    </span>
+    <h3>{title}</h3>
+    {summary && <p>{post.data.summary}</p>}
+  </span>
+</a>
+
+<style>
+  .post {
+    display: block;
+    padding: 18px 20px;
+    border-radius: 16px;
+    color: var(--ink);
+    text-decoration: none;
+    transition: background 0.25s, transform 0.4s var(--spring);
+  }
+  .post:hover { background: var(--glass-strong); transform: translateX(4px); }
+  .post + .post { border-top: 1px solid var(--hair); }
+  .post:hover, .post:hover + .post { border-top-color: transparent; }
+  .has-thumb { display: grid; grid-template-columns: 72px 1fr; gap: 18px; align-items: start; }
+  .thumb { width: 72px; height: 72px; object-fit: cover; border-radius: 12px; }
+  .text { display: block; }
+  .meta { display: block; font-size: 13px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--soft); }
+  .meta b { color: var(--primary); font-weight: 600; }
+  h3 { margin: 4px 0; }
+  p { margin: 0; color: var(--soft); font-size: 15.5px; }
+</style>

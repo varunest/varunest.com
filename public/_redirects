@@ -1,37 +1,60 @@
-# Old blog post URLs (Jekyll: /blog/<slug>, also reachable as /blog/<slug>.html) → room URLs.
-/blog/a-biography-that-beautifully-captures-different-facets-of-jrd-tata's-life /library/jrd-tata-biography-beyond-the-last-blue-mountain 301
-/blog/a-biography-that-beautifully-captures-different-facets-of-jrd-tata%27s-life /library/jrd-tata-biography-beyond-the-last-blue-mountain 301
-/blog/a-biography-that-beautifully-captures-different-facets-of-jrd-tata's-life.html /library/jrd-tata-biography-beyond-the-last-blue-mountain 301
-/blog/a-biography-that-beautifully-captures-different-facets-of-jrd-tata%27s-life.html /library/jrd-tata-biography-beyond-the-last-blue-mountain 301
-/blog/a-professor's-reminisce-and-crux-of-his-teachings /library/the-last-lecture-review 301
-/blog/a-professor%27s-reminisce-and-crux-of-his-teachings /library/the-last-lecture-review 301
-/blog/a-professor's-reminisce-and-crux-of-his-teachings.html /library/the-last-lecture-review 301
-/blog/a-professor%27s-reminisce-and-crux-of-his-teachings.html /library/the-last-lecture-review 301
-/blog/jrd-tata-biography-beyond-the-last-blue-mountain /library/jrd-tata-biography-beyond-the-last-blue-mountain 301
-/blog/the-last-lecture-review /library/the-last-lecture-review 301
-/blog/reworking-website-and-setting-up-blog-using-jekyll /workshop/reworking-website-and-setting-up-blog-using-jekyll 301
-/blog/reworking-website-and-setting-up-blog-using-jekyll.html /workshop/reworking-website-and-setting-up-blog-using-jekyll 301
-/blog/organizing-budget-and-systematic-investment-planning /vault/organizing-budget-and-systematic-investment-planning 301
-/blog/organizing-budget-and-systematic-investment-planning.html /vault/organizing-budget-and-systematic-investment-planning 301
-/blog/when-universe-stands-still /studio/when-universe-stands-still 301
-/blog/when-universe-stands-still.html /studio/when-universe-stands-still 301
-/blog / 301
-/blog/ / 301
+# Every URL the site has had keeps working with one 301 to its current home.
+# Posts live at /blog/<slug>; topics at /topics/<topic>.
 
-# Old tag pages → the room that holds those posts.
-/tag/book-review/ /library 301
-/tag/book-review /library 301
-/tag/art/ /studio 301
-/tag/art /studio 301
-/tag/procreate/ /studio 301
-/tag/procreate /studio 301
-/tag/investment/ /vault 301
-/tag/investment /vault 301
-/tag/website/ /workshop 301
-/tag/website /workshop 301
-/tag/design/ /workshop 301
-/tag/design /workshop 301
-/tag/jekyll/ /workshop 301
-/tag/jekyll /workshop 301
+# Old Jekyll post URLs (/blog/<old-slug>, also reachable as .html, raw and %27-encoded apostrophes).
+/blog/a-biography-that-beautifully-captures-different-facets-of-jrd-tata's-life /blog/jrd-tata-biography-beyond-the-last-blue-mountain 301
+/blog/a-biography-that-beautifully-captures-different-facets-of-jrd-tata%27s-life /blog/jrd-tata-biography-beyond-the-last-blue-mountain 301
+/blog/a-biography-that-beautifully-captures-different-facets-of-jrd-tata's-life.html /blog/jrd-tata-biography-beyond-the-last-blue-mountain 301
+/blog/a-biography-that-beautifully-captures-different-facets-of-jrd-tata%27s-life.html /blog/jrd-tata-biography-beyond-the-last-blue-mountain 301
+/blog/a-professor's-reminisce-and-crux-of-his-teachings /blog/the-last-lecture-review 301
+/blog/a-professor%27s-reminisce-and-crux-of-his-teachings /blog/the-last-lecture-review 301
+/blog/a-professor's-reminisce-and-crux-of-his-teachings.html /blog/the-last-lecture-review 301
+/blog/a-professor%27s-reminisce-and-crux-of-his-teachings.html /blog/the-last-lecture-review 301
+/blog/reworking-website-and-setting-up-blog-using-jekyll.html /blog/reworking-website-and-setting-up-blog-using-jekyll 301
+/blog/organizing-budget-and-systematic-investment-planning.html /blog/organizing-budget-and-systematic-investment-planning 301
+/blog/when-universe-stands-still.html /blog/when-universe-stands-still 301
+/blog/ /blog 301
+
+# Posts from the house of rooms (/<room>/<slug>), 2026.
+/library/jrd-tata-biography-beyond-the-last-blue-mountain /blog/jrd-tata-biography-beyond-the-last-blue-mountain 301
+/library/jrd-tata-biography-beyond-the-last-blue-mountain/ /blog/jrd-tata-biography-beyond-the-last-blue-mountain 301
+/library/the-last-lecture-review /blog/the-last-lecture-review 301
+/library/the-last-lecture-review/ /blog/the-last-lecture-review 301
+/workshop/reworking-website-and-setting-up-blog-using-jekyll /blog/reworking-website-and-setting-up-blog-using-jekyll 301
+/workshop/reworking-website-and-setting-up-blog-using-jekyll/ /blog/reworking-website-and-setting-up-blog-using-jekyll 301
+/vault/organizing-budget-and-systematic-investment-planning /blog/organizing-budget-and-systematic-investment-planning 301
+/vault/organizing-budget-and-systematic-investment-planning/ /blog/organizing-budget-and-systematic-investment-planning 301
+/studio/when-universe-stands-still /blog/when-universe-stands-still 301
+/studio/when-universe-stands-still/ /blog/when-universe-stands-still 301
+
+# Rooms → the topic that holds their posts; rooms that never had posts → the topics index.
+/library /topics/books 301
+/library/ /topics/books 301
+/workshop /topics/engineering 301
+/workshop/ /topics/engineering 301
+/studio /topics/art 301
+/studio/ /topics/art 301
+/vault /topics/money 301
+/vault/ /topics/money 301
+/server-closet /topics 301
+/server-closet/ /topics 301
+/living-room /topics 301
+/living-room/ /topics 301
+
+# Old Jekyll tag pages → the matching topic.
+/tag/book-review/ /topics/books 301
+/tag/book-review /topics/books 301
+/tag/art/ /topics/art 301
+/tag/art /topics/art 301
+/tag/procreate/ /topics/art 301
+/tag/procreate /topics/art 301
+/tag/investment/ /topics/money 301
+/tag/investment /topics/money 301
+/tag/website/ /topics/engineering 301
+/tag/website /topics/engineering 301
+/tag/design/ /topics/engineering 301
+/tag/design /topics/engineering 301
+/tag/jekyll/ /topics/engineering 301
+/tag/jekyll /topics/engineering 301
 
 /404/ /404 301

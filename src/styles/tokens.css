@@ -1,9 +1,10 @@
 :root {
-  --head: "Fraunces Variable", Georgia, serif;
-  --body: "Figtree Variable", system-ui, sans-serif;
+  --head: "Instrument Serif", Georgia, serif;
+  --body: "Geist Variable", system-ui, sans-serif;
   --content: 1040px;
-  --radius: 18px;
-  --stroke: 2px;
+  --radius: 22px;
+  --spring: cubic-bezier(0.3, 1.5, 0.5, 1);
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 :root[data-theme="light"] {
@@ -16,7 +17,14 @@
   --on: #ffffff;
   --pop: #ff6b4a;
   --pop2: #ffc857;
+  --sky: #8ab4ff;
   --line: #c9dcd8;
+  --glass: rgba(255, 255, 255, 0.52);
+  --glass-strong: rgba(255, 255, 255, 0.7);
+  --edge: rgba(255, 255, 255, 0.9);
+  --hair: rgba(15, 42, 46, 0.1);
+  --shadow: 0 1px 1px rgba(15, 42, 46, 0.04), 0 12px 40px -12px rgba(15, 42, 46, 0.18);
+  --blob-a: 0.55;
 }
 
 :root[data-theme="dark"] {
@@ -29,7 +37,14 @@
   --on: #0d1a19;
   --pop: #ff8566;
   --pop2: #ffd27a;
+  --sky: #8ab4ff;
   --line: #30343f;
+  --glass: rgba(38, 42, 52, 0.5);
+  --glass-strong: rgba(38, 42, 52, 0.72);
+  --edge: rgba(255, 255, 255, 0.14);
+  --hair: rgba(255, 255, 255, 0.09);
+  --shadow: 0 1px 1px rgba(0, 0, 0, 0.3), 0 16px 48px -12px rgba(0, 0, 0, 0.6);
+  --blob-a: 0.32;
 }
 
 /* No JavaScript (or before it runs): follow the device setting. */
@@ -43,7 +58,14 @@
   --on: #ffffff;
   --pop: #ff6b4a;
   --pop2: #ffc857;
+  --sky: #8ab4ff;
   --line: #c9dcd8;
+  --glass: rgba(255, 255, 255, 0.52);
+  --glass-strong: rgba(255, 255, 255, 0.7);
+  --edge: rgba(255, 255, 255, 0.9);
+  --hair: rgba(15, 42, 46, 0.1);
+  --shadow: 0 1px 1px rgba(15, 42, 46, 0.04), 0 12px 40px -12px rgba(15, 42, 46, 0.18);
+  --blob-a: 0.55;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -57,6 +79,13 @@
     --on: #0d1a19;
     --pop: #ff8566;
     --pop2: #ffd27a;
+    --sky: #8ab4ff;
     --line: #30343f;
+    --glass: rgba(38, 42, 52, 0.5);
+    --glass-strong: rgba(38, 42, 52, 0.72);
+    --edge: rgba(255, 255, 255, 0.14);
+    --hair: rgba(255, 255, 255, 0.09);
+    --shadow: 0 1px 1px rgba(0, 0, 0, 0.3), 0 16px 48px -12px rgba(0, 0, 0, 0.6);
+    --blob-a: 0.32;
   }
 }

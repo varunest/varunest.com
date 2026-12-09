@@ -1,6 +1,7 @@
 ---
 slug: reworking-website-and-setting-up-blog-using-jekyll
-room: workshop
+topic: engineering
+commentsTerm: workshop/reworking-website-and-setting-up-blog-using-jekyll
 date: 2018-12-11
 title: Reworking website and setting up blog using Jekyll
 summary: Benefits of Jekyll, Ruby based static site generator and how to setup a blog using it.

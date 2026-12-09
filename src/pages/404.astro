@@ -2,8 +2,12 @@
 import Base from "../layouts/Base.astro";
 ---
 <Base title="Page not found | Varun Verma" description="This page does not exist." path="/404">
-  <section class="notfound">
+  <section class="wrap notfound">
     <h1>That page isn't here</h1>
-    <p>Try the <a href="/">home page</a> or <a href="/#rooms">look around the rooms</a>.</p>
+    <p>Try the <a href="/">home page</a> or <a href="/blog">all posts</a>.</p>
   </section>
 </Base>
+
+<style>
+  .notfound { padding-top: 72px; }
+</style>

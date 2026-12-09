@@ -18,9 +18,13 @@ function raw(path: string): Promise<{ status: number; location?: string; body: s
   });
 }
 
-const JRD = "/library/jrd-tata-biography-beyond-the-last-blue-mountain";
-const LL = "/library/the-last-lecture-review";
+const JRD = "/blog/jrd-tata-biography-beyond-the-last-blue-mountain";
+const LL = "/blog/the-last-lecture-review";
+const JEKYLL = "/blog/reworking-website-and-setting-up-blog-using-jekyll";
+const BUDGET = "/blog/organizing-budget-and-systematic-investment-planning";
+const ART = "/blog/when-universe-stands-still";
 const redirects: [string, string][] = [
+  // Old Jekyll post URLs
   [`/blog/${BIO}'s-life`, JRD],
   [`/blog/${BIO}%27s-life`, JRD],
   [`/blog/${BIO}'s-life.html`, JRD],
@@ -29,45 +33,62 @@ const redirects: [string, string][] = [
   [`/blog/${PROF}%27s-reminisce-and-crux-of-his-teachings`, LL],
   [`/blog/${PROF}'s-reminisce-and-crux-of-his-teachings.html`, LL],
   [`/blog/${PROF}%27s-reminisce-and-crux-of-his-teachings.html`, LL],
-  ["/blog/jrd-tata-biography-beyond-the-last-blue-mountain", JRD],
-  ["/blog/the-last-lecture-review", LL],
-  ["/blog/reworking-website-and-setting-up-blog-using-jekyll", "/workshop/reworking-website-and-setting-up-blog-using-jekyll"],
-  ["/blog/reworking-website-and-setting-up-blog-using-jekyll.html", "/workshop/reworking-website-and-setting-up-blog-using-jekyll"],
-  ["/blog/organizing-budget-and-systematic-investment-planning", "/vault/organizing-budget-and-systematic-investment-planning"],
-  ["/blog/organizing-budget-and-systematic-investment-planning.html", "/vault/organizing-budget-and-systematic-investment-planning"],
-  ["/blog/when-universe-stands-still", "/studio/when-universe-stands-still"],
-  ["/blog/when-universe-stands-still.html", "/studio/when-universe-stands-still"],
-  ["/blog", "/"],
-  ["/blog/", "/"],
-  ["/tag/book-review/", "/library"],
-  ["/tag/book-review", "/library"],
-  ["/tag/art/", "/studio"],
-  ["/tag/art", "/studio"],
-  ["/tag/procreate/", "/studio"],
-  ["/tag/procreate", "/studio"],
-  ["/tag/investment/", "/vault"],
-  ["/tag/investment", "/vault"],
-  ["/tag/website/", "/workshop"],
-  ["/tag/website", "/workshop"],
-  ["/tag/design/", "/workshop"],
-  ["/tag/design", "/workshop"],
-  ["/tag/jekyll/", "/workshop"],
-  ["/tag/jekyll", "/workshop"],
+  [`${JEKYLL}.html`, JEKYLL],
+  [`${BUDGET}.html`, BUDGET],
+  [`${ART}.html`, ART],
+  ["/blog/", "/blog"],
+  // Room post URLs, with and without the trailing slash
+  ["/library/jrd-tata-biography-beyond-the-last-blue-mountain", JRD],
+  ["/library/the-last-lecture-review", LL],
+  ["/library/the-last-lecture-review/", LL],
+  ["/workshop/reworking-website-and-setting-up-blog-using-jekyll", JEKYLL],
+  ["/workshop/reworking-website-and-setting-up-blog-using-jekyll/", JEKYLL],
+  ["/vault/organizing-budget-and-systematic-investment-planning", BUDGET],
+  ["/studio/when-universe-stands-still", ART],
+  ["/studio/when-universe-stands-still/", ART],
+  // Rooms
+  ["/library", "/topics/books"],
+  ["/library/", "/topics/books"],
+  ["/workshop", "/topics/engineering"],
+  ["/studio", "/topics/art"],
+  ["/vault", "/topics/money"],
+  ["/vault/", "/topics/money"],
+  ["/server-closet", "/topics"],
+  ["/living-room", "/topics"],
+  // Tags
+  ["/tag/book-review/", "/topics/books"],
+  ["/tag/book-review", "/topics/books"],
+  ["/tag/art/", "/topics/art"],
+  ["/tag/art", "/topics/art"],
+  ["/tag/procreate/", "/topics/art"],
+  ["/tag/investment/", "/topics/money"],
+  ["/tag/investment", "/topics/money"],
+  ["/tag/website/", "/topics/engineering"],
+  ["/tag/design", "/topics/engineering"],
+  ["/tag/jekyll/", "/topics/engineering"],
   ["/404/", "/404"],
 ];
 
 for (const [from, to] of redirects) {
-  test(`301 ${from}`, async () => {
+  test(`301 ${from} → ${to} → 200`, async () => {
     const res = await raw(from);
     expect(res.status).toBe(301);
     expect(new URL(res.location!, BASE).pathname).toBe(to);
+    // One hop: the target answers 200 itself.
+    expect((await raw(to)).status).toBe(200);
   });
 }
 
 for (const path of [
-  "/studio/when-universe-stands-still",
+  "/",
+  "/blog",
   JRD,
   LL,
+  JEKYLL,
+  BUDGET,
+  ART,
+  "/topics",
+  "/topics/books",
   "/atom.xml",
   "/resume.pdf",
   "/images/varun.jpg",
