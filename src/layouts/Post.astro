@@ -1,4 +1,5 @@
 ---
+import { getImage } from "astro:assets";
 import Base from "./Base.astro";
 import PostNav from "../components/posts/PostNav.astro";
 import TopicSeries from "../components/posts/TopicSeries.astro";
@@ -16,7 +17,11 @@ const { post, around = { topicPosts: [] } } = Astro.props;
 const { title, date, rating, tags, summary } = post.data;
 const topic = postTopic(post);
 const url = SITE.url + postUrl(post);
-const image = post.data.ogImage?.src ?? ogImagePath.post(post.id);
+// A post's own link-preview card is re-encoded as a 1200x630 JPEG: chat apps (WhatsApp especially)
+// drop previews over about 300 KB, and the source PNGs are larger than that.
+const image = post.data.ogImage
+  ? (await getImage({ src: post.data.ogImage, width: 1200, height: 630, format: "jpg", quality: 82 })).src
+  : ogImagePath.post(post.id);
 const jsonLd = [
   blogPostingLd(post, url, SITE.url + image),
   breadcrumbLd([
@@ -50,18 +55,32 @@ const minutes = readingMinutes(post.body ?? "");
 </Base>
 
 {/* Clips marked data-autoplay play while on screen, unless the reader prefers reduced motion; then
-    they stay on their poster with controls. Without script they are ordinary videos with controls. */}
+    they stay on their poster with controls. A clip the reader pauses stays paused until they play it
+    again, however they scroll. Without script they are ordinary videos with controls. */}
 <script>
   const clips = document.querySelectorAll<HTMLVideoElement>(".body video[data-autoplay]");
   if (clips.length && !matchMedia("(prefers-reduced-motion: reduce)").matches && "IntersectionObserver" in window) {
+    const onScreen = new Set<HTMLVideoElement>();
+    const held = new Set<HTMLVideoElement>();
     const seen = new IntersectionObserver((entries) => {
       for (const { target, isIntersecting } of entries) {
         const clip = target as HTMLVideoElement;
-        if (isIntersecting) clip.play().catch(() => {});
-        else clip.pause();
+        if (isIntersecting) {
+          onScreen.add(clip);
+          if (!held.has(clip)) clip.play().catch(() => {});
+        } else {
+          onScreen.delete(clip);
+          clip.pause();
+        }
       }
     }, { threshold: 0.5 });
-    clips.forEach((clip) => { clip.muted = true; seen.observe(clip); });
+    clips.forEach((clip) => {
+      clip.muted = true;
+      // Our own pause happens after the clip leaves the screen, so a pause while on screen is the reader's.
+      clip.addEventListener("pause", () => { if (onScreen.has(clip)) held.add(clip); });
+      clip.addEventListener("play", () => held.delete(clip));
+      seen.observe(clip);
+    });
   }
 </script>
 
@@ -101,8 +120,21 @@ const minutes = readingMinutes(post.body ?? "");
   .body :global(img) { width: auto; max-height: 80vh; }
   /* A clip is small and often tall: it keeps its own size, up to most of a screen. */
   .body :global(video) { max-height: 70vh; background: var(--card); }
+  /* A clip with width and height keeps their shape, so the poster fills the box with no bars: its
+     width is capped where its height would reach 70vh. Browsers without typed attr() drop the second
+     declaration and fall back to 9:16, the shape of every sized clip so far. */
+  .body :global(video[width][height]) {
+    max-width: min(100%, 70vh * 9 / 16);
+    max-width: min(100%, 70vh * attr(width type(<number>)) / attr(height type(<number>)));
+  }
   /* A review opens with the book's cover: beside the text on a wide screen, centred above it on a phone. */
   .body.review :global(> p:first-child > img:first-child) { float: right; width: 220px; margin: 6px 0 20px 32px; }
+  /* A caption: a line that is only italics, set small and close under the picture or clip above it. */
+  .body :global(p:has(> em:only-child)) { font-size: 15px; line-height: 1.5; color: var(--soft); text-align: center; max-width: 46ch; margin-inline: auto; }
+  .body :global(:is(img, video) + p:has(> em:only-child)), .body :global(p:has(> img) + p:has(> em:only-child)) { margin-top: -0.6em; }
+  .body :global(:is(ul, ol)) { padding-left: 1.25em; }
+  .body :global(li + li) { margin-top: 0.6em; }
+  .body :global(hr) { border: 0; border-top: 1px solid var(--hair); margin: 2.4em 0; }
   .body :global(a) { color: var(--primary); text-underline-offset: 3px; }
   .body :global(blockquote) { margin: 1.2em 0; padding: 0 0 0 16px; border-left: 3px solid var(--pop2); color: var(--soft); }
   .body :global(pre) { padding: 16px 18px; border-radius: 14px; overflow-x: auto; background: var(--glass); border: 1px solid var(--hair); font-size: 14.5px; line-height: 1.6; }

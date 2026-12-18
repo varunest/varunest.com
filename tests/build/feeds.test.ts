@@ -12,6 +12,16 @@ const oldIds = [
 const newIds = ["pokerfriends", "paperplane", "videoder", "the-glowing-loader", "spark-button", "android-photo-filters"].map((s) => `https://varunest.com/blog/${s}`);
 const arr = <T,>(v: T | T[]): T[] => (Array.isArray(v) ? v : [v]);
 
+describe("both feeds", () => {
+  it("make clip posters absolute too", () => {
+    for (const f of ["dist/atom.xml", "dist/rss.xml"]) {
+      const xml = readFileSync(f, "utf8");
+      expect(xml).not.toMatch(/poster=(&quot;|")\/(?!\/)/);
+      expect(xml).toMatch(/poster=(&quot;|")https:\/\/www\.varunest\.com\/posts\/pokerfriends\//);
+    }
+  });
+});
+
 describe("atom.xml", () => {
   const feed = parser.parse(readFileSync("dist/atom.xml", "utf8")).feed;
   const entries = arr(feed.entry) as any[];

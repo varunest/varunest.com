@@ -142,7 +142,12 @@ test.describe("a post with clips", () => {
   test("uses its own link-preview card and plays its clips muted while on screen", async ({ page }) => {
     await page.goto("/blog/pokerfriends");
     await expect(page.locator("h1")).toHaveCount(1);
-    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /^https:\/\/www\.varunest\.com\/_astro\/og-1200x630\.[^/]+\.png$/);
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /^https:\/\/www\.varunest\.com\/_astro\/og-1200x630\.[^/]+\.jpg$/);
+    // Chat apps drop link previews over about 300 KB.
+    const og = new URL((await page.locator('meta[property="og:image"]').getAttribute("content"))!);
+    const card = await page.request.get(og.pathname);
+    expect(card.ok()).toBe(true);
+    expect((await card.body()).length).toBeLessThan(300_000);
     const clips = page.locator(".body video[data-autoplay]");
     await expect(clips).toHaveCount(3);
     for (const clip of await clips.all()) {
@@ -154,6 +159,73 @@ test.describe("a post with clips", () => {
     await first.scrollIntoViewIfNeeded();
     await expect.poll(() => first.evaluate((v: HTMLVideoElement) => !v.paused && v.muted)).toBe(true);
     await expect(page.locator(".body")).toContainText("licensed stock footage from Mixkit");
+  });
+
+  test("a clip the reader paused stays paused when scrolled away and back", async ({ page }) => {
+    await page.goto("/blog/pokerfriends");
+    const first = page.locator(".body video[data-autoplay]").first();
+    await first.scrollIntoViewIfNeeded();
+    await expect.poll(() => first.evaluate((v: HTMLVideoElement) => !v.paused)).toBe(true);
+    await first.evaluate((v: HTMLVideoElement) => v.pause());
+    await page.locator("article h2").nth(1).scrollIntoViewIfNeeded();
+    await page.evaluate(() => window.scrollBy(0, 1200));
+    await page.waitForTimeout(300);
+    await first.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(500);
+    expect(await first.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
+    // Playing it again hands it back to the scroll: away pauses it, back plays it.
+    await first.evaluate((v: HTMLVideoElement) => v.play());
+    await page.evaluate(() => window.scrollBy(0, 1500));
+    await expect.poll(() => first.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
+    await first.scrollIntoViewIfNeeded();
+    await expect.poll(() => first.evaluate((v: HTMLVideoElement) => !v.paused)).toBe(true);
+  });
+
+  test("unmuting a playing clip does not count as a pause: it keeps playing, with sound, and still follows the scroll", async ({ page }) => {
+    await page.goto("/blog/pokerfriends");
+    const first = page.locator(".body video[data-autoplay]").first();
+    await first.scrollIntoViewIfNeeded();
+    await expect.poll(() => first.evaluate((v: HTMLVideoElement) => !v.paused && v.muted)).toBe(true);
+    await first.evaluate((v: HTMLVideoElement) => { v.muted = false; v.volume = 0.5; });
+    await page.waitForTimeout(300);
+    expect(await first.evaluate((v: HTMLVideoElement) => !v.paused && !v.muted)).toBe(true);
+    await page.evaluate(() => window.scrollBy(0, 1500));
+    await expect.poll(() => first.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
+    await first.scrollIntoViewIfNeeded();
+    await expect.poll(() => first.evaluate((v: HTMLVideoElement) => !v.paused)).toBe(true);
+    // The other clips still start muted.
+    const last = page.locator(".body video[data-autoplay]").last();
+    await last.scrollIntoViewIfNeeded();
+    await expect.poll(() => last.evaluate((v: HTMLVideoElement) => !v.paused && v.muted)).toBe(true);
+  });
+
+  for (const [width, height] of [[1280, 720], [1440, 900], [390, 844]]) {
+    test(`at ${width}x${height} each clip's box has the clip's own shape and fits the screen`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await page.goto("/blog/pokerfriends");
+      const body = (await page.locator("article .body").boundingBox())!;
+      for (const clip of await page.locator(".body video[width][height]").all()) {
+        await clip.scrollIntoViewIfNeeded();
+        const b = (await clip.boundingBox())!;
+        const ratio = Number(await clip.getAttribute("width")) / Number(await clip.getAttribute("height"));
+        expect(Math.abs(b.width / b.height - ratio) / ratio).toBeLessThan(0.02);
+        expect(b.height).toBeLessThanOrEqual(height * 0.7 + 1);
+        expect(b.width).toBeLessThanOrEqual(body.width + 1);
+      }
+    });
+  }
+
+  test("italic-only lines read as captions, and lists and rules are styled", async ({ page }) => {
+    await page.goto("/blog/pokerfriends");
+    const caption = page.locator(".body p:has(> em:only-child)").first();
+    await expect(caption).toHaveCSS("font-size", "15px");
+    await expect(caption).toHaveCSS("text-align", "center");
+    const clip = (await page.locator(".body video").first().boundingBox())!;
+    const cap = (await caption.boundingBox())!;
+    expect(cap.y - (clip.y + clip.height)).toBeLessThan(28);
+    await expect(page.locator(".body p").filter({ hasText: "I play a lot of poker" })).toHaveCSS("font-size", "18px");
+    await expect(page.locator(".body hr")).toHaveCSS("border-top-style", "solid");
+    await expect(page.locator(".body li + li").first()).toHaveCSS("margin-top", /^10\.8px$/);
   });
 
   test.describe("under reduced motion", () => {

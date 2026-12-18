@@ -10,5 +10,5 @@ export async function feedHtml(post: Post): Promise<string> {
   container ??= AstroContainer.create();
   const { Content } = await render(post);
   const html = await (await container).renderToString(Content);
-  return html.replace(/(\s(?:src|href)=")\/(?!\/)/g, `$1${SITE.url}/`);
+  return html.replace(/(\s(?:src|href|poster)=")\/(?!\/)/g, `$1${SITE.url}/`);
 }
