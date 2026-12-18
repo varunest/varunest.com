@@ -167,3 +167,12 @@ test.describe("a post with clips", () => {
     });
   });
 });
+
+test.describe("the reading progress line", () => {
+  test("shows on a wide screen and is absent on a phone", async ({ page }) => {
+    await page.goto("/blog/pokerfriends");
+    await expect(page.locator(".progress")).toHaveCSS("display", "block");
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(page.locator(".progress")).toHaveCSS("display", "none");
+  });
+});
