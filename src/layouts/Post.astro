@@ -67,10 +67,11 @@ const minutes = readingMinutes(post.body ?? "");
 
 <style>
   /* How far down the post you are: a hairline across the top, driven by scroll in CSS alone. Absent
-     where scroll-driven animation is unsupported, and under reduced motion. */
+     where scroll-driven animation is unsupported, under reduced motion, and on phones, where it sat
+     under the browser's own bar as a stray full-width line. */
   .progress { display: none; }
   @supports (animation-timeline: scroll()) {
-    @media (prefers-reduced-motion: no-preference) {
+    @media (prefers-reduced-motion: no-preference) and (min-width: 721px) {
       .progress {
         display: block; position: fixed; inset: 0 0 auto 0; height: 2px; z-index: 20; background: var(--primary);
         transform-origin: 0 50%; animation: progress-grow linear both; animation-timeline: scroll(root);
