@@ -1,11 +1,30 @@
 [
   {
+    "id": "pokerfriends",
+    "name": "pokerfriends",
+    "kind": "Game · Cloudflare",
+    "years": "2026",
+    "description": "Texas Hold'em on your phone for friends and family, with everyone's face at the table. Play coins only.",
+    "media": {
+      "file": "pokerfriends.png",
+      "alt": "pokerfriends on a phone: a blue poker table with live video tiles at every seat and five cards in the middle",
+      "type": "image"
+    },
+    "href": "https://poker.varunest.com",
+    "linkLabel": "Play it",
+    "featured": true
+  },
+  {
     "id": "paperplane",
     "name": "Paperplane",
     "kind": "Game · three.js",
     "years": "2026",
     "description": "A calm, procedural paper-plane game: carry a love letter across a city on the wind.",
-    "media": { "file": "paperplane.svg", "alt": "A white paper plane flying over a city skyline at sunset", "type": "image" },
+    "media": {
+      "file": "paperplane.svg",
+      "alt": "A white paper plane flying over a city skyline at sunset",
+      "type": "image"
+    },
     "href": "https://paperplane.varunest.com",
     "linkLabel": "Play it",
     "featured": true
@@ -16,7 +35,11 @@
     "kind": "Co-founder & CTO",
     "years": "2016–2020",
     "description": "A video downloader for Android that grew to 50M+ downloads, 3M daily users and 44 languages.",
-    "media": { "file": "videoder.jpg", "alt": "Videoder on a phone and a laptop", "type": "image" },
+    "media": {
+      "file": "videoder.jpg",
+      "alt": "Videoder on a phone and a laptop",
+      "type": "image"
+    },
     "href": "https://web.archive.org/web/20190406035719/https://www.videoder.com/",
     "linkLabel": "Archived site",
     "featured": true
@@ -27,7 +50,11 @@
     "kind": "Open source",
     "years": "2015–2016",
     "description": "Fast photo filters for Android, open-sourced at Zomato from my trial week.",
-    "media": { "file": "/projects/photofilters.webm", "alt": "PhotoFilters applying filters to a photo", "type": "video" },
+    "media": {
+      "file": "/projects/photofilters.webm",
+      "alt": "PhotoFilters applying filters to a photo",
+      "type": "video"
+    },
     "href": "https://github.com/Zomato/AndroidPhotoFilters",
     "linkLabel": "GitHub",
     "repo": "Zomato/AndroidPhotoFilters",
@@ -39,7 +66,12 @@
     "kind": "Open source",
     "years": "2016",
     "description": "An Android button with a little firework, like Twitter's heart.",
-    "media": { "file": "/projects/spark-button.webm", "alt": "Spark Button bursting into sparks when tapped", "type": "video", "fit": "contain" },
+    "media": {
+      "file": "/projects/spark-button.webm",
+      "alt": "Spark Button bursting into sparks when tapped",
+      "type": "video",
+      "fit": "contain"
+    },
     "href": "https://github.com/varunest/sparkbutton",
     "linkLabel": "GitHub",
     "repo": "varunest/sparkbutton",
@@ -51,7 +83,11 @@
     "kind": "Open source",
     "years": "2018",
     "description": "A native Android progress indicator that glows, built from a design by Shashank Sahay.",
-    "media": { "file": "/projects/glowing-loader.webm", "alt": "Glowing Loader animating", "type": "video" },
+    "media": {
+      "file": "/projects/glowing-loader.webm",
+      "alt": "Glowing Loader animating",
+      "type": "video"
+    },
     "href": "https://github.com/varunest/theglowingloader",
     "linkLabel": "GitHub",
     "repo": "varunest/theglowingloader",

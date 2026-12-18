@@ -81,7 +81,7 @@ test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
   test("the carousel is a plain scrolling list of links and the topic page has no flip button", async ({ page }) => {
     await page.goto("/topics");
-    await expect(page.locator("ol.track a.card")).toHaveCount(8);
+    await expect(page.locator("ol.track a.card")).toHaveCount(9);
     await expect(page.locator("button.arrow:visible")).toHaveCount(0);
     await page.goto("/topics/books");
     await expect(page.locator("ol[data-posts] a.post")).toHaveCount(2);

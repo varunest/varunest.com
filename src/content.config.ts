@@ -17,6 +17,8 @@ const posts = defineCollection({
         rating: z.string().optional(),
         /** Artwork posts: the piece, shown as a thumbnail in post lists. */
         image: image().optional(),
+        /** Optional: a ready-made 1200×630 link-preview card, in place of the generated one at /og/blog/<slug>.png. */
+        ogImage: image().optional(),
         /** Artwork posts: e.g. "Digital painting, Procreate". */
         medium: z.string().optional(),
         legacySlug: z.string().optional(),

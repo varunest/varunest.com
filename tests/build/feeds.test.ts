@@ -9,7 +9,7 @@ const oldIds = [
   "https://varunest.com/blog/a-professor's-reminisce-and-crux-of-his-teachings",
 ];
 // Posts published on the new site: their ids are their slugs.
-const newIds = ["paperplane", "videoder", "the-glowing-loader", "spark-button", "android-photo-filters"].map((s) => `https://varunest.com/blog/${s}`);
+const newIds = ["pokerfriends", "paperplane", "videoder", "the-glowing-loader", "spark-button", "android-photo-filters"].map((s) => `https://varunest.com/blog/${s}`);
 const arr = <T,>(v: T | T[]): T[] => (Array.isArray(v) ? v : [v]);
 
 describe("atom.xml", () => {
@@ -21,7 +21,7 @@ describe("atom.xml", () => {
     expect(self["@_href"]).toBe("https://www.varunest.com/atom.xml");
   });
   it("has every post, the old ones with exactly their old ids", () => {
-    expect(entries).toHaveLength(8);
+    expect(entries).toHaveLength(9);
     expect(entries.map((e) => e.id).sort()).toEqual([...oldIds, ...newIds].sort());
   });
   it("links to www post urls and has content, summary, updated", () => {
@@ -45,7 +45,7 @@ describe("rss.xml", () => {
   const channel = parser.parse(readFileSync("dist/rss.xml", "utf8")).rss.channel;
   const items = arr(channel.item) as any[];
   it("has every post, with www links and no trailing slash", () => {
-    expect(items).toHaveLength(8);
+    expect(items).toHaveLength(9);
     for (const i of items) {
       expect(i.link).toMatch(/^https:\/\/www\.varunest\.com\/blog\/[^/]+$/);
       expect(i.link.endsWith("/")).toBe(false);

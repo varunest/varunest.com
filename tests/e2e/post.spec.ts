@@ -27,8 +27,8 @@ test("the end of a post offers its topic neighbours as cards, then the other pos
   const topic = page.getByRole("navigation", { name: "More in Projects" });
   // Older on the left, newer on the right, each with a thumbnail and its number in the topic.
   expect(await topic.locator("a").evaluateAll((as) => as.map((a) => [a.getAttribute("href"), a.querySelector(".meta")!.textContent]))).toEqual([
-    ["/blog/the-glowing-loader", "Post 3 of 5"],
-    ["/blog/paperplane", "Post 5 of 5"],
+    ["/blog/the-glowing-loader", "Post 3 of 6"],
+    ["/blog/paperplane", "Post 5 of 6"],
   ]);
   for (const card of await topic.locator("a").all()) expect(await card.locator("img.thumb, .frame, .tile").count()).toBe(1);
   const [prev, next] = [(await topic.locator("a.prev").boundingBox())!, (await topic.locator("a.next").boundingBox())!];
@@ -71,10 +71,10 @@ test("a post alone in its topic has no topic box and offers the posts either sid
 });
 
 test("the newest and the oldest post say so where the missing link would be", async ({ page }) => {
-  await page.goto("/blog/paperplane");
+  await page.goto("/blog/pokerfriends");
   const dated = page.getByRole("navigation", { name: "Posts by date" });
   await expect(dated.locator("a")).toHaveCount(1);
-  await expect(dated.locator("a[rel=prev]")).toHaveAttribute("href", "/blog/the-last-lecture-review");
+  await expect(dated.locator("a[rel=prev]")).toHaveAttribute("href", "/blog/paperplane");
   await expect(dated.locator("p.end")).toHaveText("This is the newest post");
   await expect(page.locator("article a[rel=next]")).toHaveCount(0);
   await page.goto("/blog/android-photo-filters");
@@ -136,4 +136,34 @@ test.describe("post images", () => {
       else expect(Math.abs(c.x + c.width / 2 - (body.x + body.width / 2))).toBeLessThan(2);
     });
   }
+});
+
+test.describe("a post with clips", () => {
+  test("uses its own link-preview card and plays its clips muted while on screen", async ({ page }) => {
+    await page.goto("/blog/pokerfriends");
+    await expect(page.locator("h1")).toHaveCount(1);
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /^https:\/\/www\.varunest\.com\/_astro\/og-1200x630\.[^/]+\.png$/);
+    const clips = page.locator(".body video[data-autoplay]");
+    await expect(clips).toHaveCount(3);
+    for (const clip of await clips.all()) {
+      await expect(clip).toHaveAttribute("controls", "");
+      await expect(clip).toHaveAttribute("poster", /\/posts\/pokerfriends\/.+-poster\.jpg$/);
+      expect(await clip.getAttribute("aria-label")).toBeTruthy();
+    }
+    const first = clips.first();
+    await first.scrollIntoViewIfNeeded();
+    await expect.poll(() => first.evaluate((v: HTMLVideoElement) => !v.paused && v.muted)).toBe(true);
+    await expect(page.locator(".body")).toContainText("licensed stock footage from Mixkit");
+  });
+
+  test.describe("under reduced motion", () => {
+    test.use({ reducedMotion: "reduce" });
+    test("the clips stay on their posters", async ({ page }) => {
+      await page.goto("/blog/pokerfriends");
+      const first = page.locator(".body video[data-autoplay]").first();
+      await first.scrollIntoViewIfNeeded();
+      await page.waitForTimeout(500);
+      expect(await first.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
+    });
+  });
 });

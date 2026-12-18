@@ -6,7 +6,7 @@ test.describe("blog archive", () => {
     await expect(page.locator("h1")).toHaveText("All posts");
     await expect(page.getByText("8 posts", { exact: true })).toBeVisible();
     await expect(page.locator("section[data-year-group] h2")).toHaveText(["2026", "2022", "2021", "2020", "2018", "2016"]);
-    await expect(page.locator("a.post")).toHaveCount(8);
+    await expect(page.locator("a.post")).toHaveCount(9);
   });
 
   test("topic chips link to topic pages for topics with posts", async ({ page }) => {
@@ -26,7 +26,7 @@ test.describe("blog archive", () => {
     await expect(page.getByText("8 posts", { exact: true })).toBeVisible();
     await books.click();
     await expect(books).toHaveAttribute("aria-pressed", "false");
-    await expect(page.locator("a.post:visible")).toHaveCount(8);
+    await expect(page.locator("a.post:visible")).toHaveCount(9);
     await expect(page.locator("section[data-year-group]:visible")).toHaveCount(6);
   });
 
