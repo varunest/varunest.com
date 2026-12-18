@@ -69,7 +69,7 @@ test.describe("home", () => {
       await page.goto("/");
       await expect(page.locator("h1")).toBeVisible();
       await expect(page.locator("a.feature")).toBeVisible();
-      await expect(page.locator("#recent a.card")).toHaveCount(7);
+      await expect(page.locator("#recent a.card")).toHaveCount(8);
       for (const card of await page.locator("#recent a.card").all()) await expect(card).toBeVisible();
     });
   });
