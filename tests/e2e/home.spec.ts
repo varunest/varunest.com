@@ -29,12 +29,12 @@ test.describe("home", () => {
     await expect(latest.getByRole("heading", { name: "Latest", level: 2 })).toBeVisible();
     const feature = latest.locator("a.feature");
     await expect(feature).toHaveCount(1);
-    await expect(feature).toHaveAttribute("href", "/blog/paperplane");
-    await expect(feature.locator("h3")).toContainText("Paperplane");
+    await expect(feature).toHaveAttribute("href", "/blog/pokerfriends");
+    await expect(feature.locator("h3")).toContainText("I built a poker game");
     await expect(feature.locator(".meta b")).toHaveText("Projects");
     await expect(feature.locator(".media img")).toHaveCount(1);
     await expect(feature.locator(".media img")).toHaveAttribute("alt", "");
-    await expect(latest.locator('a[href="/topics/projects"]')).toHaveText("Post 5 of 5 in Projects →");
+    await expect(latest.locator('a[href="/topics/projects"]')).toHaveText("Post 6 of 6 in Projects →");
   });
 
   test("recent posts are cards with a thumbnail and topic, newest first, without the featured one", async ({ page }) => {
@@ -43,6 +43,7 @@ test.describe("home", () => {
     await expect(recent.getByRole("heading", { name: "Recent posts", level: 2 })).toBeVisible();
     const cards = recent.locator("ul.grid > li > a.card");
     expect(await cards.evaluateAll((as) => as.map((a) => a.getAttribute("href")))).toEqual([
+      "/blog/paperplane",
       "/blog/the-last-lecture-review",
       "/blog/jrd-tata-biography-beyond-the-last-blue-mountain",
       "/blog/organizing-budget-and-systematic-investment-planning",
@@ -52,8 +53,8 @@ test.describe("home", () => {
       "/blog/android-photo-filters",
     ]);
     for (const card of await cards.all()) expect(await card.locator("img.thumb, .frame, .tile").count()).toBe(1);
-    expect(await cards.locator(".kicker").allTextContents()).toEqual(["Books", "Books", "Money", "Projects", "Projects", "Projects", "Projects"]);
-    await expect(recent.locator('a[href="/blog"]')).toHaveText("All 8 posts →");
+    expect(await cards.locator(".kicker").allTextContents()).toEqual(["Projects", "Books", "Books", "Money", "Projects", "Projects", "Projects", "Projects"]);
+    await expect(recent.locator('a[href="/blog"]')).toHaveText("All 9 posts →");
   });
 
   test("home has no projects section", async ({ page }) => {
@@ -68,7 +69,7 @@ test.describe("home", () => {
       await page.goto("/");
       await expect(page.locator("h1")).toBeVisible();
       await expect(page.locator("a.feature")).toBeVisible();
-      await expect(page.locator("#recent a.card")).toHaveCount(7);
+      await expect(page.locator("#recent a.card")).toHaveCount(8);
       for (const card of await page.locator("#recent a.card").all()) await expect(card).toBeVisible();
     });
   });
@@ -106,7 +107,7 @@ test.describe("home", () => {
       }));
       expect(overflow).toEqual({ doc: 0, main: 0 });
       const boxes = await page.locator("a.feature, #recent a.card").evaluateAll((els) => els.map((e) => e.getBoundingClientRect()).map((r) => ({ x: Math.round(r.x), w: Math.round(r.width) })));
-      expect(boxes).toHaveLength(8);
+      expect(boxes).toHaveLength(9);
       for (const b of boxes) expect(b).toEqual(boxes[0]);
     });
   });

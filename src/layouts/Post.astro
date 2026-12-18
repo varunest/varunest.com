@@ -16,7 +16,7 @@ const { post, around = { topicPosts: [] } } = Astro.props;
 const { title, date, rating, tags, summary } = post.data;
 const topic = postTopic(post);
 const url = SITE.url + postUrl(post);
-const image = ogImagePath.post(post.id);
+const image = post.data.ogImage?.src ?? ogImagePath.post(post.id);
 const jsonLd = [
   blogPostingLd(post, url, SITE.url + image),
   breadcrumbLd([
@@ -49,6 +49,22 @@ const minutes = readingMinutes(post.body ?? "");
   </article>
 </Base>
 
+{/* Clips marked data-autoplay play while on screen, unless the reader prefers reduced motion; then
+    they stay on their poster with controls. Without script they are ordinary videos with controls. */}
+<script>
+  const clips = document.querySelectorAll<HTMLVideoElement>(".body video[data-autoplay]");
+  if (clips.length && !matchMedia("(prefers-reduced-motion: reduce)").matches && "IntersectionObserver" in window) {
+    const seen = new IntersectionObserver((entries) => {
+      for (const { target, isIntersecting } of entries) {
+        const clip = target as HTMLVideoElement;
+        if (isIntersecting) clip.play().catch(() => {});
+        else clip.pause();
+      }
+    }, { threshold: 0.5 });
+    clips.forEach((clip) => { clip.muted = true; seen.observe(clip); });
+  }
+</script>
+
 <style>
   /* How far down the post you are: a hairline across the top, driven by scroll in CSS alone. Absent
      where scroll-driven animation is unsupported, and under reduced motion. */
@@ -80,6 +96,8 @@ const minutes = readingMinutes(post.body ?? "");
   .body :global(h2), .body :global(h3) { font-family: var(--head); margin-top: 1.8em; line-height: 1.2; clear: both; }
   /* Images stand on their own line, centred, never wider than the text column. */
   .body :global(img), .body :global(video) { display: block; max-width: 100%; height: auto; margin: 1.6em auto; border-radius: 14px; border: 1px solid var(--hair); box-shadow: var(--shadow); }
+  /* A tall image (a phone screenshot) keeps its shape and fits most of a screen. */
+  .body :global(img) { width: auto; max-height: 80vh; }
   /* A clip is small and often tall: it keeps its own size, up to most of a screen. */
   .body :global(video) { max-height: 70vh; background: var(--card); }
   /* A review opens with the book's cover: beside the text on a wide screen, centred above it on a phone. */

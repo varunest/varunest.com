@@ -21,7 +21,7 @@ test.describe("/about", () => {
 
   test("external project links open in a new tab, like Home's", async ({ page }) => {
     const rows = page.locator(".projects a.row");
-    await expect(rows).toHaveCount(5);
+    await expect(rows).toHaveCount(6);
     for (const row of await rows.all()) {
       if (/^https?:/.test((await row.getAttribute("href")) ?? "")) {
         await expect(row).toHaveAttribute("target", "_blank");

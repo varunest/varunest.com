@@ -38,6 +38,7 @@ describe("sitemap", () => {
         "/blog/jrd-tata-biography-beyond-the-last-blue-mountain",
         "/blog/organizing-budget-and-systematic-investment-planning",
         "/blog/the-last-lecture-review",
+        "/blog/pokerfriends",
         "/blog/paperplane",
         "/blog/videoder",
         "/blog/the-glowing-loader",
