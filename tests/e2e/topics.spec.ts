@@ -5,7 +5,7 @@ test("topics index shows a numbered carousel per topic with count, date range an
   await expect(page.locator("h1")).toHaveText("Topics");
   await expect(page.locator(".dek").first()).toHaveText("Newest first in each topic.");
   // The topic with the newest post comes first.
-  await expect(page.locator("section.topic h2")).toHaveText(["Projects", "Books", "Money"]);
+  await expect(page.locator("section.topic h2")).toHaveText(["Home lab", "Projects", "Books", "Money"]);
   const books = page.locator("section.topic", { has: page.getByRole("heading", { name: "Books" }) });
   await expect(books.locator(".topic-desc")).toHaveText("Thoughts about the books I've read.");
   await expect(books.locator(".topic-meta")).toHaveText("2 posts · 2022");
@@ -81,7 +81,7 @@ test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
   test("the carousel is a plain scrolling list of links and the topic page has no flip button", async ({ page }) => {
     await page.goto("/topics");
-    await expect(page.locator("ol.track a.card")).toHaveCount(9);
+    await expect(page.locator("ol.track a.card")).toHaveCount(10);
     await expect(page.locator("button.arrow:visible")).toHaveCount(0);
     await page.goto("/topics/books");
     await expect(page.locator("ol[data-posts] a.post")).toHaveCount(2);

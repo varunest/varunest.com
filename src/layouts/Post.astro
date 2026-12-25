@@ -118,6 +118,10 @@ const minutes = readingMinutes(post.body ?? "");
   .body :global(img), .body :global(video) { display: block; max-width: 100%; height: auto; margin: 1.6em auto; border-radius: 14px; border: 1px solid var(--hair); box-shadow: var(--shadow); }
   /* A tall image (a phone screenshot) keeps its shape and fits most of a screen. */
   .body :global(img) { width: auto; max-height: 80vh; }
+  /* The same box, known before the file arrives, so the text does not jump when it does
+     (the 2px is the border). Browsers
+     without typed attr() drop this line and size the image once it loads. */
+  .body:not(.review) :global(img[width][height]) { width: min(100%, attr(width px) + 2px, (80vh - 2px) * attr(width type(<number>)) / attr(height type(<number>)) + 2px); }
   /* A clip is small and often tall: it keeps its own size, up to most of a screen. */
   .body :global(video) { max-height: 70vh; background: var(--card); }
   /* A clip with width and height keeps their shape, so the poster fills the box with no bars: its
@@ -139,11 +143,13 @@ const minutes = readingMinutes(post.body ?? "");
   .body :global(blockquote) { margin: 1.2em 0; padding: 0 0 0 16px; border-left: 3px solid var(--pop2); color: var(--soft); }
   .body :global(pre) { padding: 16px 18px; border-radius: 14px; overflow-x: auto; background: var(--glass); border: 1px solid var(--hair); font-size: 14.5px; line-height: 1.6; }
   .body :global(code) { font-size: 0.9em; }
+  .body :global(pre code) { font-size: inherit; }
   .body :global(:not(pre) > code) { padding: 0.15em 0.4em; border-radius: 6px; background: var(--glass); }
   .tags { display: flex; gap: 12px; flex-wrap: wrap; color: var(--soft); font-size: 15px; margin-top: 32px; }
 
   @media (max-width: 600px) {
     .dek { font-size: 19px; }
+    .body :global(pre) { font-size: 13px; }
     .body.review :global(> p:first-child > img:first-child) { float: none; width: 200px; margin: 0 auto 1.4em; }
   }
 </style>

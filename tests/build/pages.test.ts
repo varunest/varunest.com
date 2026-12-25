@@ -24,8 +24,8 @@ describe("routes", () => {
     expect(existsSync(`dist/blog/${slug}.html`)).toBe(true);
   });
   it("builds a page for each topic with posts and none for empty topics", () => {
-    for (const t of ["books", "money"]) expect(existsSync(`dist/topics/${t}.html`), t).toBe(true);
-    for (const t of ["home-lab", "life"]) expect(existsSync(`dist/topics/${t}.html`), t).toBe(false);
+    for (const t of ["books", "money", "home-lab"]) expect(existsSync(`dist/topics/${t}.html`), t).toBe(true);
+    for (const t of ["life"]) expect(existsSync(`dist/topics/${t}.html`), t).toBe(false);
   });
   it("builds nothing under the old rooms or tags", () => {
     for (const d of ["library", "workshop", "studio", "vault", "server-closet", "living-room", "tag", "lab"]) {
