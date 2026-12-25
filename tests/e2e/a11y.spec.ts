@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
-const pages = ["/", "/about", "/blog", "/topics", "/topics/books", "/blog/the-last-lecture-review", "/blog/organizing-budget-and-systematic-investment-planning", "/404"];
+const pages = ["/", "/about", "/blog", "/topics", "/topics/books", "/blog/the-last-lecture-review", "/blog/home-lab-claude-code", "/blog/organizing-budget-and-systematic-investment-planning", "/404"];
 
 for (const theme of ["light", "dark"] as const) {
   test.describe(`${theme} theme`, () => {

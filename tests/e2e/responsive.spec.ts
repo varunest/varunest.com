@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 
-const pages = ["/", "/about", "/blog", "/topics", "/topics/books", "/topics/projects", "/blog/the-last-lecture-review", "/blog/android-photo-filters"];
+const pages = ["/", "/about", "/blog", "/topics", "/topics/books", "/topics/projects", "/blog/the-last-lecture-review", "/blog/home-lab-claude-code", "/blog/android-photo-filters"];
 
 test.use({ viewport: { width: 320, height: 640 } });
 

@@ -71,10 +71,10 @@ test("a post alone in its topic has no topic box and offers the posts either sid
 });
 
 test("the newest and the oldest post say so where the missing link would be", async ({ page }) => {
-  await page.goto("/blog/pokerfriends");
+  await page.goto("/blog/home-lab-claude-code");
   const dated = page.getByRole("navigation", { name: "Posts by date" });
   await expect(dated.locator("a")).toHaveCount(1);
-  await expect(dated.locator("a[rel=prev]")).toHaveAttribute("href", "/blog/paperplane");
+  await expect(dated.locator("a[rel=prev]")).toHaveAttribute("href", "/blog/pokerfriends");
   await expect(dated.locator("p.end")).toHaveText("This is the newest post");
   await expect(page.locator("article a[rel=next]")).toHaveCount(0);
   await page.goto("/blog/android-photo-filters");
@@ -246,5 +246,43 @@ test.describe("the reading progress line", () => {
     await expect(page.locator(".progress")).toHaveCSS("display", "block");
     await page.setViewportSize({ width: 390, height: 844 });
     await expect(page.locator(".progress")).toHaveCSS("display", "none");
+  });
+});
+
+test.describe("the home lab post", () => {
+  for (const width of [1280, 390]) {
+    test(`at ${width}px every image has its full box before its file arrives`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 844 });
+      // Never answered, so the images stay loading; an aborted one would show its alt text instead.
+      await page.route(/\.webp$/, () => {});
+      await page.goto("/blog/home-lab-claude-code", { waitUntil: "domcontentloaded" });
+      const boxes = await page.locator("article .body img").evaluateAll((els) => els.map((e) => ({ loaded: (e as HTMLImageElement).naturalWidth, w: e.getBoundingClientRect().width, h: e.getBoundingClientRect().height, column: e.closest(".body")!.clientWidth })));
+      expect(boxes).toHaveLength(4);
+      for (const { loaded, w, h, column } of boxes) {
+        expect(loaded).toBe(0);
+        expect(w).toBeGreaterThan(column * 0.9);
+        expect(Math.abs(w / h - 16 / 9)).toBeLessThan(0.05);
+      }
+    });
+  }
+
+  test("a tall image still fills 80% of the screen's height, border included", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 844 });
+    await page.goto("/blog/pokerfriends");
+    const tall = page.locator('article .body img[src*="-phone"]');
+    await expect(tall).toHaveCount(2);
+    for (const img of await tall.all()) {
+      await img.scrollIntoViewIfNeeded();
+      await expect.poll(() => img.evaluate((e: HTMLImageElement) => e.naturalWidth)).toBeGreaterThan(0);
+      expect(Math.abs((await img.boundingBox())!.height - 844 * 0.8)).toBeLessThan(0.5);
+    }
+  });
+
+  test("code in a block is the block's size, not shrunk twice", async ({ page }) => {
+    await page.goto("/blog/home-lab-claude-code");
+    await expect(page.locator("article pre code")).toHaveCSS("font-size", "14.5px");
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(page.locator("article pre code")).toHaveCSS("font-size", "13px");
+    expect(await page.locator("article pre").evaluate((p) => p.scrollWidth - p.clientWidth)).toBeLessThanOrEqual(0);
   });
 });
