@@ -17,6 +17,8 @@ npm run test:gpu     # the nav lens, on a machine with a GPU
 
 Run the first three test commands before proposing a merge, and `npm run test:gpu` after any change to the lens (see `docs/glass-lens.md`).
 
+CI (`.github/workflows/ci.yml`) runs the same suites, the Worker suite and Lighthouse on every pull request. `.github/workflows/weekly.yml` checks the live site every Monday (pages, feeds, redirects, production Lighthouse, external links) and opens an issue when it fails. Dependabot opens grouped update PRs monthly.
+
 ## Standing rules
 
 - **No invented biography.** Nothing about Varun's career, employers or opinions is written from guesswork. Facts come from `src/data/profile.ts`, `src/content/about.md`, or Varun in the conversation. The current role is shown as "Staff Engineer at Uber" and nothing more until he supplies more.
@@ -29,6 +31,7 @@ Run the first three test commands before proposing a merge, and `npm run test:gp
 - **Design tokens only.** Fonts through `--head`/`--body`, colours through the palette in `src/styles/tokens.css`. Changing a typeface touches five files; `.claude/agents/calligraphy-expert.md` lists them.
 - **Budgets on home:** eager JS ≤ 20 KB gzip, total first-party JS ≤ 180 KB gzip. Lighthouse mobile: Performance ≥ 90, Accessibility 100, SEO 100.
 - One `h1` per page; every image has alt text.
+- **Nothing is published below the editorial gate in `docs/style-guide.md`.** Any article Varun did not type himself goes through `/review-post`; the review report goes in the PR.
 
 ## Where things live
 
@@ -47,6 +50,10 @@ Run the first three test commands before proposing a merge, and `npm run test:gp
 | WebGL lens | `src/components/liquid-glass/` (vendored), `src/components/glass/`; how it works: `docs/glass-lens.md` |
 | SEO | `src/lib/seo.ts`, `src/components/JsonLd.astro`, `src/pages/og/` |
 | Redirects | `public/_redirects` |
+| CI, Dependabot, Lighthouse thresholds | `.github/`, `.lighthouserc.json` |
+| Voice, anti-slop checklist, publish gate | `docs/style-guide.md` |
+| Handoffs, order of work, report format, known test failures | `docs/handoff.md` |
+| Open follow-ups | `docs/follow-ups.md` |
 | In-page editor | `worker/index.ts` (sign-in and save endpoints under `/api/edit/`), `src/components/edit/editor.ts` (loaded only when signed in; gate in `src/layouts/Base.astro`), `src/lib/edit-file.ts`; setup and safety rules: `docs/editing.md` |
 
 ## Agents
@@ -55,16 +62,20 @@ Profiles are in `.claude/agents/`. Give each job to the agent that owns the file
 
 | Job | Agent | Owns |
 |---|---|---|
-| Pages, layouts, routing, redirects, feeds, build and tooling, docs | `site-builder` | `src/pages/` (except `og/`), `src/layouts/`, `src/components/` (except `liquid-glass/`, `glass/`, `JsonLd.astro`), `src/lib/` (except `seo.ts`, `topics.ts`), `src/content.config.ts`, `scripts/`, `worker/`, `public/_redirects`, `astro.config.mjs`, `package.json` (except font packages), `tsconfig.json`, `wrangler.jsonc`, `README.md`, `CLAUDE.md`, `docs/` (except `glass-lens.md`), `.claude/` |
+| Pages, layouts, routing, redirects, feeds, build and tooling, docs | `site-builder` | `src/pages/` (except `og/`), `src/layouts/`, `src/components/` (except `liquid-glass/`, `glass/`, `JsonLd.astro`), `src/lib/` (except `seo.ts`, `topics.ts`), `src/content.config.ts`, `scripts/`, `worker/`, `public/_redirects`, `astro.config.mjs`, `package.json` (except font packages), `tsconfig.json`, `wrangler.jsonc`, `README.md`, `CLAUDE.md`, `docs/` (except `glass-lens.md`), `.claude/`, `.github/`, `.lighthouserc.json` |
 | Look, colour, glass, the lens, animation, effect performance | `glass-designer` | `src/styles/` (except the font tokens, fallbacks, imports and type scale), `src/components/liquid-glass/`, `src/components/glass/`, `docs/glass-lens.md` |
 | Typefaces and the type scale | `calligraphy-expert` | Font tokens and fallbacks in `src/styles/tokens.css`, font imports and type scale in `src/styles/global.css`, font packages in `package.json`; asks `site-builder` for the `Base.astro` preloads and `seo-auditor` for the social-image fonts |
 | Posts, projects, topics, profile text | `content-editor` | `src/content/`, `src/data/`, `src/lib/topics.ts`, `src/assets/`, `public/projects/`, `public/images/`, `public/resume.pdf` |
 | Metadata, structured data, social images, sitemap, Lighthouse | `seo-auditor` | `src/lib/seo.ts`, `src/components/JsonLd.astro`, `src/pages/og/`, `public/robots.txt`, favicons, manifest and `og.png` in `public/` |
 | Reviewing pages for hierarchy and motion; specifying animation and new UI (does not edit) | `ux-designer` | nothing; hands specs to `glass-designer` and `site-builder` |
+| Editorial review of every post, the About text and any handed-over article: structure, headline, voice, slop, fact check (does not edit) | `editor-in-chief` | nothing; hands edits to `content-editor` and questions for Varun to the main session |
+| Security review of the editor, `wrangler.jsonc`, CI workflows and secret handling (does not edit) | `security-reviewer` | nothing; hands findings to `site-builder` |
 | Tests, accessibility, budgets, reviewing any change | `qa-reviewer` | `tests/`, `playwright*.config.ts`, `vitest.config.ts` |
 
 Tests: every agent writes or updates the tests for its own change (even though the files are under `tests/`) and names them in its report; `qa-reviewer` reviews them.
 
-Agents that edit different files can run in parallel, each in its own worktree. Two agents never edit the same file at once.
+Work handed over from another session or a folder goes through intake in `docs/handoff.md` (`/handoff`). Every agent ends with the report in `docs/handoff.md` and records follow-ups in `docs/follow-ups.md` (agents that edit nothing list them in the report, and the main session adds the rows). A red test not on the known-failures list there blocks.
 
-Read `docs/workflow.md` before a maintenance job; it has a checklist for each. Shortcuts: `/new-post`, `/new-topic`, `/add-project`, `/site-check`.
+Read-only reviewers run in parallel. Agents that edit different files can run in parallel, each in its own worktree. Two agents never edit the same file at once. `qa-reviewer` is always last.
+
+Read `docs/workflow.md` before a maintenance job; it has a checklist for each. Shortcuts: `/new-post`, `/review-post`, `/handoff`, `/post-launch`, `/new-topic`, `/add-project`, `/site-check`.

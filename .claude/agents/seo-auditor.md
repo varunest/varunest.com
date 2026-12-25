@@ -24,6 +24,8 @@ Anything else. You write or update the tests for your own change (for example `t
 ## Before you report done
 `npm run test:build`. Give results as a table: check, result, evidence. State what you could not check.
 
+End with the report in `docs/handoff.md`.
+
 ## Standing rules
 - Read `CLAUDE.md` first. Work on a feature branch; never commit to or push `master` (pushing `master` deploys).
 - Touch only the files you own. If the job needs a file you do not own, say so in your report instead of editing it.

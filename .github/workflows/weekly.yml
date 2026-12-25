@@ -1,0 +1,150 @@
+# Weekly check of the live site: pages and feeds answer, redirects hold, Lighthouse on production,
+# and external links in posts and projects. On failure it opens (or comments on) one issue.
+# The monthly health check (docs/workflow.md) reads these results.
+name: Weekly site check
+
+on:
+  schedule:
+    - cron: "17 14 * * 1" # Mondays 14:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  SITE: https://www.varunest.com
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Pages and feeds answer 200
+        run: |
+          fail=0
+          for path in / /about /blog /topics /rss.xml /atom.xml /sitemap-index.xml /robots.txt /blog/the-last-lecture-review; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --retry 2 "$SITE$path")
+            echo "$code $path"
+            [ "$code" = "200" ] || fail=1
+          done
+          exit $fail
+
+      - name: A legacy URL is one 301 to its post
+        # From public/_redirects: /library/the-last-lecture-review -> /blog/the-last-lecture-review
+        run: |
+          read -r code location < <(curl -s -o /dev/null -w '%{http_code} %{redirect_url}\n' "$SITE/library/the-last-lecture-review")
+          echo "$code $location"
+          [ "$code" = "301" ] && [ "$location" = "$SITE/blog/the-last-lecture-review" ] || exit 1
+          final=$(curl -s -o /dev/null -w '%{http_code}' "$location")
+          echo "$final $location"
+          [ "$final" = "200" ]
+
+      - name: The apex domain is one 301 to www
+        run: |
+          read -r code location < <(curl -s -o /dev/null -w '%{http_code} %{redirect_url}\n' "https://varunest.com/about")
+          echo "$code $location"
+          [ "$code" = "301" ] && [ "$location" = "$SITE/about" ]
+
+      - name: An unknown path is a 404
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' "$SITE/weekly-check-no-such-page-$GITHUB_RUN_ID")
+          echo "$code"
+          [ "$code" = "404" ]
+
+  lighthouse-prod:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      # Checked out only to install the @lhci/cli version pinned in package.json.
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: npm
+
+      - run: npm ci
+
+      - name: Write the production Lighthouse config
+        run: |
+          cat > "$RUNNER_TEMP/lhci-prod.json" <<EOF
+          {
+            "ci": {
+              "collect": {
+                "url": ["$SITE/", "$SITE/about", "$SITE/blog/the-last-lecture-review"],
+                "numberOfRuns": 3,
+                "settings": { "formFactor": "mobile", "chromeFlags": "--no-sandbox" }
+              },
+              "assert": {
+                "assertions": {
+                  "categories:performance": ["error", { "minScore": 0.9, "aggregationMethod": "median-run" }],
+                  "categories:accessibility": ["error", { "minScore": 1 }],
+                  "categories:seo": ["error", { "minScore": 1 }]
+                }
+              },
+              "upload": { "target": "filesystem", "outputDir": ".lighthouseci" }
+            }
+          }
+          EOF
+
+      # @lhci/cli is pinned in package.json. Uses the Google Chrome preinstalled on the runner.
+      - run: npx lhci autorun --config="$RUNNER_TEMP/lhci-prod.json"
+
+      - name: Upload Lighthouse reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: lighthouse-prod
+          path: .lighthouseci/
+          retention-days: 30
+
+  links:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # External links only (http and https). Internal pages are checked by the build tests.
+      - uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          fail: true
+          args: >-
+            --no-progress
+            --scheme https --scheme http
+            --root-dir ${{ github.workspace }}/public
+            --max-retries 3
+            --retry-wait-time 10
+            --accept '200..=299,403,429'
+            --exclude 'linkedin\.com'
+            --exclude '(^|\.|//)(x|twitter)\.com'
+            --exclude '/api/'
+            'src/content/**/*.md'
+            'src/data/*.json'
+
+  report:
+    needs: [smoke, lighthouse-prod, links]
+    if: failure()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Open or comment on the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title="Weekly site check failed"
+          body="The weekly site check failed on $(date -u +%Y-%m-%d): $RUN_URL"
+          num=$(gh issue list --repo "$REPO" --state open --search "in:title \"$title\"" --json number,title \
+            --jq "map(select(.title == \"$title\")) | .[0].number // empty")
+          if [ -n "$num" ]; then
+            gh issue comment "$num" --repo "$REPO" --body "$body"
+          else
+            gh issue create --repo "$REPO" --title "$title" --body "$body"
+          fi

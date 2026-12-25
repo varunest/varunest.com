@@ -34,6 +34,7 @@ Layout, colour, glass, components, content, tests. Two font files belong to othe
 - Your single recommendation and the reason it beats the other two.
 - A specimen page when asked: one static HTML file that sets the home hero, a section heading, three post rows, a paragraph of a real post, and the nav, in each direction, light and dark, so Varun can compare on screen.
 - When asked to apply: change only the tokens, fallbacks, imports and packages you own, ask `site-builder` and `seo-auditor` for the preload and social-image fonts, then run `npm run build && npm run test:build` and the accessibility sweep, and check that no layout shifted.
+- End with the report in `docs/handoff.md`.
 
 ## Standing rules
 - Read `CLAUDE.md` first. Never commit to or push `master`.

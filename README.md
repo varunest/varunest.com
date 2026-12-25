@@ -27,6 +27,14 @@ npm run test:gpu                                  # the nav lens, on a machine w
 
 `npm test` runs `vitest` unit tests, a build, `vitest` build tests (feeds, pages, SEO metadata and structured data, sitemap, the `_redirects` file, drafts, scaffold, JS budget on the home page), `npm run test:drafts` (copies a draft fixture into the posts, builds into a temporary folder, removes the copy, and checks the draft appears nowhere in the output), and the Playwright suite in `tests/e2e` (including an axe accessibility sweep in light and dark). The redirect and Giscus suites use their own configs and are not part of `npm test`, so run all three before merging. The default Playwright run cannot draw the WebGL lens; after changing it, run `npm run test:gpu` on a machine with a GPU (see [docs/glass-lens.md](docs/glass-lens.md)).
 
+### CI and the weekly check
+
+- **Every pull request** (and every push to `master`) runs [`.github/workflows/ci.yml`](.github/workflows/ci.yml): unit tests, build, build tests, drafts, the main Playwright suite and the comments suite; the redirect and Worker suite through wrangler; and Lighthouse (mobile) on home, About, All posts and one post, with thresholds in [`.lighthouserc.json`](.lighthouserc.json). Accessibility and SEO below 100 fail the run. Performance below 90 only warns there, because the local preview server does not compress; production enforces it.
+- **Every Monday** [`.github/workflows/weekly.yml`](.github/workflows/weekly.yml) checks the live site: pages, feeds, sitemap and robots answer 200, a legacy URL is one 301, the apex redirects to `www`, unknown paths are 404s, Lighthouse on production (Performance 90, Accessibility and SEO 100), and the external links in posts and projects. A failure opens or comments on one issue, "Weekly site check failed". It can also be run by hand from the Actions tab.
+- **Dependabot** ([`.github/dependabot.yml`](.github/dependabot.yml)) opens grouped npm and Actions updates once a month. Major React updates are ignored (the lens is vendored against it).
+
+Known test failures that are environmental, and the report every agent ends with, are in [docs/handoff.md](docs/handoff.md).
+
 ## Writing
 
 ```bash
@@ -35,7 +43,7 @@ npm run dev                                    # preview it, with a "Draft" chip
 npm run build                                  # then set draft: false and fill summary first
 ```
 
-Topics are one line each in `src/lib/topics.ts` (id, name, description); a topic's page appears once a published post uses it. A post need not have a topic (`--topic` is optional). Drafts never reach a build. The steps, every frontmatter field and how to add a topic are in [docs/workflow.md](docs/workflow.md).
+Topics are one line each in `src/lib/topics.ts` (id, name, description); a topic's page appears once a published post uses it. A post need not have a topic (`--topic` is optional). Drafts never reach a build. The steps, every frontmatter field and how to add a topic are in [docs/workflow.md](docs/workflow.md). Before a post is published it meets the editorial gate in [docs/style-guide.md](docs/style-guide.md); an article from anywhere but Varun's own typing goes through `/review-post`. Open follow-ups are in [docs/follow-ups.md](docs/follow-ups.md).
 
 Comments are keyed by `commentsTerm`, which defaults to `blog/<slug>`. Posts that predate the `/blog/` URLs keep their old path in `commentsTerm` so their threads stay attached. Never change a published post's `commentsTerm` or `legacySlug`, and never rename a published slug without adding a redirect.
 
@@ -49,7 +57,7 @@ Edit `src/data/projects.json`, in display order: `id`, `name`, `kind` (e.g. "Ope
 
 ## Deploy
 
-Pushing to `master` triggers Cloudflare Workers Builds: `npm run build`, then `npx wrangler deploy`. `wrangler.jsonc` names the Worker and serves `dist/` as static assets (`auto-trailing-slash`, `404-page`). Other branches get preview URLs. Redirects live in `public/_redirects`, copied into `dist/` at build.
+Pushing to `master` triggers Cloudflare Workers Builds: `npm run build`, then `npx wrangler deploy`. `wrangler.jsonc` names the Worker and serves `dist/` as static assets (`auto-trailing-slash`, `404-page`). Other branches get preview URLs. GitHub Actions only tests; it never deploys. Redirects live in `public/_redirects`, copied into `dist/` at build.
 
 ### Comments (Giscus)
 

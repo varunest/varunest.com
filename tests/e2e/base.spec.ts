@@ -44,7 +44,7 @@ test("the footer garden is decoration under the links and never widens the page"
   await expect(garden).toHaveCSS("pointer-events", "none");
   const [g, links] = [(await garden.boundingBox())!, (await page.locator("footer nav").boundingBox())!];
   expect(g.y).toBeGreaterThanOrEqual(links.y + links.height);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
 });
 
 test("footer links", async ({ page }) => {

@@ -1,0 +1,45 @@
+# Monthly dependency updates, grouped so each month is a handful of pull requests.
+# Every update PR runs CI; upgrades are reviewed like any other change (docs/workflow.md).
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    versioning-strategy: increase
+    open-pull-requests-limit: 5
+    groups:
+      astro:
+        patterns:
+          - "astro"
+          - "@astrojs/*"
+      # Font packages: calligraphy-expert reviews (metrics, file weight, the social-image fonts).
+      fonts:
+        patterns:
+          - "@fontsource/*"
+          - "@fontsource-variable/*"
+      testing:
+        patterns:
+          - "@playwright/test"
+          - "@axe-core/*"
+          - "vitest"
+          - "fast-xml-parser"
+      minor-and-patch:
+        update-types:
+          - minor
+          - patch
+    ignore:
+      # The nav lens (src/components/liquid-glass/) is vendored against this React major.
+      - dependency-name: "react*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@types/react*"
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns:
+          - "*"

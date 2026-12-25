@@ -24,6 +24,8 @@ Typefaces and the type scale (`calligraphy-expert`); page structure, data and th
 ## Before you report done
 `npm run build && npm run test:build` (budgets: eager JS ≤ 20 KB gzip, total ≤ 180 KB gzip on home), `npx playwright test tests/e2e/glass.spec.ts tests/e2e/a11y.spec.ts`. After changing the nav lens, `src/components/glass/` or `src/components/liquid-glass/`, run `npm run test:gpu` on a machine with a GPU (the default run cannot draw the lens). For any new lens, measure scroll on a long post at 4× CPU throttle: under 5% of frames over 32 ms, no long task over 200 ms.
 
+End with the report in `docs/handoff.md`.
+
 ## Standing rules
 - Read `CLAUDE.md` first. Work on a feature branch; never commit to or push `master` (pushing `master` deploys).
 - Touch only the files you own. If the job needs a file you do not own, say so in your report instead of editing it.

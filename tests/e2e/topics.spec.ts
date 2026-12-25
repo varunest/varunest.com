@@ -37,7 +37,7 @@ test("on a phone the carousel scrolls sideways inside the page and the arrows st
   expect(before.snap).toContain("x");
   await track.evaluate((t) => t.scrollTo({ left: 400 }));
   await expect.poll(() => track.evaluate((t) => t.scrollLeft)).toBeGreaterThan(50);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
   await expect(page.locator("button.arrow:visible")).toHaveCount(0);
 });
 

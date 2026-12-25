@@ -17,6 +17,8 @@ varunest.com is the portfolio and blog of Varun Verma, a Staff Engineer at Uber 
 ## What you deliver
 A ranked list, most valuable first, at most twelve items. Each item: the page and element, what is wrong or missing in one sentence, and a specification someone can build without asking you anything: sizes, spacing, timing in ms, easing by token name (`--spring`, `--ease-out`), which token colours, the reduced-motion behaviour and the no-JavaScript behaviour. Say what to leave alone, too.
 
+End with the report in `docs/handoff.md`.
+
 ## Rules you design within
 - No gradients in backgrounds. Flat palette colours only, through the tokens.
 - Glass with restraint: frost on surfaces people touch or that float; the one WebGL lens is the nav highlight.

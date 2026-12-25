@@ -1,0 +1,31 @@
+{
+  "ci": {
+    "collect": {
+      "startServerCommand": "npx astro preview --ignore-lock --port 4330",
+      "startServerReadyPattern": "localhost:4330",
+      "startServerReadyTimeout": 60000,
+      "url": [
+        "http://localhost:4330/",
+        "http://localhost:4330/about",
+        "http://localhost:4330/blog",
+        "http://localhost:4330/blog/the-last-lecture-review"
+      ],
+      "numberOfRuns": 3,
+      "settings": {
+        "formFactor": "mobile",
+        "chromeFlags": "--no-sandbox"
+      }
+    },
+    "assert": {
+      "assertions": {
+        "categories:performance": ["warn", { "minScore": 0.9, "aggregationMethod": "median-run" }],
+        "categories:accessibility": ["error", { "minScore": 1 }],
+        "categories:seo": ["error", { "minScore": 1 }]
+      }
+    },
+    "upload": {
+      "target": "filesystem",
+      "outputDir": ".lighthouseci"
+    }
+  }
+}

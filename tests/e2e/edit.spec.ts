@@ -161,7 +161,7 @@ test.describe("signed in", () => {
     await page.goto("/blog/spark-button");
     await page.getByRole("button", { name: /Edit this page/ }).click();
     await expect(page.getByLabel("Text (Markdown)")).toBeVisible();
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
     const box = (await page.locator(".edit-bar").boundingBox())!;
     expect(box.x).toBeGreaterThanOrEqual(0);
     expect(box.x + box.width).toBeLessThanOrEqual(375);

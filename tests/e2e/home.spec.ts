@@ -105,7 +105,9 @@ test.describe("home", () => {
         doc: document.documentElement.scrollWidth - document.documentElement.clientWidth,
         main: document.querySelector("main")!.scrollWidth - document.querySelector("main")!.clientWidth,
       }));
-      expect(overflow).toEqual({ doc: 0, main: 0 });
+      // ≤ 0, not 0: with classic scrollbars, `scrollbar-gutter: stable` makes the difference negative.
+      expect(overflow.doc).toBeLessThanOrEqual(0);
+      expect(overflow.main).toBeLessThanOrEqual(0);
       const boxes = await page.locator("a.feature, #recent a.card").evaluateAll((els) => els.map((e) => e.getBoundingClientRect()).map((r) => ({ x: Math.round(r.x), w: Math.round(r.width) })));
       expect(boxes).toHaveLength(9);
       for (const b of boxes) expect(b).toEqual(boxes[0]);
