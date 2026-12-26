@@ -256,12 +256,12 @@ test.describe("the home lab post", () => {
       // Never answered, so the images stay loading; an aborted one would show its alt text instead.
       await page.route(/\.webp$/, () => {});
       await page.goto("/blog/home-lab-claude-code", { waitUntil: "domcontentloaded" });
-      const boxes = await page.locator("article .body img").evaluateAll((els) => els.map((e) => ({ loaded: (e as HTMLImageElement).naturalWidth, w: e.getBoundingClientRect().width, h: e.getBoundingClientRect().height, column: e.closest(".body")!.clientWidth })));
-      expect(boxes).toHaveLength(4);
-      for (const { loaded, w, h, column } of boxes) {
+      const boxes = await page.locator("article .body img").evaluateAll((els) => els.map((e) => ({ loaded: (e as HTMLImageElement).naturalWidth, ratio: Number(e.getAttribute("width")) / Number(e.getAttribute("height")), w: e.getBoundingClientRect().width, h: e.getBoundingClientRect().height, column: e.closest(".body")!.clientWidth })));
+      expect(boxes).toHaveLength(5);
+      for (const { loaded, ratio, w, h, column } of boxes) {
         expect(loaded).toBe(0);
         expect(w).toBeGreaterThan(column * 0.9);
-        expect(Math.abs(w / h - 16 / 9)).toBeLessThan(0.05);
+        expect(Math.abs(w / h - ratio)).toBeLessThan(0.05);
       }
     });
   }
