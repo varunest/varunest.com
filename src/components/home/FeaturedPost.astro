@@ -43,10 +43,11 @@ const topic = postTopic(post);
   .feature:hover .go i { translate: 4px 0; }
   .draft { margin-left: 10px; padding: 1px 8px; font-size: 11px; vertical-align: middle; border-style: dashed; }
 
+  @media (max-width: 860px) { .text { padding: 20px 14px; } .meta { column-gap: 10px; } }
   @media (max-width: 760px) {
     .feature { grid-template-columns: 1fr; gap: 0; }
     .text { padding: 18px 10px 14px; }
     .dek { font-size: 17px; }
   }
-  @media (prefers-reduced-motion: reduce) { .feature:hover { translate: none; } .feature:hover .media :global(img) { scale: none; } }
+  @media (prefers-reduced-motion: reduce) { .feature:hover { translate: none; } .feature:hover .media :global(img.thumb), .feature:hover .media :global(.frame img) { scale: none; } .feature:hover .go i { translate: none; } }
 </style>

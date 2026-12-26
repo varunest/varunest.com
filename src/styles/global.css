@@ -247,7 +247,6 @@ a {
   background: transparent;
   color: var(--ink);
   cursor: pointer;
-  font-size: 17px;
   transition: background 0.2s;
 }
 .nav .toggle:hover { background: var(--pill); }

@@ -134,7 +134,7 @@ const lights = Array.from({ length: 14 }, (_, i) => 640 + i * 20).map((x) => ({
     --night: 0;
     --stars-o: 0;
     position: absolute;
-    /* The full window, from inside the centred column (body clips the scrollbar's share of 100vw). */
+    /* The full window, from inside the centred column (`.page` in index.astro clips the scrollbar's share of 100vw). */
     left: calc(50% - 50vw);
     right: auto;
     bottom: 0;

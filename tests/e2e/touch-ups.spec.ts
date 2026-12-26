@@ -111,3 +111,39 @@ test("on a phone a row leads with its text and keeps the summary to two lines", 
   expect([thumb.width, thumb.height]).toEqual([64, 64]);
   expect(summary.height).toBeLessThan(15.5 * 1.6 * 2 + 1);
 });
+
+test("the 404 message is centred", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/404");
+  const off = await page.locator("h1").evaluate((h) => {
+    // Against <body>, whose width leaves out the space kept for the scrollbar.
+    const centre = (el: Element) => { const box = el.getBoundingClientRect(); return box.left + box.width / 2; };
+    return Math.abs(centre(h) - centre(document.body));
+  });
+  expect(off).toBeLessThan(2);
+});
+
+test("with reduced motion, hovering a card moves nothing", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  for (const card of ["a.feature", "#recent a.card"]) {
+    const link = page.locator(card).first();
+    await link.hover();
+    await expect(link).toHaveCSS("translate", "none");
+    await expect(link.locator("img").first()).toHaveCSS("scale", "none");
+  }
+  await page.locator("a.feature").hover();
+  await expect(page.locator("a.feature .go i")).toHaveCSS("translate", "none");
+});
+
+test("on a phone the rail on a topic page runs from the first number to the last", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/topics/projects");
+  const rail = (li: Element) => {
+    const s = getComputedStyle(li, "::after");
+    return { top: parseFloat(s.top), height: parseFloat(s.height) };
+  };
+  const rows = page.locator("li:has(> a.post .no)");
+  expect((await rows.first().evaluate(rail)).top).toBe(14);
+  expect((await rows.last().evaluate(rail)).height).toBe(14);
+});
