@@ -2,7 +2,7 @@
 
 The standard for every image made for varunest.com: post heroes, diagrams, social cards, project thumbnails and any artwork. `art-director` makes assets to it and scores the checklist; `ux-designer` reviews them; the score feeds the "Media and brand" row of the gate in `docs/style-guide.md`. An image that fails the checklist does not ship.
 
-These rules come from the home lab redo (sources in `design/posts/home-lab-claude-code/`). They are provisional until Varun approves those images.
+These rules come from the home lab redo (sources in `design/posts/home-lab-claude-code/`). Varun approved those images on 2026-12-26 (PR #48).
 
 ## When an image is justified
 
