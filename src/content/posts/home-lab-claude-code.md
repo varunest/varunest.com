@@ -4,8 +4,8 @@ topic: home-lab
 date: 2026-12-25
 title: "My home lab runs on pull requests that Claude Code writes"
 summary: "I ask in plain words, Claude Code writes a plan, and nothing big changes until I say yes. Underneath: a Raspberry Pi, a NAS and about 30 Docker stacks."
-image: ../../assets/posts/home-lab/hero-1600x900.png
-ogImage: ../../assets/posts/home-lab/og-1200x630.png
+image: ../../assets/posts/home-lab/hero-1600x900.webp
+ogImage: ../../assets/posts/home-lab/og-1200x630.webp
 tags:
 - home-lab
 - claude-code
@@ -14,7 +14,7 @@ tags:
 - ai-agents
 ---
 
-![Drawing of a small house with a four-bay NAS and a Raspberry Pi on a shelf inside. A branch leaves the line on the ground, carries an approved page past a check mark, then merges back and runs into the house.](../../assets/posts/home-lab/hero-1600x900.png)
+![A dark four-bay NAS on a pale green backdrop, joined by a coral network cable to a Raspberry Pi in front of it.](../../assets/posts/home-lab/hero-1600x900.webp)
 
 Home Assistant, the app that runs my lights, restarted 11 times in about nine days. The culprit was one of my own automations. When one device's connection timed out, it could restart Home Assistant, even if the device had simply dropped off the network. No number of restarts was going to bring it back.
 
@@ -28,7 +28,7 @@ I already had the machines and a good number of the apps when I created that rep
 
 Nearly all the apps on both machines run in Docker. I count them in stacks. A stack is usually one app and its helpers, described in one Compose file, which tells Docker what to run.
 
-![Diagram, What runs where: the NAS runs Immich, Plex, Calibre-Web, Audiobookshelf, Paperless and Homepage. The Raspberry Pi runs Home Assistant and an MCP gateway. Docker, Portainer and Tailscale cover both.](../../assets/posts/home-lab/what-runs-where-2400x1350.png)
+![What runs where. The NAS: Immich, Plex, Paperless-ngx, Calibre-Web, Audiobookshelf and Homepage. The Raspberry Pi: Home Assistant and an MCP gateway. Docker, Portainer and Tailscale run on both.](../../assets/posts/home-lab/what-runs-where-2400x1890.webp)
 
 **The Raspberry Pi** is a Pi 5 with 8&nbsp;GB of memory and an SD card. It runs [Home Assistant](https://www.home-assistant.io) for lights, TV and routines. It also runs a few small services I built so Claude can use my own tools. They're called MCP servers, after the Model Context Protocol, a standard way to connect AI models to tools. They share one gateway. One of them manages YouTube Music playlists.
 
@@ -69,7 +69,7 @@ I built [my poker game](/blog/pokerfriends) with a similar setup, only with fift
 
 A bigger change starts with me asking for something in plain words, from my phone or the laptop. The inspector looks at the machine, and the planner writes its page. Then everything stops and waits for me.
 
-![Diagram, How a change ships: I ask, Claude inspects, Claude plans, then I decide. After a yes come write, verify and review, a pull request, merge, redeploy, checks, and the plan is archived.](../../assets/posts/home-lab/how-a-change-ships-2400x1350.png)
+![How a change ships. I ask, Claude inspects and plans. The plan lists what changes, what data is at risk, how we'll check it and how to roll it back. After I say yes: write, verify, review, pull request, merge, redeploy, check.](../../assets/posts/home-lab/how-a-change-ships-2400x1540.png)
 
 This is my part of the job. I read the plan and say yes, or I change it. The data at risk and the rollback are on the page, so I see both before anything has been touched.
 
@@ -83,7 +83,7 @@ One scheduled job doesn't wait for my yes. Every week, a Claude run looks for be
 
 My phone, laptop, Pi and NAS are on one [Tailscale](https://tailscale.com) network. Apps get private HTTPS names on it. They open at home or away, as long as the device I'm using is on that network.
 
-![Diagram, Private by default: my devices reach my apps through a private network, each at a private address. Separately, a few public things reach the internet through an outbound tunnel opened from inside, each with its own check.](../../assets/posts/home-lab/private-by-default-2400x1350.png)
+![Private by default. My devices reach my apps at private addresses over a private network. A few public things reach the internet through a tunnel opened from inside, each with its own check.](../../assets/posts/home-lab/private-by-default-2400x1290.png)
 
 For admin apps I also use one sign-in with two-factor. When something needs a public web address, it gets its own check on who gets in, and I put it behind a [Cloudflare Tunnel](https://developers.cloudflare.com/tunnel/), which dials out from home.
 
@@ -102,6 +102,10 @@ I added one rule of my own: never replace a name I typed myself.
 ## The dashboard needed a better memory
 
 This fix was smaller. Some cards on my Homepage dashboard took a few seconds to fill in. So now each card shows its last numbers, dimmed, while the live ones load.
+
+![A dark dashboard with system stats for the NAS and the Pi along the top, and cards for Plex, Immich, Calibre-Web, Audiobookshelf and Paperless with a few numbers on each.](../../assets/posts/home-lab/homepage-dashboard-2400x1142.png)
+
+*A trimmed rebuild of my Homepage dashboard, with real numbers from 25 December.*
 
 That worked, except the last numbers were saved in each browser, so a new device still started empty. The second fix keeps one shared copy on the NAS.
 
