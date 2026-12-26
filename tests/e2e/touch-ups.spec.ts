@@ -23,8 +23,7 @@ for (const width of [390, 768, 1280, 1920]) {
 for (const path of ["/", "/blog", "/topics", "/topics/projects", "/about", POST]) {
   test(`${path} sets no label in tracked capitals`, async ({ page }) => {
     await page.goto(path);
-    // `.eyebrow` is set in global.css, not by the components.
-    const bad = await page.locator("main *:not(.eyebrow, .eyebrow *)").evaluateAll((els) => els.filter((e) => {
+    const bad = await page.locator("main *").evaluateAll((els) => els.filter((e) => {
       const cs = getComputedStyle(e);
       return cs.textTransform === "uppercase" || parseFloat(cs.letterSpacing) > 0;
     }).map((e) => e.className || e.tagName));
