@@ -120,13 +120,13 @@ Agent: `glass-designer` for look and motion, `calligraphy-expert` for type, `sit
 
 1. Agree what changes with Varun first; show a mockup or a before/after for anything he will notice. A change to the palette or type also changes the rules for brand assets: update `docs/brand-assets.md` (`art-director`) and re-render the templates in `design/templates/`.
 2. Colours change in the palette in `src/styles/tokens.css` only. Changing a typeface touches five places, all of which must change together:
-   - `src/styles/tokens.css`: `--head` / `--body` and the metric-matched fallback `@font-face` rules;
+   - `src/styles/tokens.css`: `--head` / `--body`, the `@font-face` for Verma Soft and the metric-matched fallback `@font-face` rules;
    - `src/styles/global.css`: the Fontsource `@import`s;
    - `package.json`: the font packages;
    - `src/layouts/Base.astro`: the font preload links;
    - `src/pages/og/[...slug].png.ts`: the font files read for social images.
 
-   Body text is 18px in posts. Font weight target: about 150 KB of font files on home (Geist, Newsreader roman, and Newsreader italic for the hero's one italic word), accepted by Varun on 2026-12-09; about 88 KB on other pages.
+   Body text is 18px in posts. Headings are Verma Soft, the site's own cut of Schibsted Grotesk (`src/assets/fonts/`; source, build and licence in `design/fonts/verma-soft/`); everything else is Schibsted Grotesk. Font weight: about 90 KB of font files on every page: Verma Soft 29 KB, Schibsted Grotesk roman 46 KB, and its 14 KB symbol file for the → in links; a page with italic text adds 49 KB, one with ₹ in the body adds 20 KB.
 3. A new WebGL lens is measured before it ships (see `glass-designer`), and has a frost fallback. After changing the nav lens or anything in `src/components/glass/` or `src/components/liquid-glass/`, run `npm run test:gpu` on a machine with a GPU; the default run cannot draw the lens. See `docs/glass-lens.md`.
 4. `npm test`. The axe sweep must pass in both themes; budgets must hold.
 5. Check every page type in the browser: light and dark, desktop and 375 px, and once with reduced motion.

@@ -6,7 +6,9 @@ import { Resvg } from "@resvg/resvg-js";
 import { getPublishedPosts } from "../../lib/posts";
 
 const require = createRequire(import.meta.url);
-const font = (pkg: string, file: string) => readFileSync(require.resolve(`${pkg}/files/${file}`));
+const schibsted = (weight: 400 | 600) => readFileSync(require.resolve(`@fontsource/schibsted-grotesk/files/schibsted-grotesk-latin-${weight}-normal.woff2`));
+// The same file the pages use. Builds run from the repo root.
+const vermaSoft = () => readFileSync("src/assets/fonts/VermaSoft.woff2");
 
 const BG = "#f1f7f5";
 const INK = "#0f2a2e";
@@ -50,21 +52,22 @@ function titleSize(title: string): number {
 
 export const GET: APIRoute = async ({ props }) => {
   const { title, kicker } = (props as { card: Card }).card;
-  const tree = h("div", { width: 1200, height: 630, flexDirection: "column", justifyContent: "space-between", background: BG, padding: "72px 80px" }, [
+  // No synthesis: Satori would thicken Verma Soft (drawn at 580) to reach 600.
+  const tree = h("div", { width: 1200, height: 630, flexDirection: "column", justifyContent: "space-between", background: BG, padding: "72px 80px", fontSynthesis: "none" }, [
     h("div", { flexDirection: "column", width: 1040, maxWidth: 1040 }, [
       h("div", { width: 96, height: 10, background: TEAL, marginBottom: 36 }),
-      h("div", { fontFamily: "Geist", fontWeight: 600, fontSize: 30, color: TEAL, marginBottom: 28 }, kicker),
-      h("div", { fontFamily: "Newsreader", fontWeight: 600, width: 1040, maxWidth: 1040, fontSize: titleSize(title), lineHeight: 1.1, color: INK }, title),
+      h("div", { fontFamily: "Schibsted Grotesk", fontWeight: 600, fontSize: 30, color: TEAL, marginBottom: 28 }, kicker),
+      h("div", { fontFamily: "Verma Soft", fontWeight: 600, letterSpacing: "-0.03em", width: 1040, maxWidth: 1040, fontSize: titleSize(title), lineHeight: 1.1, textWrap: "balance", color: INK }, title),
     ]),
-    h("div", { position: "absolute", left: 80, bottom: 64, fontFamily: "Geist", fontWeight: 400, fontSize: 30, color: INK }, "varunest.com"),
+    h("div", { position: "absolute", left: 80, bottom: 64, fontFamily: "Schibsted Grotesk", fontWeight: 400, fontSize: 30, color: INK }, "varunest.com"),
   ]);
   const svg = await satori(tree as never, {
     width: 1200,
     height: 630,
     fonts: [
-      { name: "Newsreader", data: font("@fontsource/newsreader", "newsreader-latin-600-normal.woff"), weight: 600, style: "normal" },
-      { name: "Geist", data: font("@fontsource/geist", "geist-latin-400-normal.woff"), weight: 400, style: "normal" },
-      { name: "Geist", data: font("@fontsource/geist", "geist-latin-600-normal.woff"), weight: 600, style: "normal" },
+      { name: "Verma Soft", data: vermaSoft(), weight: 600, style: "normal" },
+      { name: "Schibsted Grotesk", data: schibsted(400), weight: 400, style: "normal" },
+      { name: "Schibsted Grotesk", data: schibsted(600), weight: 600, style: "normal" },
     ],
   });
   const png = new Resvg(svg, { fitTo: { mode: "width", value: 1200 } }).render().asPng();

@@ -45,7 +45,7 @@ CI (`.github/workflows/ci.yml`) runs the same suites, the Worker suite and Light
 | Profile and experience | `src/data/profile.ts`, `src/content/about.md` |
 | Site name, links | `src/lib/site.ts` |
 | Tokens, glass CSS | `src/styles/` |
-| Fonts | `src/styles/tokens.css` (tokens, fallbacks), `src/styles/global.css` (imports), `package.json`, preloads in `src/layouts/Base.astro`, social-image fonts in `src/pages/og/[...slug].png.ts` |
+| Fonts | Headings: Verma Soft, our own cut (`src/assets/fonts/`, source and build in `design/fonts/verma-soft/`). Body: Schibsted Grotesk. `src/styles/tokens.css` (tokens, fallbacks), `src/styles/global.css` (imports), `package.json`, preloads in `src/layouts/Base.astro`, social-image fonts in `src/pages/og/[...slug].png.ts` |
 | Home skyline | `src/components/home/Skyline.astro` (flat palette fills, no gradients; day in light, night in dark) |
 | WebGL lens | `src/components/liquid-glass/` (vendored), `src/components/glass/`; how it works: `docs/glass-lens.md` |
 | SEO | `src/lib/seo.ts`, `src/components/JsonLd.astro`, `src/pages/og/` |
