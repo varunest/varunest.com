@@ -18,6 +18,10 @@ interface Props {
   eager?: boolean;
 }
 const { post, number, width = 280, ratio = 4 / 3, eager = false } = Astro.props;
+// Pictures whose landscape crop keeps the bottom instead of the top. SparkButton's screenshot opens on
+// half a line of text; its lower card is whole. (Squares keep the top, like every other post.)
+const KEEP_BOTTOM = new Set(["spark-button"]);
+const position = KEEP_BOTTOM.has(post.id) && ratio > 1 ? "bottom" : "top";
 const loading = eager ? "eager" : "lazy";
 const mark = number ? pad(number) : (post.data.title.trim()[0] ?? "").toUpperCase();
 const assets = import.meta.glob<ImageMetadata>("../../assets/posts/*", { eager: true, import: "default" });
@@ -32,7 +36,7 @@ const portrait = !!src && src.height > src.width * 1.1;
     <Image src={src} alt="" height={height * 2} loading={loading} />
   </span>
 )}
-{src && !portrait && <Image class="thumb" src={src} alt="" width={width * 2} height={height * 2} fit="cover" position="top" loading={loading} style={`aspect-ratio:${ratio}`} />}
+{src && !portrait && <Image class="thumb" src={src} alt="" width={width * 2} height={height * 2} fit="cover" position={position} loading={loading} style={`aspect-ratio:${ratio};object-position:${position}`} />}
 {!src && (
   <span class="thumb tile" style={`aspect-ratio:${ratio}`} aria-hidden="true">
     <span class="num">{mark}</span>
@@ -40,7 +44,7 @@ const portrait = !!src && src.height > src.width * 1.1;
 )}
 
 <style>
-  .thumb { display: block; width: 100%; height: auto; object-fit: cover; object-position: top; border-radius: 14px; background: var(--card); }
+  .thumb { display: block; width: 100%; height: auto; object-fit: cover; border-radius: 14px; background: var(--card); }
   .frame, .tile { overflow: hidden; background: var(--pill); border: 1px solid var(--hair); container-type: inline-size; }
   .frame { position: relative; }
   /* Shown whole inside the tile; the shadow follows the picture, not its box. */

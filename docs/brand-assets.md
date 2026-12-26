@@ -43,7 +43,7 @@ On `--bg` the values drop slightly (`--soft` 5.9:1, `--primary` 4.8:1); every me
 
 ## Type
 
-- Diagrams are built like the site's own UI: Newsreader for card names, Geist for everything else. Geist 400 for labels, 500 for emphasis; no 600 or 700.
+- Diagrams are built like the site's own UI: Verma Soft (`src/assets/fonts/VermaSoft.woff2`, one weight) for card names, Schibsted Grotesk for everything else. Schibsted Grotesk 400 for labels, 500 for emphasis; no 600 or 700.
 - Text at least 3% of canvas width: 72 px on 2400, 48 px on 1600. Secondary text the same size, told apart by `--soft`. At 375 px a post image shows about 325 px wide, so 72 px on 2400 lands at about 9.8 px.
 - No title inside the image. The caption is the title.
 - Sentence case. As few words as possible: at most 4 words per label, at most 40 words per image.

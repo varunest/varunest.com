@@ -15,7 +15,7 @@ const CSS = `
 .edit-status a { color: var(--primary); }
 .edit-out { flex: none; white-space: nowrap; border: 0; background: none; padding: 6px 10px; font: inherit; color: var(--soft); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 .edit-field { display: block; margin: 0 0 22px; }
-.edit-label { display: block; margin: 0 0 6px; font: 600 12.5px/1.3 var(--body); letter-spacing: 0.08em; text-transform: uppercase; color: var(--soft); }
+.edit-label { display: block; margin: 0 0 6px; font: 600 14px/1.3 var(--body); color: var(--soft); }
 .edit-input { display: block; width: 100%; margin: 0; padding: 10px 14px; border: 1px solid var(--hair); border-radius: 14px; background: var(--glass-strong); color: var(--ink); resize: none; overflow: hidden; }
 .edit-input:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
 .edit-input[data-edit-for=body] { font: 400 16px/1.65 var(--body); min-height: 40vh; tab-size: 2; }

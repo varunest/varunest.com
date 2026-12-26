@@ -101,10 +101,11 @@ test("the highlight rests on the current section and follows the pointer", async
   const slider = page.locator(`${nav} .slider`);
   const box = async (sel: string) => (await page.locator(sel).boundingBox())!;
   await expect(slider).toHaveClass(/\bon\b/);
-  await expect.poll(async () => Math.round((await box(`${nav} .slider`)).x)).toBe(Math.round((await box(`${nav} a[aria-current]`)).x));
+  // The slider sits on whole pixels (offsetLeft) and link widths depend on the font, so allow under a pixel.
+  const gap = async (link: string) => Math.abs((await box(`${nav} .slider`)).x - (await box(link)).x);
+  await expect.poll(() => gap(`${nav} a[aria-current]`)).toBeLessThan(1);
   await page.locator(`${nav} .links a`, { hasText: "About" }).hover();
-  const about = await box(`${nav} .links a:has-text("About")`);
-  await expect.poll(async () => Math.round((await box(`${nav} .slider`)).x)).toBe(Math.round(about.x));
+  await expect.poll(() => gap(`${nav} .links a:has-text("About")`)).toBeLessThan(1);
 });
 
 test("the skip link is first and moves focus to the main content", async ({ page }) => {

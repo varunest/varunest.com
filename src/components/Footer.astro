@@ -16,13 +16,16 @@ const year = new Date().getFullYear();
   {/* The garden from the earlier site: a lawn, two flowers, a sleeping cat, fireflies at night. Decorative. */}
   <div class="garden" aria-hidden="true">
     {/* The lawn stretches to any width; the scene keeps its size so nothing is cropped. */}
+    {/* Rooted behind the lawn, so blades and stems grow out of it wherever its edge falls. */}
+    <svg class="scene" viewBox="0 0 1040 110" width="1040" height="110" focusable="false">
+      <g class="blades"><path d="M80 90v-38M88 90v-46M96 90v-34M700 90v-50M708 90v-58M716 90v-42M940 90v-46M948 90v-38" /></g>
+      <g transform="translate(170 40)"><circle r="9" class="flower a" /><path d="M0 9v36" class="stem" /></g>
+      <g transform="translate(610 28)"><circle r="8" class="flower b" /><path d="M0 8v46" class="stem" /></g>
+    </svg>
     <svg class="lawn" viewBox="0 0 1040 110" preserveAspectRatio="none" focusable="false">
       <path d="M0 70Q120 50 260 66T540 60T820 68T1040 58V110H0Z" class="grass" />
     </svg>
     <svg class="scene" viewBox="0 0 1040 110" width="1040" height="110" focusable="false">
-      <g class="blades"><path d="M80 70v-18M88 70v-26M96 70v-14M700 66v-20M708 66v-28M716 66v-12M940 60v-22M948 60v-14" /></g>
-      <g transform="translate(170 52)"><circle r="9" class="flower a" /><path d="M0 9v18" class="stem" /></g>
-      <g transform="translate(610 50)"><circle r="8" class="flower b" /><path d="M0 8v20" class="stem" /></g>
       <g class="cat" transform="translate(440 32)">
         <ellipse cx="40" cy="38" rx="34" ry="16" class="fur" />
         <circle cx="74" cy="30" r="13" class="fur" />
@@ -39,7 +42,8 @@ const year = new Date().getFullYear();
 </footer>
 
 <style>
-  .site-footer { position: relative; margin-top: 56px; border-top: 1px solid var(--hair); overflow: hidden; }
+  .site-footer { position: relative; margin-top: 56px; overflow: hidden; }
+  @media (max-width: 600px) { .blades { display: none; } }
   .row {
     position: relative;
     z-index: 1;

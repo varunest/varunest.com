@@ -18,7 +18,7 @@ const minutes = readingMinutes(post.body ?? "");
   {thumb && image && <Image class="thumb" src={image} alt="" width={96} height={96} />}
   <span class="text">
     <span class="meta">
-      <time datetime={date.toISOString()}>{formatDate(date)}</time> · {minutes} min{topic && <> · <b>{topic.name}</b></>}
+      <time datetime={date.toISOString()}>{formatDate(date)}</time> · {minutes} min{topic && <><span class="sep"> · </span><b>{topic.name}</b></>}
     </span>
     <h3>{title}{post.data.draft && <span class="chip draft">Draft</span>}<span class="go" aria-hidden="true">→</span></h3>
     {summary && <p>{post.data.summary}</p>}
@@ -40,9 +40,9 @@ const minutes = readingMinutes(post.body ?? "");
   .post + .post::before { content: ""; position: absolute; inset: 0 20px auto; height: 1px; background: var(--hair); transition: opacity 0.2s; }
   .post:hover::before, .post:hover + .post::before { opacity: 0; }
   .has-thumb { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 18px; align-items: start; }
-  .thumb { width: 72px; height: 72px; object-fit: cover; border-radius: 12px; }
+  .thumb { width: 72px; height: 72px; object-fit: cover; border-radius: 12px; outline: 1px solid var(--hair); outline-offset: -1px; }
   .text { display: block; }
-  .meta { display: block; font-size: 13px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--soft); }
+  .meta { display: block; font-size: 14px; font-weight: 500; color: var(--soft); }
   .meta b { color: var(--primary); font-weight: 600; }
   h3 { margin: 4px 0; transition: color 0.2s; }
   .post:hover h3 { color: var(--primary); }
@@ -51,5 +51,17 @@ const minutes = readingMinutes(post.body ?? "");
   .post:hover .go, .post:focus-visible .go { opacity: 1; translate: 0 0; }
   .draft { margin-left: 10px; padding: 2px 10px; font-size: 12px; vertical-align: middle; border-style: dashed; }
   p { margin: 0; color: var(--soft); font-size: 15.5px; }
+  @media (max-width: 600px) {
+    .post { padding: 16px 12px; }
+    .post + .post::before { inset: 0 12px auto; }
+    /* The text leads and the picture sits at the end of the row. */
+    .has-thumb { grid-template-columns: minmax(0, 1fr) 64px; gap: 14px; }
+    /* Beside a picture the topic takes its own line, so no dot is left hanging. */
+    .has-thumb .sep { display: none; }
+    .has-thumb .meta b { display: block; }
+    .thumb { order: 2; width: 64px; height: 64px; }
+    h3 { font-size: 19px; }
+    p { display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  }
   @media (prefers-reduced-motion: reduce) { .go { translate: none; } }
 </style>

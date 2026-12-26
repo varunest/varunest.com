@@ -1,15 +1,27 @@
-@font-face { font-family: "Newsreader Fallback"; src: local("Georgia"); size-adjust: 98.36%; ascent-override: 74.72%; descent-override: 26.94%; line-gap-override: 0%; }
-@font-face { font-family: "Geist Fallback"; src: local("Arial"); size-adjust: 104.76%; ascent-override: 95.94%; descent-override: 28.16%; line-gap-override: 0%; }
+/* Headings: Verma Soft, this site's own cut of Schibsted Grotesk (SIL OFL 1.1, licence at /fonts/OFL.txt).
+   One weight, drawn at 580, so every heading weight maps to it. Source and build: design/fonts/verma-soft/. */
+@font-face {
+  font-family: "Verma Soft";
+  src: url("../assets/fonts/VermaSoft.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Arial, resized to the advance widths and line box of each face, so the swap moves nothing. */
+@font-face { font-family: "Verma Fallback"; src: local("Arial"); font-weight: 400 700; size-adjust: 106.81%; ascent-override: 91.43%; descent-override: 24.14%; line-gap-override: 0%; }
+@font-face { font-family: "Schibsted Fallback"; src: local("Arial"); size-adjust: 104.1%; ascent-override: 93.81%; descent-override: 24.77%; line-gap-override: 0%; }
 
 :root {
-  --head: "Newsreader Variable", "Newsreader Fallback", Georgia, serif;
-  --body: "Geist Variable", "Geist Fallback", Arial, system-ui, sans-serif;
+  --head: "Verma Soft", "Verma Fallback", Arial, sans-serif;
+  --body: "Schibsted Grotesk Variable", "Schibsted Fallback", Arial, system-ui, sans-serif;
   --content: 1040px;
   --radius: 22px;
   --spring: cubic-bezier(0.3, 1.5, 0.5, 1);
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
+/* Shadows: `--shadow` for things at rest, `--shadow-float` for what sits over the page (the nav), `--shadow-lift` for a card under the pointer. */
 :root[data-theme="light"] {
   color-scheme: light;
   --bg: #f1f7f5;
@@ -30,7 +42,9 @@
   --night: 0;
   --edge: rgba(255, 255, 255, 1);
   --hair: rgba(15, 42, 46, 0.16);
-  --shadow: 0 1px 2px rgba(15, 42, 46, 0.06), 0 10px 30px -10px rgba(15, 42, 46, 0.2);
+  --shadow: 0 1px 2px rgba(15, 42, 46, 0.05), 0 6px 16px -10px rgba(15, 42, 46, 0.14);
+  --shadow-float: 0 1px 2px rgba(15, 42, 46, 0.06), 0 10px 30px -10px rgba(15, 42, 46, 0.2);
+  --shadow-lift: 0 2px 4px rgba(15, 42, 46, 0.05), 0 22px 44px -18px rgba(15, 42, 46, 0.3);
 }
 
 :root[data-theme="dark"] {
@@ -53,7 +67,9 @@
   --night: 1;
   --edge: rgba(255, 255, 255, 0.16);
   --hair: rgba(255, 255, 255, 0.14);
-  --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 14px 36px -12px rgba(0, 0, 0, 0.6);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-float: 0 1px 2px rgba(0, 0, 0, 0.4), 0 14px 36px -12px rgba(0, 0, 0, 0.6);
+  --shadow-lift: 0 2px 4px rgba(0, 0, 0, 0.4), 0 22px 44px -18px rgba(0, 0, 0, 0.8);
 }
 
 /* No JavaScript (or before it runs): follow the device setting. */
@@ -77,7 +93,9 @@
   --night: 0;
   --edge: rgba(255, 255, 255, 1);
   --hair: rgba(15, 42, 46, 0.16);
-  --shadow: 0 1px 2px rgba(15, 42, 46, 0.06), 0 10px 30px -10px rgba(15, 42, 46, 0.2);
+  --shadow: 0 1px 2px rgba(15, 42, 46, 0.05), 0 6px 16px -10px rgba(15, 42, 46, 0.14);
+  --shadow-float: 0 1px 2px rgba(15, 42, 46, 0.06), 0 10px 30px -10px rgba(15, 42, 46, 0.2);
+  --shadow-lift: 0 2px 4px rgba(15, 42, 46, 0.05), 0 22px 44px -18px rgba(15, 42, 46, 0.3);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -101,6 +119,8 @@
     --night: 1;
     --edge: rgba(255, 255, 255, 0.16);
     --hair: rgba(255, 255, 255, 0.14);
-    --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 14px 36px -12px rgba(0, 0, 0, 0.6);
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+    --shadow-float: 0 1px 2px rgba(0, 0, 0, 0.4), 0 14px 36px -12px rgba(0, 0, 0, 0.6);
+    --shadow-lift: 0 2px 4px rgba(0, 0, 0, 0.4), 0 22px 44px -18px rgba(0, 0, 0, 0.8);
   }
 }
