@@ -30,7 +30,7 @@ const inTopic = latestTopic ? groups.find((g) => g.topic.id === latestTopic.id)!
   ogImage={ogImagePath.home}
   jsonLd={[personLd(), websiteLd()]}
 >
-  <div class="wrap">
+  <div class="page"><div class="wrap">
     <Hero />
 
     {latest && (
@@ -60,10 +60,12 @@ const inTopic = latestTopic ? groups.find((g) => g.topic.id === latestTopic.id)!
         </ul>
       </section>
     )}
-  </div>
+  </div></div>
 </Base>
 
 <style>
+  /* The skyline is 100vw, which counts the scrollbar; the few pixels over are clipped, not scrollable. */
+  .page { overflow-x: clip; }
   section { padding: 36px 0; }
   .grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
   @media (max-width: 900px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

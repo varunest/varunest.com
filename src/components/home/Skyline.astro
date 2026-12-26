@@ -2,7 +2,8 @@
 // The Bay Area along the bottom of the home hero: San Francisco, Sutro Tower and the Golden Gate,
 // at golden hour in light and at night in dark. Flat fills from the palette, no gradients; decorative
 // (aria-hidden). Windows and stars are placed at build time with a seeded
-// PRNG, so the markup is identical on every build.
+// PRNG, so the markup is identical on every build. The drawing is 1000 units wide and stays centred;
+// the hills run past it to a taper and the water past any window, so the picture fills the full width.
 function mulberry32(seed: number) {
   return () => {
     seed = (seed + 0x6d2b79f5) | 0;
@@ -59,12 +60,12 @@ const lights = Array.from({ length: 14 }, (_, i) => 640 + i * 20).map((x) => ({
   y: cableY(x).toFixed(1),
 }));
 ---
-<svg class="skyline" viewBox="0 0 1000 200" preserveAspectRatio="xMaxYMax slice" aria-hidden="true" focusable="false">
+<svg class="skyline" viewBox="0 0 1000 200" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false">
   <circle class="sun" cx="770" cy="118" r="54" />
   <g class="moon"><circle cx="560" cy="40" r="16" /><circle class="cut" cx="567" cy="35" r="14" /></g>
   <path class="stars" d={stars} />
-  <path class="h1" d="M480 200V150Q560 110 640 140T820 120Q900 100 1000 130V200Z" />
-  <path class="h2" d="M0 200V160Q80 130 170 150T360 140Q430 120 500 150V200Z" />
+  <path class="h1" d="M480 190Q540 140 640 140T820 120Q930 98 1040 122T1260 172Q1330 188 1400 190Z" />
+  <path class="h2" d="M-330 190Q-180 186-70 164T170 150T360 140Q440 124 500 156T610 190Z" />
   <path class="sutro" d="M174 150 185 84 196 150M185 84V150M185 84V70M180 106h10M177 128h16M181 98l8 8M189 98l-8 8" />
   <g class="city">
     <g class="bldg">
@@ -80,12 +81,12 @@ const lights = Array.from({ length: 14 }, (_, i) => 640 + i * 20).map((x) => ({
     <path d="M631 196V36M649 196V36M891 196V36M909 196V36" stroke-width="7" />
     <path d="M631 42h18M631 74h18M631 108h18M631 140h18M891 42h18M891 74h18M891 108h18M891 140h18" stroke-width="4" />
     <path d={cable} stroke-width="3" />
-    <path d="M520 148Q580 110 640 36M900 36Q955 110 1010 148" stroke-width="3" />
-    <path d="M500 150H1010" stroke-width="6" />
+    <path d="M520 148Q580 110 640 36M900 36Q960 110 1020 148" stroke-width="3" />
+    <path d="M500 150H1050" stroke-width="6" />
     <path d={suspenders} stroke-width="1.2" />
   </g>
   <g class="blights">{lights.map((l) => <circle cx={l.x} cy={l.y} r="1.8" />)}</g>
-  <path class="water" d="M0 190H1000V200H0Z" />
+  <path class="water" d="M-1500 190H2500V200H-1500Z" />
 </svg>
 
 <script>
@@ -133,11 +134,12 @@ const lights = Array.from({ length: 14 }, (_, i) => 640 + i * 20).map((x) => ({
     --night: 0;
     --stars-o: 0;
     position: absolute;
-    left: -24px;
-    right: -24px;
+    /* The full window, from inside the centred column (body clips the scrollbar's share of 100vw). */
+    left: calc(50% - 50vw);
+    right: auto;
     bottom: 0;
-    width: calc(100% + 48px);
-    aspect-ratio: 5 / 1;
+    width: 100vw;
+    height: 218px;
     z-index: 0;
     pointer-events: none;
     overflow: hidden;
@@ -172,10 +174,10 @@ const lights = Array.from({ length: 14 }, (_, i) => 640 + i * 20).map((x) => ({
   @keyframes skyline-twinkle { 50% { opacity: 0.2; } }
 
   @media (max-width: 680px) {
-    /* Taller box, cropped to the right so the full bridge stays in view; the city
+    /* A fixed size, cropped on the left so the bridge stays in view; the city
        shrinks to 60% and slides right so it sits beside the bridge's left tower. */
-    .skyline { aspect-ratio: auto; height: 150px; }
-    .skyline .city { transform: translate(300px, 0) scale(0.6); transform-origin: 476px 190px; }
+    .skyline { width: 750px; height: 150px; left: auto; right: -24px; }
+    .skyline .city { transform: translate(145px, 0) scale(0.6); transform-origin: 476px 190px; }
   }
 
   @media (prefers-reduced-motion: no-preference) {

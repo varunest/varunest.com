@@ -76,10 +76,9 @@ const byDate = !!(older || newer);
   a { display: flex; align-items: center; gap: 16px; min-height: 56px; color: var(--ink); text-decoration: none; }
   .next { grid-column: 2; justify-content: flex-end; text-align: right; }
   .text { display: block; min-width: 0; }
-  .label { display: block; font-size: 13px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--soft); }
-  .when { font-weight: 500; }
+  .label { display: block; font-size: 14px; font-weight: 500; color: var(--soft); }
   .title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; margin-top: 4px; font-size: 18px; line-height: 1.35; }
-  .meta { display: block; margin-top: 4px; font-size: 13px; font-weight: 500; color: var(--soft); font-variant-numeric: tabular-nums; }
+  .meta { display: block; margin-top: 4px; font-size: 14px; font-weight: 500; color: var(--soft); font-variant-numeric: tabular-nums; }
   i { display: inline-block; font-style: normal; transition: translate 0.3s var(--spring); }
   .prev:hover i { translate: -4px 0; }
   .next:hover i { translate: 4px 0; }
@@ -102,7 +101,7 @@ const byDate = !!(older || newer);
   .quiet .title { display: block; white-space: nowrap; text-overflow: ellipsis; font-size: 16px; line-height: 1.4; font-weight: 500; transition: color 0.2s var(--ease-out); }
   .quiet a:hover .title { color: var(--primary); }
   /* Where there is no older or newer post, the empty side says so. */
-  .end { display: flex; align-items: center; margin: 0; padding: 12px 20px; font-size: 13px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--soft); }
+  .end { display: flex; align-items: center; margin: 0; padding: 12px 20px; font-size: 14px; font-weight: 500; color: var(--soft); }
 
   @media (max-width: 600px) {
     .pager { grid-template-columns: minmax(0, 1fr); }
