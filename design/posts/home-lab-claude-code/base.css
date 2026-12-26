@@ -1,7 +1,7 @@
-@font-face{font-family:G;src:url(../../../node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2);font-weight:100 900}
-@font-face{font-family:N;src:url(../../../node_modules/@fontsource-variable/newsreader/files/newsreader-latin-opsz-normal.woff2);font-weight:200 800}
+@font-face{font-family:G;src:url(../../../node_modules/@fontsource-variable/schibsted-grotesk/files/schibsted-grotesk-latin-wght-normal.woff2);font-weight:400 900}
+@font-face{font-family:V;src:url(../../../src/assets/fonts/VermaSoft.woff2);font-weight:400 700}
 :root{--bg:#f1f7f5;--card:#fff;--ink:#0f2a2e;--soft:#48646a;--primary:#0b7a75;--pop:#ff6b4a;--line:#c9dcd8;--pill:#e2eeeb;--hair:rgba(15,42,46,.16)}
 *,*:before,*:after{box-sizing:border-box;margin:0}body{background:var(--bg);color:var(--ink);font:400 72px/1.25 G;width:2400px;overflow:hidden;position:relative;-webkit-font-smoothing:antialiased;letter-spacing:-.01em}
 .card{background:var(--card);border:3px solid rgba(15,42,46,.12);border-radius:64px}
-.h{font-family:N;font-weight:500;letter-spacing:-.018em;line-height:1.05}.soft{color:var(--soft)}b{font-weight:500}
+.h{font-family:V;font-weight:580;letter-spacing:-.022em;line-height:1.05;transform:translateY(-.09em)}.soft{color:var(--soft)}b{font-weight:500}
 .abs{position:absolute}svg{position:absolute;inset:0}
