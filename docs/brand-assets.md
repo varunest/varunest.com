@@ -53,7 +53,7 @@ Architecture and process diagrams are drawn as transit maps. Units below are for
 
 - **Lines** are 22 thick with a white casing of 6 on each side, run level, upright or at 45°, and turn in smooth curves. A line means one thing across the whole post, and a label or its stops say what.
 - **Line colours:** `--primary` for a process, `--ink` for what several places share, and the two route colours, which exist only for maps: blue `#2348c7` (7.4:1 on `--card`) and coral `#cc3d1d` (4.9:1). Both pass AA as text on `--card`. Coral is for the exception, such as public access, and for the deciding stop.
-- **Stops** are white circles with an `--ink` ring: radius 17 for a step or an app, 30 for a machine or a place (stretched into a capsule where two lines meet). The one stop where a person decides is radius 44 with a coral centre, once per map at most.
+- **Stops** are white circles with an `--ink` ring: radius 17 for a step or an app, 30 for a machine or a group of apps, stretched into a capsule where two lines meet. Where a line only begins or ends, use 17. The one stop where a person decides is radius 44 with a coral centre, once per map at most.
 - **Zones** are flat `--pill` rectangles with square corners, for "inside the house" and the like. A zone is labelled, or the places inside it are. Text on a zone is `--ink` or `--soft`: `--primary` (4.4:1) and coral (4.2:1) fall short there.
 - **Direction** is the reading order. Where it matters and isn't obvious, white chevrons sit inside the line.
 - **Margins:** 60 to the edge for zones, about 100 for stops and labels.
@@ -132,7 +132,7 @@ The scores go in the PR as a table: asset, then 1–15, then pass or fail.
 ## Sources and rendering
 
 - Editable sources live in `design/`:
-  - `design/templates/`: shared SVG or HTML+CSS templates that use the token values;
-  - `design/posts/<slug>/`: one source per asset.
+  - `design/templates/`: shared templates, once a second post needs one (none yet);
+  - `design/posts/<slug>/`: one source per asset, or one file that draws the whole set.
 - Rendered files go to `src/assets/posts/<slug>/` (project thumbnails to `src/assets/projects/`).
 - Until `scripts/render-assets` exists (see `docs/follow-ups.md`), each post's folder has its own `export.mjs`, as in `design/posts/home-lab-claude-code/`.

@@ -29,7 +29,7 @@ function hero() {
   m.stop(250, 210); m.text("I ask", 224, 296, 52);
   m.stop(510, 210); m.text("Plan", 510, 296, 52, "", "middle");
   m.yes(750, 310, 1.2); m.text("My yes", 842, 300, 84, "b");
-  m.stop(250, 640); m.text("My devices", 224, 738, 52);
+  m.stop(250, 640); m.text("My devices", 224, 738, 52, "b");
   m.hub(1020, 556, 60, 84); m.text("NAS", 1082, 574, 52, "b");
   m.hub(1020, 724, 60, 84); m.text("Raspberry Pi", 1082, 742, 52, "b");
   return m.out;
@@ -80,7 +80,7 @@ function privateByDefault() {
   m.hub(760, 230); m.text("My apps", 814, 226, 44, "b"); m.text("private addresses", 814, 274, 36, "s");
   m.stop(120, 440); m.text("The internet", 103, 390, 44, "b"); m.text("Tunnel, opened from inside", 103, 506, 38, "public");
   for (const x of [260, 400, 540]) m.chevron(x, 440, -1);
-  m.stop(760, 440); m.text("A few things", 814, 436, 44, "b"); m.text("each with its", 814, 484, 36, "s"); m.text("own check", 814, 528, 36, "s");
+  m.stop(760, 440); m.text("A few things", 814, 436, 44, "b"); m.text("each with a check", 814, 484, 36, "s");
   return m.out;
 }
 
