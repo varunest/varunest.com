@@ -4,6 +4,9 @@ dist-giscus/
 .astro/
 .wrangler/
 
+# Local Worker secrets (wrangler dev); never committed
+.dev.vars*
+
 # Node
 node_modules/
 
@@ -28,3 +31,6 @@ _site/
 
 # Agent worktrees
 .claude/worktrees/
+
+# Lighthouse CI
+.lighthouseci/

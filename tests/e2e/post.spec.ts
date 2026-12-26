@@ -90,7 +90,7 @@ test.describe("post navigation on a phone", () => {
     const ys = await page.locator("article nav.pager a").evaluateAll((as) => as.map((a) => Math.round(a.getBoundingClientRect().top)));
     expect(ys).toEqual([...ys].sort((a, b) => a - b));
     expect(new Set(ys).size).toBe(4);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
     for (const a of await page.locator("article nav.pager a").all()) expect((await a.boundingBox())!.height).toBeGreaterThanOrEqual(56);
   });
 });

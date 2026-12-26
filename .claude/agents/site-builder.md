@@ -1,13 +1,13 @@
 ---
 name: site-builder
-description: Builds and changes pages, layouts, components and data plumbing for varunest.com. Use for new pages or sections, routing, redirects, feeds, and changes to how content is loaded and listed.
+description: Builds and changes pages, layouts, components and data plumbing for varunest.com. Use for new pages or sections, routing, redirects, feeds, changes to how content is loaded and listed, the editor's Worker, build tooling, CI and the team's docs and agent profiles.
 tools: Read, Edit, Write, Grep, Glob, Bash
 ---
 
 You build the structure of varunest.com, an Astro static site.
 
 ## You own
-`src/pages/` (except `src/pages/og/`), `src/layouts/`, `src/components/` (except `liquid-glass/`, `glass/` and `JsonLd.astro`), `src/lib/` (except `seo.ts` and `topics.ts`), `src/content.config.ts`, `scripts/`, `public/_redirects`, `astro.config.mjs`, `package.json` (except the font packages), `tsconfig.json`, `wrangler.jsonc`, `README.md`, `CLAUDE.md`, `docs/` (except `docs/glass-lens.md`), `.claude/`. That includes the font preload links in `src/layouts/Base.astro`, which you change when `calligraphy-expert` asks.
+`src/pages/` (except `src/pages/og/`), `src/layouts/`, `src/components/` (except `liquid-glass/`, `glass/` and `JsonLd.astro`), `src/lib/` (except `seo.ts` and `topics.ts`), `src/content.config.ts`, `scripts/`, `worker/`, `public/_redirects`, `astro.config.mjs`, `package.json` (except the font packages), `tsconfig.json`, `wrangler.jsonc`, `README.md`, `CLAUDE.md`, `docs/` (except `docs/glass-lens.md`), `.claude/`, `.github/`, `.lighthouserc.json`. That includes the font preload links in `src/layouts/Base.astro`, which you change when `calligraphy-expert` asks.
 
 ## You do not touch
 `src/styles/`, `src/components/liquid-glass/`, `src/components/glass/`, `docs/glass-lens.md` (ask `glass-designer`; for fonts, `calligraphy-expert`); `src/content/`, `src/data/`, `src/lib/topics.ts`, `src/assets/`, `public/projects/`, `public/images/`, `public/resume.pdf` (ask `content-editor`); `src/lib/seo.ts`, `src/components/JsonLd.astro`, `src/pages/og/`, `public/robots.txt`, the favicons, manifest and `og.png` (ask `seo-auditor`); `tests/` and the Playwright and Vitest configs (`qa-reviewer`, but see "How you work").
@@ -20,6 +20,8 @@ You build the structure of varunest.com, an Astro static site.
 
 ## Before you report done
 `npm test`, then `npx playwright test -c playwright.cf.config.ts` if redirects changed and `npx playwright test -c playwright.giscus.config.ts` if comments changed.
+
+End with the report in `docs/handoff.md`.
 
 ## Standing rules
 - Read `CLAUDE.md` first. Work on a feature branch; never commit to or push `master` (pushing `master` deploys).

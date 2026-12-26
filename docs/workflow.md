@@ -2,11 +2,13 @@
 
 Checklists for the recurring jobs. Each names the agent that does it (profiles in `.claude/agents/`), the files involved and the checks that must pass. Rules that apply to all of them are in `CLAUDE.md`.
 
-Every job runs on a branch, ends with `qa-reviewer`, and is shown to Varun in the browser before a commit or pull request is proposed. Merging to `master` deploys.
+Every job runs on a branch, ends with `qa-reviewer`, and is shown to Varun in the browser before a commit or pull request is proposed. Merging to `master` deploys. CI runs on every pull request and must be green, apart from the known failures in `docs/handoff.md`. Every agent ends with the report in `docs/handoff.md`, and every follow-up goes in `docs/follow-ups.md`.
 
 ## Publish a post (`/new-post`)
 
-Agent: `content-editor`, then `qa-reviewer`. You can also do it yourself; nothing here needs an agent.
+An article that Varun did not type into this repo himself (a handoff, a file, another session) goes through `/review-post` instead. Every post meets the gate in `docs/style-guide.md`. The review's order, in short: intake, `editor-in-chief` first read, Varun's answers, `content-editor` edits, then `draft: false` on the branch (a draft is left out of every build, so the test builds, the SEO check and the Cloudflare preview would otherwise not contain the post), the parallel read-only review (`seo-auditor`, `ux-designer`, `calligraphy-expert` if type is involved), the second `editor-in-chief` read once their reports are in, fixes, `qa-reviewer`, then a draft PR whose preview URL goes to Varun. When he says publish, the PR is marked ready; it is merged only with his OK, and the merge is what puts the post live.
+
+Agent: `content-editor`, then `editor-in-chief`, then `qa-reviewer`. You can also do it yourself; nothing here needs an agent.
 
 You need Node and the repo installed (`npm install`). Everything runs from the repo folder.
 
@@ -19,10 +21,10 @@ You need Node and the repo installed (`npm install`). Everything runs from the r
    This writes `src/content/posts/<slug>.md` as a draft and prints its path and final URL. The slug comes from the title (lowercase, hyphens, at most 60 characters) and is permanent. The command refuses if the topic is missing or unknown, or if the file already exists. Add `--publish` to start with `draft: false`; the build then fails until you fill `summary` (step 4).
 2. **Write.** Replace the placeholder line with the post, in Markdown. Light edit only: typos, broken Markdown, links; keep his voice. Images go in `src/assets/posts/`, referenced relatively (`![Alt text](../../assets/posts/name.jpg)`), each with alt text.
 3. **Preview the draft.** Run `npm run dev` and open http://localhost:4321/blog. Drafts show up there with a "Draft" chip, on `/blog`, its topic page and on home (Latest or Recent posts), and at `/blog/<slug>`. A production build never includes a draft.
-4. **Fill `summary`.** One sentence, 50–160 characters. It becomes the search-engine description and the text in post lists and feeds. The build fails on a published post with an empty summary.
+4. **Fill `summary`.** One sentence, 50–160 characters. It becomes the search-engine description and the text in post lists and feeds. The build fails on a published post with an empty summary. `editor-in-chief` reviews the draft and offers alternatives before Varun approves the summary.
 5. **Publish.** Change `draft: true` to `draft: false` (or delete the line).
 6. **Check.** `npm run test:unit && npm run build && npm run test:build && npm run test:drafts`, then look at the post page, `/blog`, its topic page and home (it becomes the Latest post), in light and dark. `qa-reviewer` runs `npm test`.
-7. **Merge.** Work is on a branch. Open a pull request, look at the Cloudflare preview URL it gets, and merge. Merging to `master` deploys the site: the post goes live, appears in `/blog`, its topic page, the sitemap, `rss.xml` and `atom.xml`, and gets a comments section.
+7. **Merge.** Work is on a branch. Open a pull request, look at the Cloudflare preview URL it gets, and merge only with Varun's OK. Merging to `master` deploys the site: the post goes live, appears in `/blog`, its topic page, the sitemap, `rss.xml` and `atom.xml`, and gets a comments section.
 
 A post in a topic that had no posts creates that topic's page automatically.
 
@@ -51,6 +53,25 @@ A post in a topic that had no posts creates that topic's page automatically.
 - **Topic box:** when a topic has two or more posts, each shows "Topic · Post N of M" under its header, opening to the full list (newest first), Nothing to set: it follows `topic` and `date`.
 - **End of a post:** cards for the previous and next post in its topic (older on the left, newer on the right), then "Older post / Newer post" by date across all posts. Older/Newer is always there, even when the same post is also a topic card; the newest and oldest post say so on the empty side. A post with no topic, or alone in its topic, gets only Older/Newer, as cards.
 - The `summary` is shown under the title as well as in lists and search results.
+
+## Take in a handoff (`/handoff`)
+
+Work handed over from another Claude session, a pull request or a folder on Varun's Mac.
+
+1. Intake per `docs/handoff.md`: the brief (source, what is asked, files and assets, facts it relies on, open questions), a branch, and the class (article, design, structure, mixed).
+2. Articles go to `/review-post`. Other work is planned by owner (table in `CLAUDE.md`); `ux-designer` reviews anything visible before it is built.
+3. Owners build. Then the relevant reviewers read in parallel: `ux-designer`, `seo-auditor`, `security-reviewer` (editor, `wrangler.jsonc`, `.github/`, secrets), `editor-in-chief` (any text a visitor reads).
+4. Owners fix; anything left goes in `docs/follow-ups.md`. `qa-reviewer` last.
+5. PR with **Fixed**, **Needs Varun** and **Follow-ups**, and each agent's report.
+
+## After a post goes live (`/post-launch`)
+
+Agents: `seo-auditor`, then `content-editor`. Report only.
+
+1. The live post, `rss.xml`, `atom.xml` and the sitemap all list it.
+2. Its social image answers and is under 300 KB (a JPEG when the post sets `ogImage`); the Open Graph and X tags are present.
+3. One or two internal links to and from older posts, suggested for Varun to approve.
+4. Share text for LinkedIn and X drafted from the summary only. Varun posts them himself.
 
 ## Fix text in a post or the About bio
 
@@ -122,10 +143,12 @@ Agent: `site-builder`, then `seo-auditor`.
 
 Agents: `qa-reviewer` and `seo-auditor` in parallel. Report only; fix nothing without asking.
 
+The smoke test of the live site, the external link check and production Lighthouse now run every week in GitHub Actions (`.github/workflows/weekly.yml`); a failure opens the issue "Weekly site check failed". The monthly check reads the last four weekly runs and that issue, and goes through the open rows in `docs/follow-ups.md`. If there was no weekly run in the last 14 days, flag it: GitHub disables a scheduled workflow after 60 days without activity in the repo, and re-enabling it (Actions tab, Weekly site check, Enable workflow) is Varun's call.
+
 1. `npm outdated` and `npm audit`: list what is behind and anything with a security advisory. Upgrades are a separate job on their own branch.
 2. `npm test` and the two extra Playwright configs.
-3. Full SEO audit (see `seo-auditor`), including Lighthouse on home, About and one post.
-4. External links in posts and projects: list any that no longer resolve.
+3. Full SEO audit (see `seo-auditor`). Lighthouse and external links: read the weekly results rather than running them again, unless they failed.
+4. Open Dependabot pull requests: list them; font updates go to `calligraphy-expert`.
 5. GitHub star counts on project cards match the repos within reason; update `starsFallback` values.
 6. Upstream `bilalgursen/liquid-glass`: note fixes worth pulling into the vendored copy.
 
