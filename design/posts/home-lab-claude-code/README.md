@@ -1,6 +1,6 @@
 # Home lab artwork
 
-Sources for the pictures in `src/content/posts/home-lab-claude-code.md`. They are one transit map system: green is a change on its way in, blue is private access, coral is public access. A large ringed stop with a coral centre is where work waits for Varun.
+Sources for the pictures in `src/content/posts/home-lab-claude-code.md`. They are one transit map system: green is a change on its way in, blue is private access, coral is public access, and dark is what both machines share. A large ringed stop with a coral centre is where work waits for Varun.
 
 - `maps.mjs` draws the hero, the three diagrams and the link-preview card.
 - `base.css` holds the fonts and colours, so a font change is made there.

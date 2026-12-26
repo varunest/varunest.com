@@ -1,6 +1,7 @@
 // The home lab post's pictures, drawn as one transit map system.
-// Green is a change on its way in, blue is private access, coral is public access.
-const change = "var(--change)", priv = "var(--private)", pub = "var(--public)";
+// Green is a change on its way in, blue is private access, coral is public access,
+// dark is what both machines share.
+const change = "var(--change)", priv = "var(--private)", pub = "var(--public)", shared = "var(--ink)";
 
 /** A drawing surface. `u` scales strokes and stations to the canvas. */
 function map(u = 1) {
@@ -21,32 +22,33 @@ function map(u = 1) {
 
 function hero() {
   const m = map(1.25);
-  m.zone(860, 520, 550, 280);
-  m.line("M250 210H600Q660 210 702 252L818 368Q860 410 860 470V560Q860 620 920 620H1270", change);
-  m.line("M250 666H1270", priv);
+  m.zone(780, 460, 630, 360);
+  m.line("M840 640V682Q840 742 900 742H1010", change);
+  m.line("M250 210H590Q650 210 692 252L798 358Q840 400 840 460V640M840 460V478Q840 538 900 538H1010", change);
+  m.line("M250 640H880Q940 640 940 607Q940 574 980 574H1010M880 640Q940 640 940 673Q940 706 980 706H1010", priv);
   m.stop(250, 210); m.text("I ask", 224, 296, 52);
-  m.stop(520, 210); m.text("Plan", 520, 296, 52, "", "middle");
-  m.yes(760, 310, 1.35); m.text("My yes", 856, 300, 84, "b");
-  m.stop(250, 666); m.text("My devices", 224, 766, 52);
-  m.hub(980, 643, 60, 96); m.text("NAS", 980, 766, 52, "b", "middle");
-  m.hub(1270, 643, 60, 96); m.text("Raspberry Pi", 1382, 766, 52, "b", "end");
+  m.stop(510, 210); m.text("Plan", 510, 296, 52, "", "middle");
+  m.yes(750, 310, 1.2); m.text("My yes", 842, 300, 84, "b");
+  m.stop(250, 640); m.text("My devices", 224, 738, 52);
+  m.hub(1020, 556, 60, 84); m.text("NAS", 1082, 574, 52, "b");
+  m.hub(1020, 724, 60, 84); m.text("Raspberry Pi", 1082, 742, 52, "b");
   return m.out;
 }
 
 function whatRunsWhere() {
   const m = map();
   m.zone(60, 300, 640, 760); m.zone(720, 300, 420, 540);
-  m.line("M120 100H1000Q1080 100 1080 180V350Q1080 430 1000 430H160", priv);
   m.line("M160 430V990", priv); m.line("M758 430V730", priv);
+  m.line("M120 100H1000Q1080 100 1080 180V350Q1080 430 1000 430H160", shared);
   m.stop(120, 100); m.text("Docker", 103, 170);
   m.stop(480, 100); m.text("Portainer", 480, 170, 38, "", "middle");
   m.stop(850, 100); m.text("Tailscale", 850, 170, 38, "", "middle");
-  m.text("On both machines", 1040, 250, 38, "b private", "end");
-  m.hub(160, 430); m.text("NAS", 126, 372, 54, "b");
+  m.text("On both machines", 1040, 252, 38, "", "end");
+  m.hub(160, 430); m.text("NAS", 126, 372, 48, "b");
   m.hub(758, 430); m.text("Raspberry Pi", 736, 372, 48, "b");
   [["Immich", "photos"], ["Plex", "films, TV, music"], ["Paperless-ngx", "documents"], ["Calibre-Web", "ebooks"], ["Audiobookshelf", "audiobooks"], ["Homepage", "dashboard"]].forEach(([app, what], i) => {
     const y = 540 + i * 90;
-    m.stop(160, y); m.text(app, 200, y + 13, 37); m.text(what, 676, y + 13, 36, "s", "end");
+    m.stop(160, y); m.text(app, 200, y + 13, 37); m.text(what, 680, y + 13, 36, "s", "end");
   });
   [["Home Assistant", "lights, TV, routines"], ["MCP gateway", "my tools for Claude"]].forEach(([app, what], i) => {
     const y = 540 + i * 190;
@@ -60,7 +62,7 @@ function howAChangeShips() {
   m.line("M120 100H880Q950 100 995 145L1035 185Q1080 230 1080 300V500Q1080 570 1035 615L1025 625Q980 670 910 670H200Q120 670 120 750V880Q120 960 200 960H1040", change);
   m.stop(120, 100); m.text("I ask", 103, 170);
   m.stop(400, 100); m.text("Inspect", 400, 170, 38, "", "middle");
-  m.stop(700, 100); m.text("Plan", 683, 170, 38, "b");
+  m.stop(700, 100); m.text("Plan", 683, 170);
   ["What changes", "Data at risk", "How we’ll check it", "How to roll back"].forEach((t, i) => m.text(t, 683, 222 + i * 48, 36, "s"));
   m.yes(1080, 480); m.text("My yes", 1008, 490, 64, "b", "end"); m.text("everything waits here", 1008, 542, 36, "s", "end");
   [["Write", 880], ["Verify", 620], ["Review", 360]].forEach(([t, x]) => { m.stop(x, 670); m.text(t, x, 740, 38, "", "middle"); });
@@ -84,15 +86,15 @@ function privateByDefault() {
 
 function card() {
   const m = map(0.95);
-  m.zone(700, 400, 436, 170);
+  m.zone(640, 356, 480, 218);
   ["My home lab", "runs on pull", "requests"].forEach((t, i) => m.text(t, 64, 132 + i * 76, 74, "head"));
-  m.text("varunest.com", 64, 570, 28);
-  m.line("M730 90H920Q970 90 1005 125L1025 145Q1060 180 1060 230V390Q1060 440 1010 440H780", change);
-  m.stop(730, 90); m.text("I ask", 714, 152, 36);
+  m.text("varunest.com", 64, 572, 36);
+  m.line("M740 90H910Q960 90 995 125L1015 145Q1050 180 1050 230V470Q1050 520 1000 520H930M1050 360Q1050 410 1000 410H930", change);
+  m.stop(740, 90); m.text("I ask", 724, 152, 36);
   m.stop(890, 90); m.text("Plan", 890, 152, 36, "", "middle");
-  m.yes(1060, 280); m.text("My yes", 1000, 294, 54, "b", "end");
-  m.hub(1000, 440); m.text("Pi", 1000, 524, 38, "b", "middle");
-  m.hub(780, 440); m.text("NAS", 780, 524, 38, "b", "middle");
+  m.yes(1050, 260); m.text("My yes", 990, 274, 54, "b", "end");
+  m.hub(930, 410); m.text("NAS", 884, 423, 38, "b", "end");
+  m.hub(930, 520); m.text("Raspberry Pi", 884, 533, 38, "b", "end");
   return m.out;
 }
 

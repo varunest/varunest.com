@@ -14,12 +14,12 @@ The reference for diagrams is the home lab post's transit map set (sources in `d
 ## Heroes
 
 - A photo or a product screenshot of the real subject, or the post's own transit map in its simplest form. No drawn scenes (see Never), and no 3D renders.
-- It still reads cropped to a square: post cards crop from the top and centre, so the subject sits in the middle 900×900 of a 1600×900 hero. A map hero keeps its large stop there, and all its labels inside the middle 1200 px, because Home crops it to 3:2.
+- It still reads cropped to a square: post cards crop from the top and centre, so the subject sits in the middle 900×900 of a 1600×900 hero. A map hero keeps its deciding stop and its label there; its other labels stay inside the middle 1200 px, because Home crops it to 3:2, and may be cut in a small square.
 
 ## Palette
 
 - Ground: `--card` or `--bg`, the exact hex, flat.
-- `--ink` for labels and for strokes a reader needs (connectors, arrows, boundaries that carry meaning). `--soft` for secondary text and secondary strokes.
+- `--ink` for labels and for strokes a reader needs (rings, shared lines, boundaries that carry meaning). `--soft` for secondary text and secondary strokes.
 - `--line` only for grouping that a fill or position also shows. It is under 3:1 in both themes (table below), so it never carries meaning alone.
 - `--primary` is the main colour. `--pop` is the one accent, for the single point the image exists to make. In light it is under 3:1, so it is never the only cue: pair it with an `--ink` stroke or a label.
 - `--pop` or coral covers at most 5% of the canvas. Zones are grounds, not fills, and have no limit.
@@ -44,7 +44,7 @@ On `--bg` the values drop slightly (`--soft` 5.9:1, `--primary` 4.8:1); every me
 
 - Diagrams use the site's fonts: Verma Soft (`src/assets/fonts/VermaSoft.woff2`, one weight) for place names (a machine, "My yes"), Schibsted Grotesk for everything else. Schibsted Grotesk 500 for labels, 400 in `--soft` for secondary text; no 600 or 700.
 - Text at least 3% of canvas width: 72 px on 2400, 48 px on 1600. Secondary text the same size, told apart by `--soft`. At 375 px a post image shows about 310 px wide, so 72 px on 2400 lands at about 9.3 px.
-- No title inside the image. The caption is the title.
+- No title inside the image. The text around it, or a caption, introduces it.
 - Sentence case. As few words as possible: at most 4 words per label, at most 40 words per image.
 
 ## Diagram grammar: the transit map
@@ -52,10 +52,11 @@ On `--bg` the values drop slightly (`--soft` 5.9:1, `--primary` 4.8:1); every me
 Architecture and process diagrams are drawn as transit maps. Units below are for a drawing 1200 wide, exported at 2× to 2400.
 
 - **Lines** are 22 thick with a white casing of 6 on each side, run level, upright or at 45°, and turn in smooth curves. A line means one thing across the whole post, and a label or its stops say what.
-- **Line colours:** `--primary` first. Then the two route colours, which exist only for maps: blue `#2348c7` (7.4:1 on `--card`) and coral `#cc3d1d` (4.9:1). Both pass AA as text on `--card`. Coral is for the exception, such as public access, and for the deciding stop.
-- **Stops** are white circles with an `--ink` ring: radius 17 for a step or an app, 30 for a machine or a place. The one stop where a person decides is radius 44 with a coral centre, once per map at most.
-- **Zones** are flat `--pill` rectangles with square corners, for "inside the house" and the like. A zone is always labelled or holds one named place.
+- **Line colours:** `--primary` for a process, `--ink` for what several places share, and the two route colours, which exist only for maps: blue `#2348c7` (7.4:1 on `--card`) and coral `#cc3d1d` (4.9:1). Both pass AA as text on `--card`. Coral is for the exception, such as public access, and for the deciding stop.
+- **Stops** are white circles with an `--ink` ring: radius 17 for a step or an app, 30 for a machine or a place (stretched into a capsule where two lines meet). The one stop where a person decides is radius 44 with a coral centre, once per map at most.
+- **Zones** are flat `--pill` rectangles with square corners, for "inside the house" and the like. A zone is labelled, or the places inside it are. Text on a zone is `--ink` or `--soft`: `--primary` (4.4:1) and coral (4.2:1) fall short there.
 - **Direction** is the reading order. Where it matters and isn't obvious, white chevrons sit inside the line.
+- **Margins:** 60 to the edge for zones, about 100 for stops and labels.
 - **Labels** sit beside or under their stop, never on a line.
 - One idea per map. A sequence of one-word steps can be as long as the real one; otherwise at most 8 stops per line.
 - No icons, no arrows between boxes, no cards.
@@ -100,8 +101,8 @@ Every image in a post comes from one template, with the same margins, strokes an
 - Emoji.
 - Gradients, drop shadows.
 - Text on `--pop` or `--pop2`.
-- Off-token colours.
-- Anything inside the margin.
+- Colours outside the tokens and the two route colours.
+- Anything but white space inside the margin.
 - A private screenshot pushed without Varun's OK.
 
 ## Review checklist
@@ -134,4 +135,4 @@ The scores go in the PR as a table: asset, then 1–15, then pass or fail.
   - `design/templates/`: shared SVG or HTML+CSS templates that use the token values;
   - `design/posts/<slug>/`: one source per asset.
 - Rendered files go to `src/assets/posts/<slug>/` (project thumbnails to `src/assets/projects/`).
-- Until `scripts/render-assets` exists (see `docs/follow-ups.md`), `art-director` renders with Playwright by hand and says how in its report.
+- Until `scripts/render-assets` exists (see `docs/follow-ups.md`), each post's folder has its own `export.mjs`, as in `design/posts/home-lab-claude-code/`.
