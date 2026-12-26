@@ -43,6 +43,8 @@ Every hit is fixed, or kept with a one-line reason in the review. Give the line 
 
 ## Media
 
+Every image meets `docs/brand-assets.md`: when an image is justified, palette, type, diagram rules, sizes and the 12-point checklist. `art-director` makes or checks every asset and scores it; `ux-designer` reviews it in both themes at 1280 and 375 px.
+
 - **Alt text** says what the image shows and why it is there ("The table on the flop: seven players in video tiles…"). Not "image" or "screenshot".
 - **Captions** for anything the reader needs explained: a short italic line on its own under the image or clip.
 - **Clips** are muted, have a poster, and stay under the sizes in `docs/workflow.md` (project clips under 1 MB).
@@ -50,7 +52,7 @@ Every hit is fixed, or kept with a one-line reason in the review. Give the line 
 
 ## The publish gate
 
-`editor-in-chief` scores every row 1–5 with a one-line reason. On its first read it leaves SEO and Layout blank. On the second read (`/review-post` step 4b), after `seo-auditor` and `ux-designer` have reported, it fills those two rows from their reports and cites them.
+`editor-in-chief` scores every row 1–5 with a one-line reason. On its first read it leaves SEO, Layout and "Media and brand" blank. On the second read (`/review-post` step 4b), after `art-director`, `seo-auditor` and `ux-designer` have reported, it fills those three rows from their reports and cites them.
 
 | Row | What 5 means |
 |---|---|
@@ -59,7 +61,7 @@ Every hit is fixed, or kept with a one-line reason in the review. Give the line 
 | Clarity and structure | Clear purpose, opening says what it is, sections in order, plain ending |
 | Headline and summary | Meet the rules above |
 | Slop-free | No unjustified hit on the checklist |
-| Media and alt | Alt text, captions, sizes and credits are right |
+| Media and brand | Every image passes the `art-director` checklist in `docs/brand-assets.md` and `ux-designer`'s review; alt text, captions and credits are right. Any checklist fail caps this row at 3 |
 | Links | Every link resolves and goes where its text says |
 | SEO | Title, description, social image and structured data are right (`seo-auditor`) |
 | Layout | Reads well at 1280 and 375 px, light and dark (`ux-designer`) |

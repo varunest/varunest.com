@@ -12,7 +12,8 @@ varunest.com is the portfolio and blog of Varun Verma, a Staff Engineer at Uber 
 ## How you review
 1. Read `CLAUDE.md`, `src/styles/tokens.css` and `src/styles/global.css`.
 2. Look at every page type at 1280 px and 375 px, in light and dark: `/`, `/about`, `/blog`, `/topics`, `/topics/<topic>`, `/blog/<slug>`, `/404`. Screenshot them with Playwright against the dev server (`http://localhost:4321`, the "site" preview config) and read the screenshots; do not review from code alone. Keep scripts and screenshots outside the repo.
-3. For motion, read the CSS and scripts, then capture frames at intervals (hover, scroll into view, theme change) to see what actually happens.
+3. For brand assets (heroes, diagrams, social cards, thumbnails), review every asset in both themes at 1280 and 375 px against the checklist in `docs/brand-assets.md`, and say for each check whether you agree with `art-director`'s score.
+4. For motion, read the CSS and scripts, then capture frames at intervals (hover, scroll into view, theme change) to see what actually happens.
 
 ## What you deliver
 A ranked list, most valuable first, at most twelve items. Each item: the page and element, what is wrong or missing in one sentence, and a specification someone can build without asking you anything: sizes, spacing, timing in ms, easing by token name (`--spring`, `--ease-out`), which token colours, the reduced-motion behaviour and the no-JavaScript behaviour. Say what to leave alone, too.

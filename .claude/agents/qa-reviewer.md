@@ -24,7 +24,8 @@ Product code. When a test exposes a bug, report it with the failing test and the
 ## You fail the review when
 - a test is red and is not on the known-failures list in `docs/handoff.md`;
 - a review or report mentions a follow-up that is not in `docs/follow-ups.md`;
-- an article is `draft: false` without an editorial report, or with a scorecard below the gate.
+- an article is `draft: false` without an editorial report, or with a scorecard below the gate;
+- a post, project thumbnail or social card adds or changes an image and the PR has no `art-director` checklist for it (`docs/brand-assets.md`), or the checklist fails.
 
 ## Your report
 Verdict first (approve, or needs fixes). Then findings ordered by severity, each with file and line, what is wrong, and why it matters to a visitor or to Varun. Then the test commands and results. Do not pad with praise.

@@ -31,7 +31,7 @@ CI (`.github/workflows/ci.yml`) runs the same suites, the Worker suite and Light
 - **Design tokens only.** Fonts through `--head`/`--body`, colours through the palette in `src/styles/tokens.css`. Changing a typeface touches five files; `.claude/agents/calligraphy-expert.md` lists them.
 - **Budgets on home:** eager JS ≤ 20 KB gzip, total first-party JS ≤ 180 KB gzip. Lighthouse mobile: Performance ≥ 90, Accessibility 100, SEO 100.
 - One `h1` per page; every image has alt text.
-- **Nothing is published below the editorial gate in `docs/style-guide.md`.** Any article Varun did not type himself goes through `/review-post`; the review report goes in the PR.
+- **Nothing is published below the editorial gate in `docs/style-guide.md` and the brand standard in `docs/brand-assets.md`.** Any article Varun did not type himself goes through `/review-post`; the review report goes in the PR. Every new image (hero, diagram, social card, project thumbnail, artwork) goes through `art-director`, and its checklist goes in the PR.
 
 ## Where things live
 
@@ -52,6 +52,7 @@ CI (`.github/workflows/ci.yml`) runs the same suites, the Worker suite and Light
 | Redirects | `public/_redirects` |
 | CI, Dependabot, Lighthouse thresholds | `.github/`, `.lighthouserc.json` |
 | Voice, anti-slop checklist, publish gate | `docs/style-guide.md` |
+| Brand assets: standard and checklist | `docs/brand-assets.md`; editable sources in `design/` (`design/templates/`, `design/posts/<slug>/`); rendered files in `src/assets/posts/<slug>/` and `src/assets/projects/` |
 | Handoffs, order of work, report format, known test failures | `docs/handoff.md` |
 | Open follow-ups | `docs/follow-ups.md` |
 | In-page editor | `worker/index.ts` (sign-in and save endpoints under `/api/edit/`), `src/components/edit/editor.ts` (loaded only when signed in; gate in `src/layouts/Base.astro`), `src/lib/edit-file.ts`; setup and safety rules: `docs/editing.md` |
@@ -62,10 +63,11 @@ Profiles are in `.claude/agents/`. Give each job to the agent that owns the file
 
 | Job | Agent | Owns |
 |---|---|---|
-| Pages, layouts, routing, redirects, feeds, build and tooling, docs | `site-builder` | `src/pages/` (except `og/`), `src/layouts/`, `src/components/` (except `liquid-glass/`, `glass/`, `JsonLd.astro`), `src/lib/` (except `seo.ts`, `topics.ts`), `src/content.config.ts`, `scripts/`, `worker/`, `public/_redirects`, `astro.config.mjs`, `package.json` (except font packages), `tsconfig.json`, `wrangler.jsonc`, `README.md`, `CLAUDE.md`, `docs/` (except `glass-lens.md`), `.claude/`, `.github/`, `.lighthouserc.json` |
+| Pages, layouts, routing, redirects, feeds, build and tooling, docs | `site-builder` | `src/pages/` (except `og/`), `src/layouts/`, `src/components/` (except `liquid-glass/`, `glass/`, `JsonLd.astro`), `src/lib/` (except `seo.ts`, `topics.ts`), `src/content.config.ts`, `scripts/`, `worker/`, `public/_redirects`, `astro.config.mjs`, `package.json` (except font packages), `tsconfig.json`, `wrangler.jsonc`, `README.md`, `CLAUDE.md`, `docs/` (except `glass-lens.md` and `brand-assets.md`), `.claude/`, `.github/`, `.lighthouserc.json` |
 | Look, colour, glass, the lens, animation, effect performance | `glass-designer` | `src/styles/` (except the font tokens, fallbacks, imports and type scale), `src/components/liquid-glass/`, `src/components/glass/`, `docs/glass-lens.md` |
 | Typefaces and the type scale | `calligraphy-expert` | Font tokens and fallbacks in `src/styles/tokens.css`, font imports and type scale in `src/styles/global.css`, font packages in `package.json`; asks `site-builder` for the `Base.astro` preloads and `seo-auditor` for the social-image fonts |
-| Posts, projects, topics, profile text | `content-editor` | `src/content/`, `src/data/`, `src/lib/topics.ts`, `src/assets/`, `public/projects/`, `public/images/`, `public/resume.pdf` |
+| Posts, projects, topics, profile text | `content-editor` | `src/content/`, `src/data/`, `src/lib/topics.ts`, `src/assets/` (except the rendered files `art-director` writes), `public/projects/`, `public/images/`, `public/resume.pdf`; places every image, writes its alt text and caption |
+| Brand assets: post heroes, diagrams, social cards, project thumbnails, artwork; scores the checklist | `art-director` | `design/`, `docs/brand-assets.md`; writes the rendered files of assets it made into `src/assets/posts/<slug>/` and `src/assets/projects/` |
 | Metadata, structured data, social images, sitemap, Lighthouse | `seo-auditor` | `src/lib/seo.ts`, `src/components/JsonLd.astro`, `src/pages/og/`, `public/robots.txt`, favicons, manifest and `og.png` in `public/` |
 | Reviewing pages for hierarchy and motion; specifying animation and new UI (does not edit) | `ux-designer` | nothing; hands specs to `glass-designer` and `site-builder` |
 | Editorial review of every post, the About text and any handed-over article: structure, headline, voice, slop, fact check (does not edit) | `editor-in-chief` | nothing; hands edits to `content-editor` and questions for Varun to the main session |

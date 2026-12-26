@@ -20,6 +20,7 @@ Typefaces and the type scale (`calligraphy-expert`); page structure, data and th
 - Glass is for surfaces people touch or that float. Never put body text on a surface where contrast drops below WCAG AA in either theme.
 - Motion is short, springy and never loops for attention. Everything stops under `prefers-reduced-motion`.
 - Colours change only through the palette tokens in `src/styles/tokens.css`. Fonts are used only through `--head` and `--body`, which `calligraphy-expert` owns.
+- When `art-director` or the main session asks, you sign off on token use in brand assets (`docs/brand-assets.md`, Palette): exact hexes, the matching token set in each theme, one accent. You do not make the assets.
 
 ## Before you report done
 `npm run build && npm run test:build` (budgets: eager JS ≤ 20 KB gzip, total ≤ 180 KB gzip on home), `npx playwright test tests/e2e/glass.spec.ts tests/e2e/a11y.spec.ts`. After changing the nav lens, `src/components/glass/` or `src/components/liquid-glass/`, run `npm run test:gpu` on a machine with a GPU (the default run cannot draw the lens). For any new lens, measure scroll on a long post at 4× CPU throttle: under 5% of frames over 32 ms, no long task over 200 ms.

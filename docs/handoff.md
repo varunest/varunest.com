@@ -9,7 +9,7 @@ Work arrives from another Claude session, a pull request, or a folder on Varun's
 1. Writes a short brief at the top of the pull request, or in the thread if there is no PR yet:
    - **Source:** where it came from (session, PR, folder path).
    - **Asked:** what Varun wants done, in one or two lines.
-   - **Files and assets:** what came with it and where it will go.
+   - **Files and assets:** what came with it and where it will go. Images that came with it go to `art-director` and ship only if they pass the checklist in `docs/brand-assets.md`.
    - **Facts it relies on:** every claim the work makes about Varun, his projects or the outside world, as supplied.
    - **Open questions:** anything that needs Varun before work starts.
 2. Makes a branch from `master`.
@@ -18,7 +18,7 @@ Work arrives from another Claude session, a pull request, or a folder on Varun's
 
 ## Order and parallel work
 
-- Read-only reviewers (`editor-in-chief`, `ux-designer`, `seo-auditor`, `security-reviewer`, and `calligraphy-expert` when it reviews without editing) run in parallel. Under `/review-post` the second `editor-in-chief` read waits for `seo-auditor` and `ux-designer`, because it scores the SEO and Layout rows from their reports.
+- Read-only reviewers (`editor-in-chief`, `ux-designer`, `seo-auditor`, `security-reviewer`, and `calligraphy-expert` when it reviews without editing) run in parallel. Under `/review-post` the second `editor-in-chief` read waits for `seo-auditor` and `ux-designer`, because it scores the SEO, Layout and "Media and brand" rows from their reports. `art-director` edits (`design/` and the rendered files in `src/assets/`), so it finishes the post's images before that review starts; `content-editor` places them after it.
 - Editing agents run in parallel only when their files do not overlap, each in its own worktree. Otherwise they run one after another.
 - Two agents never edit the same file at once.
 - `qa-reviewer` is always last.
