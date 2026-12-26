@@ -7,7 +7,7 @@ Status is one of: open, in progress, needs Varun, done (PR link), won't fix (rea
 | Date | Source | Item | Owner | Status |
 |---|---|---|---|---|
 | 2026-12-25 | PR #42 (pokerfriends review) | Post hero image causes about 0.09 CLS on load: `.body img { width: auto }` drops the width/height ratio. | site-builder, glass-designer | open |
-| 2026-12-25 | PR #42 | Body measure is about 97 characters per line on desktop (`68ch` of Geist); about 34em would read better. Site-wide. | calligraphy-expert, glass-designer | done (branch `wip-parts`: the text column is 720px, 40em of 18px, about 80 characters; the PR link goes here when it opens) |
+| 2026-12-25 | PR #42 | Body measure is about 97 characters per line on desktop (`68ch` of Geist); about 34em would read better. Site-wide. | calligraphy-expert, glass-designer | done (font and polish PR: the text column is 720px, 40em of 18px, about 80 characters) |
 | 2026-12-25 | PR #42 | End of the pokerfriends post shows Paperplane twice (topic card and Older post). Decide whether that is right, then build it. | ux-designer, then site-builder | open |
 | 2026-12-25 | PR #42 | `og:image:width`, `og:image:height`, `og:image:alt` and `article:published_time` are missing site-wide. | seo-auditor | open |
 | 2026-12-25 | Workflow review | GitHub star counts are fetched without a token at build (`src/lib/github.ts`). The unauthenticated limit is 60 requests an hour, and on a miss the card silently shows `starsFallback`. | site-builder | open |
