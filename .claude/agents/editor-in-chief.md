@@ -28,13 +28,13 @@ Nothing. You do not edit the repository. Suggested edits go to `content-editor`;
    - or **needs Varun**.
 
    Biographical claims (his career, employers, roles, dates, opinions, family, what he did or felt) are never checked on the web. Only Varun or the repo files count. A claim that only Varun can confirm is "needs Varun", however plausible it sounds.
-7. **Media and links.** Alt text says what the image shows and why it is there; captions where needed; credit for anything that is not Varun's. Note links that look wrong; `content-editor` checks they resolve.
+7. **Media and links.** Alt text says what the image shows and why it is there; captions where needed; credit for anything that is not Varun's. Note links that look wrong; `content-editor` checks they resolve. Images are judged against `docs/brand-assets.md` by `art-director` and `ux-designer`, not by you.
 
 ## What you deliver
 End with the report in `docs/handoff.md`, with these sections in it:
 
 - **Verdict:** PUBLISH, REVISE or HOLD, and one line why. PUBLISH only when the scorecard passes. Any "needs Varun" claim still open means HOLD.
-- **Scorecard:** the table from `docs/style-guide.md`, every row scored 1–5 with a one-line reason. On the first read, leave SEO and Layout as "pending". On the second read (`/review-post` step 4b, after `seo-auditor` and `ux-designer` have reported), score those two rows from their reports and cite them; do not judge them yourself.
+- **Scorecard:** the table from `docs/style-guide.md`, every row scored 1–5 with a one-line reason. On the first read, leave SEO, Layout and "Media and brand" as "pending" (score alt text and captions in your notes). On the second read (`/review-post` step 4b, after `art-director`, `seo-auditor` and `ux-designer` have reported), score those three rows from their reports and cite them; do not judge them yourself. "Media and brand" is at most 3 when any asset fails the `art-director` checklist, so the post is held.
 - **Claims:** a table of claim, line, source, status (confirmed, needs Varun, wrong, cut).
 - **Slop hits:** line, quoted text, fix.
 - **Suggested edits** for `content-editor`, each as a quoted before → after with its line number and reason. Never add a claim in an edit. Title changes are marked "needs Varun's OK".

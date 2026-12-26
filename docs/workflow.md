@@ -6,9 +6,9 @@ Every job runs on a branch, ends with `qa-reviewer`, and is shown to Varun in th
 
 ## Publish a post (`/new-post`)
 
-An article that Varun did not type into this repo himself (a handoff, a file, another session) goes through `/review-post` instead. Every post meets the gate in `docs/style-guide.md`. The review's order, in short: intake, `editor-in-chief` first read, Varun's answers, `content-editor` edits, then `draft: false` on the branch (a draft is left out of every build, so the test builds, the SEO check and the Cloudflare preview would otherwise not contain the post), the parallel read-only review (`seo-auditor`, `ux-designer`, `calligraphy-expert` if type is involved), the second `editor-in-chief` read once their reports are in, fixes, `qa-reviewer`, then a draft PR whose preview URL goes to Varun. When he says publish, the PR is marked ready; it is merged only with his OK, and the merge is what puts the post live.
+An article that Varun did not type into this repo himself (a handoff, a file, another session) goes through `/review-post` instead. Every post meets the gate in `docs/style-guide.md`. The review's order, in short: intake, `editor-in-chief` first read, Varun's answers, `content-editor` edits, then `draft: false` on the branch (a draft is left out of every build, so the test builds, the SEO check and the Cloudflare preview would otherwise not contain the post), `art-director` on every image, the parallel read-only review (`seo-auditor`, `ux-designer`, `calligraphy-expert` if type is involved), the second `editor-in-chief` read once their reports are in, fixes, `qa-reviewer`, then a draft PR whose preview URL goes to Varun. When he says publish, the PR is marked ready; it is merged only with his OK, and the merge is what puts the post live.
 
-Agent: `content-editor`, then `editor-in-chief`, then `qa-reviewer`. You can also do it yourself; nothing here needs an agent.
+Agent: `content-editor`, `art-director` for any new image, then `editor-in-chief`, then `qa-reviewer`. You can also do the text yourself; any new image still goes through `art-director` (see `docs/brand-assets.md`).
 
 You need Node and the repo installed (`npm install`). Everything runs from the repo folder.
 
@@ -19,7 +19,7 @@ You need Node and the repo installed (`npm install`). Everything runs from the r
    ```
 
    This writes `src/content/posts/<slug>.md` as a draft and prints its path and final URL. The slug comes from the title (lowercase, hyphens, at most 60 characters) and is permanent. The command refuses if the topic is missing or unknown, or if the file already exists. Add `--publish` to start with `draft: false`; the build then fails until you fill `summary` (step 4).
-2. **Write.** Replace the placeholder line with the post, in Markdown. Light edit only: typos, broken Markdown, links; keep his voice. Images go in `src/assets/posts/`, referenced relatively (`![Alt text](../../assets/posts/name.jpg)`), each with alt text.
+2. **Write.** Replace the placeholder line with the post, in Markdown. Light edit only: typos, broken Markdown, links; keep his voice. Images go in `src/assets/posts/<slug>/`, referenced relatively (`![Alt text](../../assets/posts/<slug>/name.png)`), each with alt text. Every new image meets `docs/brand-assets.md`: `art-director` makes or checks it from a source in `design/posts/<slug>/` and scores the checklist, which goes in the PR.
 3. **Preview the draft.** Run `npm run dev` and open http://localhost:4321/blog. Drafts show up there with a "Draft" chip, on `/blog`, its topic page and on home (Latest or Recent posts), and at `/blog/<slug>`. A production build never includes a draft.
 4. **Fill `summary`.** One sentence, 50–160 characters. It becomes the search-engine description and the text in post lists and feeds. The build fails on a published post with an empty summary. `editor-in-chief` reviews the draft and offers alternatives before Varun approves the summary.
 5. **Publish.** Change `draft: true` to `draft: false` (or delete the line).
@@ -60,7 +60,7 @@ Work handed over from another Claude session, a pull request or a folder on Varu
 
 1. Intake per `docs/handoff.md`: the brief (source, what is asked, files and assets, facts it relies on, open questions), a branch, and the class (article, design, structure, mixed).
 2. Articles go to `/review-post`. Other work is planned by owner (table in `CLAUDE.md`); `ux-designer` reviews anything visible before it is built.
-3. Owners build. Then the relevant reviewers read in parallel: `ux-designer`, `seo-auditor`, `security-reviewer` (editor, `wrangler.jsonc`, `.github/`, secrets), `editor-in-chief` (any text a visitor reads).
+3. Owners build. Any new image, including images that came with the handoff, goes through `art-director` to `docs/brand-assets.md`; one that fails the checklist is remade or dropped. Then the relevant reviewers read in parallel: `ux-designer` (every new image against the checklist too), `seo-auditor`, `security-reviewer` (editor, `wrangler.jsonc`, `.github/`, secrets), `editor-in-chief` (any text a visitor reads).
 4. Owners fix; anything left goes in `docs/follow-ups.md`. `qa-reviewer` last.
 5. PR with **Fixed**, **Needs Varun** and **Follow-ups**, and each agent's report.
 
@@ -94,10 +94,10 @@ Agent: `content-editor`. Add one only when a post does not fit any existing topi
 
 ## Add a project (`/add-project`)
 
-Agent: `content-editor`, then `qa-reviewer`.
+Agent: `art-director` for the image or thumbnail, `content-editor`, then `qa-reviewer`.
 
 1. Get from Varun: name, link, one-sentence description, year, what kind of thing it is, and one image or a short clip.
-2. Image into `src/assets/projects/`; clip (muted `.webm`, under 1 MB) into `public/projects/`. Write alt text.
+2. `art-director` makes or checks the image to `docs/brand-assets.md` and renders it into `src/assets/projects/`; its checklist goes in the PR. Clip (muted `.webm`, under 1 MB) into `public/projects/`. Write alt text.
 3. Add the entry to `src/data/projects.json`. Position in the file is position in the list on About.
 4. For an open-source repo set `repo` and `starsFallback` so the star count shows.
 5. Write its post: `src/content/posts/<slug>.md` with `topic: projects`, `image` set to a picture in `src/assets/projects/` (it is the thumbnail on home and in the Projects carousel), and a `date` Varun confirms (the repository's creation date for open source). A clip goes in the body as a `<video controls muted loop playsinline preload="none" poster="…">` with `.webm` and `.mp4` sources. Only facts from Varun, `projects.json`, `profile.ts` or the repository.
@@ -118,7 +118,7 @@ Agent: `content-editor`, then `seo-auditor` if the title or employer changed.
 
 Agent: `glass-designer` for look and motion, `calligraphy-expert` for type, `site-builder` for structure, then `qa-reviewer`.
 
-1. Agree what changes with Varun first; show a mockup or a before/after for anything he will notice.
+1. Agree what changes with Varun first; show a mockup or a before/after for anything he will notice. A change to the palette or type also changes the rules for brand assets: update `docs/brand-assets.md` (`art-director`) and re-render the templates in `design/templates/`.
 2. Colours change in the palette in `src/styles/tokens.css` only. Changing a typeface touches five places, all of which must change together:
    - `src/styles/tokens.css`: `--head` / `--body` and the metric-matched fallback `@font-face` rules;
    - `src/styles/global.css`: the Fontsource `@import`s;
