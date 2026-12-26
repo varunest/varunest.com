@@ -33,12 +33,12 @@
     "@axe-core/playwright": "4.14.0",
     "@fontsource/schibsted-grotesk": "6.0.0",
     "@lhci/cli": "0.18.0",
-    "@playwright/test": "1.65.1",
+    "@playwright/test": "1.66.1",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "fast-xml-parser": "5.12.1",
     "typescript": "6.0.3",
-    "vitest": "5.1.1",
+    "vitest": "5.1.2",
     "wrangler": "4.166.0"
   }
 }
