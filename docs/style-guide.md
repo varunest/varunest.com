@@ -43,7 +43,7 @@ Every hit is fixed, or kept with a one-line reason in the review. Give the line 
 
 ## Media
 
-Every image meets `docs/brand-assets.md`: when an image is justified, palette, type, diagram rules, sizes and the 12-point checklist. `art-director` makes or checks every asset and scores it; `ux-designer` reviews it in both themes at 1280 and 375 px.
+Every image meets `docs/brand-assets.md`: when an image is justified, palette, type, diagram rules, sizes and the 12-point checklist. `art-director` makes or checks every asset and scores it; `ux-designer` reviews it: one render, checked on the light and dark page at 1280 and 375 px, and compared side by side with the live home page and a post page ("would this look at home on the homepage?").
 
 - **Alt text** says what the image shows and why it is there ("The table on the flop: seven players in video tiles…"). Not "image" or "screenshot".
 - **Captions** for anything the reader needs explained: a short italic line on its own under the image or clip.
