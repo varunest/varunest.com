@@ -36,6 +36,8 @@ export default defineConfig({
   site: "https://www.varunest.com",
   build: { format: "preserve" },
   trailingSlash: "ignore",
+  // Both palettes go out as variables, with no default: src/layouts/Post.astro picks one by the site's theme.
+  markdown: { shikiConfig: { themes: { light: "github-light-default", dark: "github-dark-default" }, defaultColor: false } },
   integrations: [mdx(), sitemap()],
   vite: { plugins: [lensEntry()] },
 });

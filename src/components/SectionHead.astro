@@ -17,4 +17,8 @@ const { title, href, linkText = "See all" } = Astro.props;
   h2 { margin: 0; }
   .more { font-weight: 600; font-size: 15px; color: var(--primary); text-decoration: none; white-space: nowrap; }
   .more:hover { text-decoration: underline; text-underline-offset: 4px; }
+  /* The arrow leans forward when the link is hovered. */
+  .more span { display: inline-block; margin-left: 3px; transition: translate 0.3s var(--spring); }
+  .more:hover span { translate: 4px 0; }
+  @media (prefers-reduced-motion: reduce) { .more:hover span { translate: none; } }
 </style>

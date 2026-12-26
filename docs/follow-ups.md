@@ -7,7 +7,7 @@ Status is one of: open, in progress, needs Varun, done (PR link), won't fix (rea
 | Date | Source | Item | Owner | Status |
 |---|---|---|---|---|
 | 2026-12-25 | PR #42 (pokerfriends review) | Post hero image causes about 0.09 CLS on load: `.body img { width: auto }` drops the width/height ratio. | site-builder, glass-designer | open |
-| 2026-12-25 | PR #42 | Body measure is about 97 characters per line on desktop (`68ch` of Geist); about 34em would read better. Site-wide. | calligraphy-expert, glass-designer | open |
+| 2026-12-25 | PR #42 | Body measure is about 97 characters per line on desktop (`68ch` of Geist); about 34em would read better. Site-wide. | calligraphy-expert, glass-designer | done (branch `wip-parts`: the text column is 720px, 40em of 18px, about 80 characters; the PR link goes here when it opens) |
 | 2026-12-25 | PR #42 | End of the pokerfriends post shows Paperplane twice (topic card and Older post). Decide whether that is right, then build it. | ux-designer, then site-builder | open |
 | 2026-12-25 | PR #42 | `og:image:width`, `og:image:height`, `og:image:alt` and `article:published_time` are missing site-wide. | seo-auditor | open |
 | 2026-12-25 | Workflow review | GitHub star counts are fetched without a token at build (`src/lib/github.ts`). The unauthenticated limit is 60 requests an hour, and on a miss the card silently shows `starsFallback`. | site-builder | open |
@@ -21,3 +21,4 @@ Status is one of: open, in progress, needs Varun, done (PR link), won't fix (rea
 | 2026-12-26 | Brand assets standard | Home lab post images redone to `docs/brand-assets.md`. | art-director | done (https://github.com/varunest/varunest.com/pull/48) |
 | 2026-12-26 | Brand assets standard | Contrast: `--line` is 1.4:1 (light) and 1.3:1 (dark) on `--card`, and light `--pop` is 2.8:1, all under the 3:1 that check 3 asks of strokes. Decide whether container strokes are exempt or need a darker stroke token. | ux-designer, glass-designer | done (https://github.com/varunest/varunest.com/pull/47) |
 | 2026-12-26 | Brand assets standard | Label size: at 375 px a post image is 327 px wide, so 60 px labels on a 2400 px canvas show at about 8.2 px (secondary about 6.8 px), under check 7's 8.5 px. Settle the label sizes (about 2.6% of canvas width for 8.5 px) or the check. | ux-designer, art-director | done (https://github.com/varunest/varunest.com/pull/47) |
+| 2026-12-26 | Touch-ups | The SparkButton picture (`src/assets/projects/spark-button.webp`, 386x286) opens on half a line of text and is upscaled on cards. Replace it with a sharper capture of the button, then drop its entry from `KEEP_BOTTOM` in `src/components/posts/PostThumb.astro`. | art-director, then site-builder | open |

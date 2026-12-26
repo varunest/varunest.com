@@ -84,11 +84,11 @@ const jsonLd = [profilePageLd(portraitUrl)];
   .about { max-width: 760px; padding-top: 48px; padding-bottom: 80px; display: grid; gap: 56px; }
   .top { text-align: center; display: grid; justify-items: center; gap: 10px; }
   .frame {
-    width: 168px; height: 168px; padding: 6px; background: var(--glass); border: 1px solid var(--hair);
-    box-shadow: inset 0 1px 0 var(--edge), var(--shadow);
+    width: 168px; height: 168px; border: 7px solid var(--card);
+    box-shadow: 0 0 0 1px var(--hair), var(--shadow);
     border-radius: 58% 42% 55% 45% / 48% 56% 44% 52%; overflow: hidden;
   }
-  .frame :global(.portrait) { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; display: block; }
+  .frame :global(.portrait) { width: 100%; height: 100%; object-fit: cover; display: block; }
   h1 { margin: 12px 0 0; font-size: clamp(36px, 6vw, 52px); }
   .subtitle { margin: 0; font-size: 20px; color: var(--soft); }
   .social { list-style: none; margin: 10px 0 0; padding: 0; display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
