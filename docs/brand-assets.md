@@ -2,7 +2,7 @@
 
 The standard for every image made for varunest.com: post heroes, diagrams, social cards, project thumbnails and any artwork. `art-director` makes assets to it and scores the checklist; `ux-designer` reviews them; the score feeds the "Media and brand" row of the gate in `docs/style-guide.md`. An image that fails the checklist does not ship.
 
-These rules come from the home lab redo (sources in `design/posts/home-lab-claude-code/`). Varun approved those images on 2026-12-26 (PR #48).
+The reference for diagrams is the home lab post's transit map set (sources in `design/posts/home-lab-claude-code/`). Varun picked that style on 2026-12-26 after turning down flat illustration, 3D renders with card diagrams, and hand-drawn sketches. Don't bring those back without asking him.
 
 ## When an image is justified
 
@@ -13,20 +13,19 @@ These rules come from the home lab redo (sources in `design/posts/home-lab-claud
 
 ## Heroes
 
-- A realistic picture of the real subject: a studio-style 3D render, a photo or a product screenshot. No drawn scenes (see Never).
-- A render sits on a plain pale green backdrop from the tokens, with one `--pop` detail.
-- It still reads cropped to a square: post cards crop from the top and centre, so the subject sits in the middle 900×900 of a 1600×900 hero.
+- A photo or a product screenshot of the real subject, or the post's own transit map in its simplest form. No drawn scenes (see Never), and no 3D renders.
+- It still reads cropped to a square: post cards crop from the top and centre, so the subject sits in the middle 900×900 of a 1600×900 hero. A map hero keeps its large stop there, and all its labels inside the middle 1200 px, because Home crops it to 3:2.
 
 ## Palette
 
-- Ground: `--card` or `--bg`, the exact hex, flat. A hero render uses its pale green backdrop instead.
+- Ground: `--card` or `--bg`, the exact hex, flat.
 - `--ink` for labels and for strokes a reader needs (connectors, arrows, boundaries that carry meaning). `--soft` for secondary text and secondary strokes.
 - `--line` only for grouping that a fill or position also shows. It is under 3:1 in both themes (table below), so it never carries meaning alone.
 - `--primary` is the main colour. `--pop` is the one accent, for the single point the image exists to make. In light it is under 3:1, so it is never the only cue: pair it with an `--ink` stroke or a label.
-- `--pop` fill covers at most 5% of the canvas. All fills together cover at most 15% (card grounds excluded).
+- `--pop` or coral covers at most 5% of the canvas. Zones are grounds, not fills, and have no limit.
 - No solid `--ink` blocks. No gradients or shadows.
 - No `--pop2`, `--sky` or `--grass` fills in diagrams.
-- Colours come only from `src/styles/tokens.css`.
+- Colours come only from `src/styles/tokens.css`, plus the two route colours in the diagram grammar.
 - One render per asset, no separate dark version: Markdown images cannot switch by theme, and pale panels hold up on the dark page. Every image is checked on the dark page too, for contrast and fit.
 
 Contrast against `--card` (light tokens, which every image is drawn in):
@@ -43,20 +42,23 @@ On `--bg` the values drop slightly (`--soft` 5.9:1, `--primary` 4.8:1); every me
 
 ## Type
 
-- Diagrams are built like the site's own UI: Verma Soft (`src/assets/fonts/VermaSoft.woff2`, one weight) for card names, Schibsted Grotesk for everything else. Schibsted Grotesk 400 for labels, 500 for emphasis; no 600 or 700.
-- Text at least 3% of canvas width: 72 px on 2400, 48 px on 1600. Secondary text the same size, told apart by `--soft`. At 375 px a post image shows about 325 px wide, so 72 px on 2400 lands at about 9.8 px.
+- Diagrams use the site's fonts: Verma Soft (`src/assets/fonts/VermaSoft.woff2`, one weight) for place names (a machine, "My yes"), Schibsted Grotesk for everything else. Schibsted Grotesk 500 for labels, 400 in `--soft` for secondary text; no 600 or 700.
+- Text at least 3% of canvas width: 72 px on 2400, 48 px on 1600. Secondary text the same size, told apart by `--soft`. At 375 px a post image shows about 310 px wide, so 72 px on 2400 lands at about 9.3 px.
 - No title inside the image. The caption is the title.
 - Sentence case. As few words as possible: at most 4 words per label, at most 40 words per image.
 
-## Diagram grammar
+## Diagram grammar: the transit map
 
-- Canvas 2400 px wide; the height follows the content. 120 px margins, 24 px grid.
-- Nodes are white (`--card`) cards with a hairline edge, like the site's cards.
-- On 2400: dividers 3 px, connecting lines and arrows 6–7 px, in `--ink` (or `--primary` when that line is the point). Scale proportionally on other widths.
-- Corner radius 64 px on 2400 for cards inside the image. A post shows the image about 812 px wide on desktop, so that lands at about 22 px, the site's `--radius`. The post rounds the image itself.
-- One arrow style: a connector-weight line with an open chevron about 36 px across on 2400.
-- At most 8 nodes. A list inside a card counts as one node. A sequence can be longer when each step is one or two words. One idea per diagram, read left to right or top to bottom.
-- No icons, unless it is a real product logo, credited.
+Architecture and process diagrams are drawn as transit maps. Units below are for a drawing 1200 wide, exported at 2× to 2400.
+
+- **Lines** are 22 thick with a white casing of 6 on each side, run level, upright or at 45°, and turn in smooth curves. A line means one thing across the whole post, and a label or its stops say what.
+- **Line colours:** `--primary` first. Then the two route colours, which exist only for maps: blue `#2348c7` (7.4:1 on `--card`) and coral `#cc3d1d` (4.9:1). Both pass AA as text on `--card`. Coral is for the exception, such as public access, and for the deciding stop.
+- **Stops** are white circles with an `--ink` ring: radius 17 for a step or an app, 30 for a machine or a place. The one stop where a person decides is radius 44 with a coral centre, once per map at most.
+- **Zones** are flat `--pill` rectangles with square corners, for "inside the house" and the like. A zone is always labelled or holds one named place.
+- **Direction** is the reading order. Where it matters and isn't obvious, white chevrons sit inside the line.
+- **Labels** sit beside or under their stop, never on a line.
+- One idea per map. A sequence of one-word steps can be as long as the real one; otherwise at most 8 stops per line.
+- No icons, no arrows between boxes, no cards.
 - Every label comes from the post text or from Varun. A diagram never adds a fact.
 
 ## Illustration
@@ -70,7 +72,7 @@ Only when it is allowed at all (see "When an image is justified"):
 ## Social card
 
 - The generated template in `src/pages/og/` is the default.
-- A post with a rendered hero may have its own card: a short title on the left, the render on the right, 1200×630.
+- A post with a map or photo hero may have its own card: a short title on the left, the picture on the right, 1200×630.
 - Any other hand-made `ogImage` only when it is a real screenshot set into that template.
 - The title is balanced and at most 3 lines.
 
@@ -78,9 +80,9 @@ Only when it is allowed at all (see "When an image is justified"):
 
 | Asset | Size | Format | Weight |
 |---|---|---|---|
-| Hero | 1600×900 | WebP or AVIF for renders and photos, PNG for screenshots | 250 KB |
-| Diagram | 2400 wide, height to fit (2×), or SVG | PNG or SVG; WebP if it contains a render or photo | 150 KB |
-| Social card | 1200×630 | PNG; WebP if it contains a render or photo (the build serves it as JPEG) | under 300 KB (`/post-launch`) |
+| Hero | 1600×900 | WebP or AVIF for photos, PNG for maps and screenshots | 250 KB |
+| Diagram | 2400 wide, height to fit (2×), or SVG | PNG or SVG; WebP if it contains a photo | 150 KB |
+| Social card | 1200×630 | PNG; WebP if it contains a photo (the build serves it as JPEG) | under 300 KB (`/post-launch`) |
 
 - Width and height are set on every image.
 - Alt text and captions follow `docs/style-guide.md` (Media).
@@ -106,13 +108,13 @@ Every image in a post comes from one template, with the same margins, strokes an
 
 `art-director` scores every asset; `ux-designer` checks the scores against screenshots. Each line is yes, no, or n/a with a reason. An n/a is not a no. For a real screenshot or photo, checks 3, 6 and 7 are n/a. For a real product screenshot check 8 is n/a too, but only if the text beside it makes the same point. Check 4 still applies to anything drawn on top of it. Check 4's contrast is judged on the 375 px screenshots.
 
-1. It is a realistic hero, a screenshot, a photo or an information diagram, with nothing from the Never list.
+1. It is a screenshot, a photo or a transit map, with nothing from the Never list.
 2. Set side by side with the live home page and post page, it would look at home on the homepage.
-3. Exact token colours; `--primary` main, one `--pop` accent, at most 5% of the canvas.
+3. Exact token and route colours; `--primary` or one route colour leads, coral or `--pop` at most 5% of the canvas.
 4. WCAG AA on the light and the dark page (4.5:1 text, 3:1 for any stroke that carries meaning; `--line` and `--pop` per the Palette rules), and it fits the dark page.
 5. Type as specified: fonts, weights, at least 3% of canvas width, few words.
-6. Cards, dividers, lines and radius as specified; one arrow style; margins clear.
-7. At most 8 nodes (a list in a card is one), one idea.
+6. Lines, stops and zones as specified; margins clear.
+7. One idea; at most 8 stops per line unless it is a real sequence.
 8. At 375 px every label is at least 9 px on screen, checked by screenshot.
 9. A hero reads cropped to a square.
 10. Consistent with the post's other images.
