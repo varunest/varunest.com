@@ -2,7 +2,7 @@
 
 The standard for every image made for varunest.com: post heroes, diagrams, social cards, project thumbnails and any artwork. `art-director` makes assets to it and scores the checklist; `ux-designer` reviews them; the score feeds the "Media and brand" row of the gate in `docs/style-guide.md`. An image that fails the checklist does not ship.
 
-These rules come from the home lab redo (sources in `design/home-lab/`). They are provisional until Varun approves those images.
+These rules come from the home lab redo (sources in `design/posts/home-lab-claude-code/`). Varun approved those images on 2026-12-26 (PR #48).
 
 ## When an image is justified
 
@@ -53,7 +53,7 @@ On `--bg` the values drop slightly (`--soft` 5.9:1, `--primary` 4.8:1); every me
 - Canvas 2400 px wide; the height follows the content. 120 px margins, 24 px grid.
 - Nodes are white (`--card`) cards with a hairline edge, like the site's cards.
 - On 2400: dividers 3 px, connecting lines and arrows 6–7 px, in `--ink` (or `--primary` when that line is the point). Scale proportionally on other widths.
-- Corner radius 28 px for cards inside the image (the post rounds the image itself).
+- Corner radius 64 px on 2400 for cards inside the image. A post shows the image about 812 px wide on desktop, so that lands at about 22 px, the site's `--radius`. The post rounds the image itself.
 - One arrow style: a connector-weight line with an open chevron about 36 px across on 2400.
 - At most 8 nodes. A list inside a card counts as one node. A sequence can be longer when each step is one or two words. One idea per diagram, read left to right or top to bottom.
 - No icons, unless it is a real product logo, credited.
@@ -79,8 +79,8 @@ Only when it is allowed at all (see "When an image is justified"):
 | Asset | Size | Format | Weight |
 |---|---|---|---|
 | Hero | 1600×900 | WebP or AVIF for renders and photos, PNG for screenshots | 250 KB |
-| Diagram | 2400 wide, height to fit (2×), or SVG | PNG or SVG | 150 KB |
-| Social card | 1200×630 | PNG | under 300 KB (`/post-launch`) |
+| Diagram | 2400 wide, height to fit (2×), or SVG | PNG or SVG; WebP if it contains a render or photo | 150 KB |
+| Social card | 1200×630 | PNG; WebP if it contains a render or photo (the build serves it as JPEG) | under 300 KB (`/post-launch`) |
 
 - Width and height are set on every image.
 - Alt text and captions follow `docs/style-guide.md` (Media).
@@ -104,7 +104,7 @@ Every image in a post comes from one template, with the same margins, strokes an
 
 ## Review checklist
 
-`art-director` scores every asset; `ux-designer` checks the scores against screenshots. Each line is yes, no, or n/a with a reason. An n/a is not a no. For a real screenshot or photo, checks 3, 6 and 7 are n/a; check 4 still applies to anything drawn on top of it. Check 4's contrast is judged on the 375 px screenshots.
+`art-director` scores every asset; `ux-designer` checks the scores against screenshots. Each line is yes, no, or n/a with a reason. An n/a is not a no. For a real screenshot or photo, checks 3, 6 and 7 are n/a. For a real product screenshot check 8 is n/a too, but only if the text beside it makes the same point. Check 4 still applies to anything drawn on top of it. Check 4's contrast is judged on the 375 px screenshots.
 
 1. It is a realistic hero, a screenshot, a photo or an information diagram, with nothing from the Never list.
 2. Set side by side with the live home page and post page, it would look at home on the homepage.
