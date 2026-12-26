@@ -9,3 +9,5 @@ Sources for the pictures in `src/content/posts/home-lab-claude-code.md`.
   - `pi-cut.png`: `CUT=1 python render.py pi.png 900 640 90 "1.1,-3.2,2.1,.07,0,.13,92" p -.1`, then `soften.py` in the same way.
 - The diagrams and the link-preview card are the `.html` files, styled by `base.css` with the site's colours and fonts. Export them with `node design/posts/home-lab-claude-code/export.mjs`.
 - `nas-cut`, `pi-cut` and `card-background` are kept as WebP (quality 95). The hero, `what-runs-where` and the link-preview card contain renders, so they ship as WebP (quality 92 for the hero, 86 for the other two). The two plain diagrams ship as PNG.
+- Run the `python` commands from this folder. To convert a PNG, run this from the repo root: `node -e 'require("sharp")(process.argv[1]).webp({ quality: +process.argv[3] }).toFile(process.argv[2])' in.png out.webp 95`.
+- `homepage-dashboard-2400x1142.png` is a trimmed rebuild of Varun's dashboard, supplied by the home lab project. Its source is not kept here.
